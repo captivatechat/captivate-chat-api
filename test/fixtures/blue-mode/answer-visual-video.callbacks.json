@@ -1,0 +1,78 @@
+{
+  "about": "A YouTube video: its id, watch and player addresses built by the SDK.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "accepts.visuals",
+    "events.visuals",
+    "events.visuals.visuals",
+    "stages.start",
+    "visuals.video",
+    "visuals.video.cite",
+    "visuals.video.text",
+    "visuals.video.title",
+    "visuals.video.url"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "This video shows how to set your saddle height.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "This video shows how to set your saddle height."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "This video shows how to set your saddle height.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "excerpt": "Plus members can join every class on the timetable at no extra cost."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "video",
+              "title": "Setting your saddle height",
+              "url": "https://youtu.be/dQw4w9WgXcQ?si=abc",
+              "videoId": "dQw4w9WgXcQ",
+              "watchUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+              "playerUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0&autoplay=1",
+              "cite": [
+                1
+              ],
+              "text": "Setting your saddle height\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

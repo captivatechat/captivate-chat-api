@@ -1,0 +1,9 @@
+{"type":"conversation","conversationId":"0000000000000000000000d1"}
+{"type":"step","label":"Searching the documents","stage":"search"}
+{"type":"lead"}
+{"type":"delta","text":"Yes, Plus includes every class on the timetable."}
+{"type":"delta","text":"\n\nClasses run from 7am to 9pm, and you book them in the app."}
+{"type":"sources","sources":[{"number":1,"title":"Membership guide","excerpt":"Plus members can join every class on the timetable at no extra cost."}]}
+{"type":"text","text":"Yes, Plus includes every class on the timetable.\n\nClasses run from 7am to 9pm, and you book them in the app.","lead":true}
+{"type":"next","questions":["Which classes are on Mondays?","Can I bring a guest to a class?","How do I book a class?"]}
+{"type":"done"}

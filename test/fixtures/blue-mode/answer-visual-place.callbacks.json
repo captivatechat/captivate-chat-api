@@ -1,0 +1,90 @@
+{
+  "about": "Two branches, each with its name and its \"Open in Google Maps\" link (no map frame for an app).",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "accepts.visuals",
+    "events.visuals",
+    "events.visuals.visuals",
+    "stages.start",
+    "visuals.place",
+    "visuals.place.places",
+    "visuals.place.text",
+    "visuals.placeItem.address",
+    "visuals.placeItem.cite",
+    "visuals.placeItem.link",
+    "visuals.placeItem.name"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "There are two branches.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "There are two branches."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "There are two branches.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "excerpt": "Plus members can join every class on the timetable at no extra cost."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "place",
+              "places": [
+                {
+                  "name": "Northwind Kallang",
+                  "address": "12 Kallang Avenue, #01-02, Singapore 339511",
+                  "cite": [
+                    1
+                  ],
+                  "link": "https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue%2C+%2301-02%2C+Singapore+339511"
+                },
+                {
+                  "name": "Northwind Jurong",
+                  "address": "3 Gateway Drive, Singapore 608532",
+                  "cite": [
+                    1
+                  ],
+                  "link": "https://www.google.com/maps/search/?api=1&query=3+Gateway+Drive%2C+Singapore+608532"
+                }
+              ],
+              "text": "- **Northwind Kallang**: 12 Kallang Avenue, \\#01-02, Singapore 339511\n  Open in Google Maps: https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue%2C+%2301-02%2C+Singapore+339511\n- **Northwind Jurong**: 3 Gateway Drive, Singapore 608532\n  Open in Google Maps: https://www.google.com/maps/search/?api=1&query=3+Gateway+Drive%2C+Singapore+608532"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

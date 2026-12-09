@@ -1,0 +1,26 @@
+{
+  "about": "Visuals on, onMessage alone registered: the words, each visual's text form after a blank line, then the sources footer.",
+  "draws": [
+    "visuals"
+  ],
+  "listeners": [
+    "onMessage"
+  ],
+  "covers": [
+    "visuals.numbers.text"
+  ],
+  "calls": [
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Membership starts at $29 a month.\n\nPrices\n\n- $29: Basic, a month\n- $49: Plus, a month\n\nSources:\n- [2] Price list 2026"
+          }
+        ],
+        "ai_agent"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "about": "`lead`, a draft, `reset`, a new draft without a box: onDelta's lead back to false; `text` has no lead beside an offer.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "accepts.offers",
+    "events.lead",
+    "events.offer",
+    "events.offer.offer",
+    "events.reset",
+    "events.text.lead"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Yes, the team can send you a quote.",
+        {
+          "reset": false,
+          "lead": true
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "",
+        {
+          "reset": true,
+          "lead": false
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Sure, the team can send you a quote.",
+        {
+          "reset": false,
+          "lead": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Sure, the team can send you a quote."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onActionReceived",
+      "args": [
+        [
+          {
+            "id": "of-0000000000000000000000de",
+            "data": {
+              "id": "of-0000000000000000000000de",
+              "actionId": "act_request_a_quote",
+              "version": 1,
+              "kind": "form",
+              "title": "Request a quote",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "kind": "text",
+                  "required": true
+                },
+                {
+                  "name": "email",
+                  "label": "Email",
+                  "kind": "email",
+                  "required": true
+                }
+              ],
+              "consent": "We'll send these details to Northwind so they can reply to you.",
+              "sendLabel": "Send",
+              "cancelLabel": "Not now",
+              "status": "open",
+              "expiresAt": "2026-12-09T10:00:32.000Z"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Sure, the team can send you a quote.",
+          "sources": [],
+          "offer": {
+            "id": "of-0000000000000000000000de",
+            "actionId": "act_request_a_quote",
+            "version": 1,
+            "kind": "form",
+            "title": "Request a quote",
+            "fields": [
+              {
+                "name": "name",
+                "label": "Name",
+                "kind": "text",
+                "required": true
+              },
+              {
+                "name": "email",
+                "label": "Email",
+                "kind": "email",
+                "required": true
+              }
+            ],
+            "consent": "We'll send these details to Northwind so they can reply to you.",
+            "sendLabel": "Send",
+            "cancelLabel": "Not now",
+            "status": "open",
+            "expiresAt": "2026-12-09T10:00:32.000Z"
+          },
+          "visuals": [],
+          "lead": false,
+          "next": []
+        }
+      ]
+    }
+  ]
+}

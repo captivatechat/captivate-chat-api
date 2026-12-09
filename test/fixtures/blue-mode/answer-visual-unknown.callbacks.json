@@ -1,0 +1,48 @@
+{
+  "about": "A newer backend's kinds: a chart with its text form is `unknown`, one with no text is dropped.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "visuals.unknown"
+  ],
+  "calls": [
+    {
+      "listener": "onDelta",
+      "args": [
+        "Visits were up in February.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Visits were up in February."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Visits were up in February.",
+          "sources": [],
+          "visuals": [
+            {
+              "kind": "unknown",
+              "type": "chart",
+              "text": "Visits by month\n\n- January: 1,200\n- February: 1,450"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

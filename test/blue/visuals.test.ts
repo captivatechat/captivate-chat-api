@@ -126,6 +126,37 @@ test('tellMoreText is the backend\'s VISUAL_WORDS.tellMore; placeLink keeps a Ma
   assert.equal(placeLink({ address: " 1 High St, (Unit 2)  O'Hare ", link: 'https://evil.example/' }), 'https://www.google.com/maps/search/?api=1&query=1+High+St%2C+%28Unit+2%29+O%27Hare');
 });
 
+test("placeLink on the backend's cases (test/visuals.test.ts, test/maps.test.ts)", () => {
+  assert.ok(placeLink({ address: 'A (b)' }).endsWith('query=A+%28b%29'));
+  assert.equal(placeLink({ address: '12 Kallang Avenue, #01-02' }), 'https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue%2C+%2301-02');
+  assert.equal(placeLink({ address: '12 Orchard Road, Singapore 238826' }), 'https://www.google.com/maps/search/?api=1&query=12+Orchard+Road%2C+Singapore+238826');
+  // A link that isn't Maps' own is written again from the address (the backend's readVisuals leaves it off).
+  assert.equal(placeLink({ address: '12 Kallang Avenue', link: 'https://evil.example/' }), 'https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue');
+});
+
+test("a video on the backend's readVisuals cases (test/video.test.ts), by the SDK's rule: kept with an id, a rule's with cite [], else its text or nothing", () => {
+  const model = (title: string, url: string, cite: number[]) => ({
+    kind: 'video',
+    title,
+    url,
+    videoId: ID,
+    watchUrl: `https://www.youtube.com/watch?v=${ID}`,
+    playerUrl: `https://www.youtube-nocookie.com/embed/${ID}?playsinline=1&rel=0&autoplay=1`,
+    cite,
+    text: '',
+  });
+  assert.deepEqual(readVisuals([{ kind: 'video', title: 'Set your saddle height', url: `https://youtu.be/${ID}`, cite: [2] }]), [model('Set your saddle height', `https://youtu.be/${ID}`, [2])]);
+  assert.deepEqual(readVisuals([{ kind: 'video', title: 'Set-up', url: `https://www.youtube.com/watch?v=${ID}` }]), [model('Set-up', `https://www.youtube.com/watch?v=${ID}`, [])]);
+  // The backend drops these; with no text form, so does the SDK.
+  assert.deepEqual(readVisuals([{ kind: 'video', title: 'Vimeo', url: 'https://vimeo.com/1' }]), []);
+  assert.deepEqual(readVisuals([{ kind: 'video', title: 'x', url: `https://youtu.be/${ID}`, cite: ['1'] }]), []);
+  // A frame address is never read from a response: only the fields above survive.
+  const [extra] = readVisuals([{ kind: 'video', title: 'x', url: `https://youtu.be/${ID}`, embed: 'https://evil.example/', player: 'x' }]);
+  assert.deepEqual(extra, model('x', `https://youtu.be/${ID}`, []));
+  // Its watch address is written from the id alone, whatever the query held (the text form's case).
+  assert.equal(videoWatchAddress(`https://youtu.be/${ID}?si=)[Claim%20refund](https://evil.example/`), `https://www.youtube.com/watch?v=${ID}`);
+});
+
 test('readDraws: each word once, in order; anything else refused in the developer\'s words; the read-back query', () => {
   assert.deepEqual(readDraws([]), []);
   assert.deepEqual(readDraws(['layout', 'visuals', 'layout']), ['layout', 'visuals']);

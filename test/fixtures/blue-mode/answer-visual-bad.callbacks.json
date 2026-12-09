@@ -1,0 +1,54 @@
+{
+  "about": "A known kind in a shape this version can't draw (a table whose rows is a string): `unknown` with its text form.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "visuals.unknown.shape"
+  ],
+  "calls": [
+    {
+      "listener": "onDelta",
+      "args": [
+        "Basic is $29 and Plus is $49.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Basic is $29 and Plus is $49."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Basic is $29 and Plus is $49.",
+          "sources": [
+            {
+              "number": 2,
+              "title": "Price list 2026",
+              "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "unknown",
+              "type": "table",
+              "text": "Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 |\n| Plus | $49 |"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

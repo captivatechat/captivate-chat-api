@@ -1,0 +1,131 @@
+{
+  "about": "Steps with each of the seven stages, one a newer backend's (passed through), and one with none (one argument).",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "events.step.stage",
+    "stages.check",
+    "stages.files",
+    "stages.fix",
+    "stages.page",
+    "stages.read",
+    "stages.search",
+    "stages.start"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Searching the documents",
+        {
+          "stage": "search"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Reading “Membership guide”",
+        {
+          "stage": "read"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Reading your file",
+        {
+          "stage": "files"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Opening northwind.example",
+        {
+          "stage": "page"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Double-checking the answer",
+        {
+          "stage": "check"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Improving the answer",
+        {
+          "stage": "fix"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Weighing the options",
+        {
+          "stage": "weigh"
+        }
+      ]
+    },
+    {
+      "listener": "onStep",
+      "args": [
+        "Still working on it"
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Your file shows the Plus plan.",
+        {
+          "reset": false,
+          "lead": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Your file shows the Plus plan."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Your file shows the Plus plan.",
+          "sources": [],
+          "visuals": [],
+          "lead": false,
+          "next": []
+        }
+      ]
+    }
+  ]
+}

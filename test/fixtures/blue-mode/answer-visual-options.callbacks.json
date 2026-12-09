@@ -1,0 +1,116 @@
+{
+  "about": "Plan cards: one with \"See details\" (`open`) and \"Ask about this\" (`ask`), one with `ask` alone, one with neither.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "accepts.visuals",
+    "events.visuals",
+    "events.visuals.visuals",
+    "stages.start",
+    "visuals.options",
+    "visuals.options.options",
+    "visuals.options.text",
+    "visuals.options.title",
+    "visuals.optionsItem.ask",
+    "visuals.optionsItem.cite",
+    "visuals.optionsItem.lines",
+    "visuals.optionsItem.name",
+    "visuals.optionsItem.open"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "There are three plans to choose from.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "There are three plans to choose from."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "There are three plans to choose from.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "excerpt": "Plus members can join every class on the timetable at no extra cost."
+            },
+            {
+              "number": 2,
+              "title": "Price list 2026",
+              "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "options",
+              "title": "Plans",
+              "options": [
+                {
+                  "name": "Basic",
+                  "lines": [
+                    "$29 a month",
+                    "Gym floor only"
+                  ],
+                  "cite": [
+                    2
+                  ],
+                  "open": "https://northwind.example/plans/basic",
+                  "ask": true
+                },
+                {
+                  "name": "Plus",
+                  "lines": [
+                    "$49 a month",
+                    "Every class included",
+                    "2 guest passes a month"
+                  ],
+                  "cite": [
+                    1,
+                    2
+                  ],
+                  "ask": true
+                },
+                {
+                  "name": "Premium",
+                  "lines": [
+                    "$69 a month"
+                  ],
+                  "cite": [
+                    2
+                  ]
+                }
+              ],
+              "text": "Plans\n\n- **Basic**: $29 a month; Gym floor only\n- **Plus**: $49 a month; Every class included; 2 guest passes a month\n- **Premium**: $69 a month"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

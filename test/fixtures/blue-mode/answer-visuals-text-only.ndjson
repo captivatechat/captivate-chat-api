@@ -1,0 +1,6 @@
+{"type":"conversation","conversationId":"0000000000000000000000dc"}
+{"type":"delta","text":"Membership starts at $29 a month."}
+{"type":"sources","sources":[{"number":2,"title":"Price list 2026","excerpt":"Basic is $29 a month, Plus $49 and Premium $69."}]}
+{"type":"visuals","visuals":[{"kind":"numbers","title":"Prices","items":[{"value":"$29","label":"Basic, a month","cite":[2]},{"value":"$49","label":"Plus, a month","cite":[2]}],"text":"Prices\n\n- $29: Basic, a month\n- $49: Plus, a month"}]}
+{"type":"text","text":"Membership starts at $29 a month."}
+{"type":"done"}

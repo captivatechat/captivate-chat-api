@@ -5,11 +5,13 @@ import { clearLogs } from '../fakes/console';
 import { FakeFetch, FakeResponse, jsonResponse } from '../fakes/fetch';
 import { FakeXMLHttpRequest, installFakeXhr } from '../fakes/xhr';
 import { FakeClock } from '../fakes/clock';
-import { recordedNames, streamNames, streamOf } from './fixtures';
+import { parityNames, recordedNames, streamNames, streamOf } from './fixtures';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { CaptivateChatAPI } from '../../src/api/CaptivateChatAPI';
 import { BlueStreamEvent } from '../../src/api/blue/ndjson';
+import { readNext } from '../../src/api/blue/layout';
+import { readVisuals } from '../../src/api/blue/visuals';
 import { BlueTransport, DISPOSED } from '../../src/api/blue/transport';
 import {
   BlueReadWay,
@@ -139,7 +141,12 @@ function recordedEvents(text: string): any[] {
   const events = text
     .split('\n')
     .filter((l) => l.trim() !== '')
-    .map((l) => JSON.parse(l));
+    .map((l) => JSON.parse(l))
+    // A visuals line is read into its models and a next line through readNext as it is read
+    // (their own tests check those readers; the fixtures' callbacks files check what they give).
+    .map((e) =>
+      e.type === 'visuals' ? { type: 'visuals', visuals: readVisuals(e.visuals) } : e.type === 'next' ? { type: 'next', questions: readNext(e.questions) } : e
+    );
   const done = events.findIndex((e) => e.type === 'done');
   return done === -1 ? events : events.slice(0, done + 1);
 }
@@ -167,6 +174,10 @@ const CASES: Record<string, { events: any[]; end: StreamEnd }> = {
       { type: 'sources', sources: [{ number: 1, title: 'Delivery notes', excerpt: 'Refunds for late parcels are paid on request.' }] },
       { type: 'text', text: 'Refunds are paid within 14 days of a request [1].' },
     ],
+    end: { kind: 'cut', reason: 'no-end' },
+  },
+  'case-cut-after-visuals': {
+    events: recordedEvents(streamOf('case-cut-after-visuals')),
     end: { kind: 'cut', reason: 'no-end' },
   },
   'case-after-done': {
@@ -199,7 +210,25 @@ const CASES: Record<string, { events: any[]; end: StreamEnd }> = {
   },
 };
 
-test('the fixtures hold every recording the backend makes, and each hand-written case is known here', () => {
+test('the fixtures hold every recording the backend makes, each sdk-parity fixture of spec §5, and each hand-written case is known here', () => {
+  assert.deepEqual(parityNames(), [
+    'answer-layout',
+    'answer-layout-reset',
+    'answer-stage',
+    'answer-visual-bad',
+    'answer-visual-diagram',
+    'answer-visual-numbers',
+    'answer-visual-options',
+    'answer-visual-place',
+    'answer-visual-steps',
+    'answer-visual-table',
+    'answer-visual-unknown',
+    'answer-visual-video',
+    'answer-visuals-text-only',
+    'case-cut-after-visuals',
+    'draws-off',
+    'read-back-next',
+  ]);
   assert.deepEqual(recordedNames(), [
     'answer-cited',
     'answer-reset',

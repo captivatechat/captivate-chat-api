@@ -1,0 +1,6 @@
+{"type":"conversation","conversationId":"0000000000000000000000d9"}
+{"type":"delta","text":"Visits were up in February."}
+{"type":"sources","sources":[]}
+{"type":"visuals","visuals":[{"kind":"chart","title":"Visits by month","text":"Visits by month\n\n- January: 1,200\n- February: 1,450"},{"kind":"timeline","title":"Opening dates"}]}
+{"type":"text","text":"Visits were up in February."}
+{"type":"done"}

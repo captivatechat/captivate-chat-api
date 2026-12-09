@@ -1,0 +1,102 @@
+{
+  "_id": "0000000000000000000000df",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:01:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000000f1",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is it?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-f1"
+    },
+    {
+      "_id": "0000000000000000000000f2",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Plans start at $29 a month.\n\nPlus is $49.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "numbers",
+          "title": "Prices",
+          "items": [
+            {
+              "value": "$29",
+              "label": "Basic, a month",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "value": "$49",
+              "label": "Plus, a month",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "text": "Prices\n\n- $29: Basic, a month\n- $49: Plus, a month"
+        }
+      ],
+      "lead": true,
+      "next": [
+        "What does Plus include?",
+        "Can I switch plans later?"
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    },
+    {
+      "_id": "0000000000000000000000f3",
+      "seq": 3,
+      "role": "user",
+      "content": "Does Plus include classes?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:01:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-f3"
+    },
+    {
+      "_id": "0000000000000000000000f4",
+      "seq": 4,
+      "role": "assistant",
+      "content": "Yes, Plus includes every class.\n\nYou book them in the app.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "lead": true,
+      "next": [
+        "Which classes are on Mondays?",
+        "Can I bring a guest?",
+        "How do I book a class?"
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:01:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}
