@@ -62,3 +62,10 @@ export function lineChunks(text: string): string[] {
 
 /** The names of the calls, in order. */
 export const names = (calls: Call[]) => calls.map((c) => c.listener);
+
+/** A diagram of `count` boxes in a chain, each linked to the next: as deep as a tree gets. */
+export function chain(count: number, shape = 'tree') {
+  const nodes = Array.from({ length: count }, (_, i) => ({ id: i.toString(36), label: '' }));
+  const links = nodes.slice(1).map((n, i) => ({ from: nodes[i].id, to: n.id }));
+  return { shape, nodes, links };
+}

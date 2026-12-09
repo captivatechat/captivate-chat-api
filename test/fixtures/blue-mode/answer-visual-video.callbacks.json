@@ -74,5 +74,57 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001d7",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How do I set my saddle height?"
+        }
+      ],
+      "text": "How do I set my saddle height?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002d7",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "This video shows how to set your saddle height."
+        }
+      ],
+      "text": "This video shows how to set your saddle height.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "video",
+          "title": "Setting your saddle height",
+          "url": "https://youtu.be/dQw4w9WgXcQ?si=abc",
+          "videoId": "dQw4w9WgXcQ",
+          "watchUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "playerUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0&autoplay=1",
+          "cite": [
+            1
+          ],
+          "text": "Setting your saddle height\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        }
+      ]
+    }
   ]
 }

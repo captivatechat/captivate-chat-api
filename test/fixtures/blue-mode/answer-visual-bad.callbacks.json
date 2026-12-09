@@ -50,5 +50,50 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001da",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much are Basic and Plus?"
+        }
+      ],
+      "text": "How much are Basic and Plus?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002da",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Basic is $29 and Plus is $49."
+        }
+      ],
+      "text": "Basic is $29 and Plus is $49.",
+      "sources": [
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "unknown",
+          "type": "table",
+          "text": "Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 |\n| Plus | $49 |"
+        }
+      ]
+    }
   ]
 }

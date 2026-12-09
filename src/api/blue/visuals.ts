@@ -248,7 +248,14 @@ export function readVisuals(raw: unknown): BlueVisual[] {
   const out: BlueVisual[] = [];
   for (const item of raw as unknown[]) {
     if (out.length >= VISUALS_MAX) break;
-    const v = readVisual(item);
+    // Never throws: an item that can't be read for any reason is dropped, as a bad shape is, so
+    // one visual can't leave a send unfinished or a conversation unreadable.
+    let v: BlueVisual | null = null;
+    try {
+      v = readVisual(item);
+    } catch (_) {
+      v = null;
+    }
     if (v) out.push(v);
   }
   return out;

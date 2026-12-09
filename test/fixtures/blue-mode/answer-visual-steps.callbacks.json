@@ -101,5 +101,82 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001d4",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How do I join online?"
+        }
+      ],
+      "text": "How do I join online?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002d4",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "You can join online in four steps."
+        }
+      ],
+      "text": "You can join online in four steps.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        },
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "steps",
+          "title": "Joining online",
+          "steps": [
+            {
+              "text": "Choose a plan",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "text": "Fill in your details",
+              "more": "You need a photo ID and a bank card.",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "text": "Pay the first month",
+              "cite": [
+                2
+              ]
+            },
+            {
+              "text": "Collect your key card at the front desk",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "text": "Joining online\n\n1. Choose a plan\n2. Fill in your details\n   - You need a photo ID and a bank card.\n3. Pay the first month\n4. Collect your key card at the front desk"
+        }
+      ]
+    }
   ]
 }

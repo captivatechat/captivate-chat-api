@@ -1,0 +1,33 @@
+{
+  "_id": "0000000000000000000000e3",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001e3",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is Plus?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-e3"
+    },
+    {
+      "_id": "0000000000000000000002e3",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Stopped.",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": true
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

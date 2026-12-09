@@ -11,6 +11,7 @@ import { VISUALS_MAX, answerText, readVisuals } from '../../src/api/blue/visuals
 import { renumber } from '../../src/api/blue/citations';
 import { SETUP_WORDS } from '../../src/api/blue/words';
 import * as library from '../../src/index';
+import { chain } from './answers';
 
 const ID = 'dQw4w9WgXcQ';
 
@@ -94,6 +95,50 @@ test("diagramOrder numbers a diagram's boxes as Blue does (Blue's cases)", () =>
   assert.deepEqual(diagramOrder(tree), [0, 1, 2, 3]);
   // A box no rule reaches still gets a number, last.
   assert.deepEqual(diagramOrder({ shape: 'tree', nodes: [node('a', 'A'), node('b', 'B'), node('c', 'C')], links: [link('a', 'b'), link('c', 'a'), link('a', 'c')] }), [0, 1, 2]);
+});
+
+// Each expected order below is what the backend's own diagramOrder (shared/visuals/utils.ts at dev
+// 45018020) gives for the same diagram, and none is the list's order, so a broken branch shows.
+test('diagramOrder: a tree is depth first, not breadth first or list order; a map starts at its busiest box; unreached boxes last', () => {
+  const ids = (v: { nodes: { id: string }[] }, order: number[]) => order.map((i) => v.nodes[i].id);
+  // Breadth first would be r, a, b, c; the list is r, b, c, a.
+  const tree = { shape: 'tree', nodes: [node('r', 'R'), node('b', 'B'), node('c', 'C'), node('a', 'A')], links: [link('r', 'a'), link('r', 'b'), link('a', 'c')] };
+  assert.deepEqual(diagramOrder(tree), [0, 3, 2, 1]);
+  assert.deepEqual(ids(tree, diagramOrder(tree)), ['r', 'a', 'c', 'b']);
+  // The most linked box is third in the list: it comes first, then breadth first in link order.
+  const map = { shape: 'links', nodes: [node('x', 'X'), node('y', 'Y'), node('hub', 'Hub'), node('z', 'Z')], links: [link('hub', 'x'), link('hub', 'z'), link('hub', 'y'), link('x', 'y')] };
+  assert.deepEqual(diagramOrder(map), [2, 0, 3, 1]);
+  // u and v link only to each other, so no rule reaches them: last, in node order, though u is first in the list.
+  const loop = (shape: string) => ({ shape, nodes: [node('u', 'U'), node('a', 'A'), node('v', 'V'), node('b', 'B')], links: [link('a', 'b'), link('u', 'v'), link('v', 'u')] });
+  assert.deepEqual(diagramOrder(loop('tree')), [1, 3, 0, 2]);
+  assert.deepEqual(diagramOrder(loop('flow')), [1, 3, 0, 2]);
+  const apart = { shape: 'links', nodes: [node('u', 'U'), node('a', 'A'), node('b', 'B'), node('c', 'C')], links: [link('a', 'b'), link('a', 'c')] };
+  assert.deepEqual(diagramOrder(apart), [1, 2, 3, 0]);
+});
+
+test('diagramOrder walks a deep tree and a very busy map without running out of stack', () => {
+  const deep = chain(200_000);
+  const order = diagramOrder(deep);
+  assert.equal(order.length, 200_000);
+  assert.ok(order.every((place, k) => place === k), 'a chain in its own order');
+  const hub = { shape: 'links', nodes: [node('hub', 'Hub'), ...Array.from({ length: 300_000 }, (_, i) => node(`n${i}`, ''))], links: Array.from({ length: 300_000 }, (_, i) => link('hub', `n${i}`)) };
+  assert.equal(diagramOrder(hub).length, 300_001);
+});
+
+test('readVisuals never throws: an item that throws as it is read is dropped, the rest kept', () => {
+  const NUMBERS = { kind: 'numbers', title: 'Prices', items: [{ value: '$29', label: 'Basic', cite: [] }], text: 'Prices\n\n- $29: Basic' };
+  const throwing = {
+    kind: 'table',
+    get title(): string {
+      throw new Error('a getter that throws');
+    },
+    text: 'x',
+  };
+  assert.deepEqual(readVisuals([throwing, NUMBERS]).map((v) => v.kind), ['numbers']);
+  // A deep tree is read whole, its order a chain's.
+  const [deep] = readVisuals([{ kind: 'diagram', title: 'Deep', ...chain(20_000), text: 'Deep' }]);
+  assert.equal(deep.kind, 'diagram');
+  assert.equal(deep.kind === 'diagram' && deep.order.length, 20_000);
 });
 
 test("leadSplit: the first paragraph is the box, the rest follows (the backend's cases)", () => {

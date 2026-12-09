@@ -116,10 +116,16 @@ export function diagramOrder(v: {
       }
     }
   } else if (v.shape === 'tree') {
-    const walk = (i: number) => {
-      if (seen.has(i)) return;
-      take(i);
-      for (const to of outOf[i]) walk(to);
+    // Depth first, as the backend's recursive walk, but on a stack of its own so a deep tree
+    // can't run out of the call stack: children pushed last first, so they come off in link order.
+    const walk = (root: number) => {
+      const stack = [root];
+      while (stack.length) {
+        const i = stack.pop()!;
+        if (seen.has(i)) continue;
+        take(i);
+        for (let k = outOf[i].length - 1; k >= 0; k--) stack.push(outOf[i][k]);
+      }
     };
     inCount.forEach((count, i) => {
       if (count === 0) walk(i);
@@ -134,7 +140,8 @@ export function diagramOrder(v: {
       const i = queue[head];
       if (seen.has(i)) continue;
       take(i);
-      queue.push(...outOf[i]);
+      // One at a time: spreading a busy node's links could pass more arguments than a call takes.
+      for (const to of outOf[i]) queue.push(to);
     }
   }
   for (let i = 0; i < v.nodes.length; i++) take(i);

@@ -1,0 +1,5 @@
+{"type":"conversation","conversationId":"0000000000000000000000e4"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"delta","text":"Plus is $49 a month."}
+{"type":"reset"}
+{"type":"error","message":"The assistant is temporarily unavailable. Please try again shortly.","down":true}

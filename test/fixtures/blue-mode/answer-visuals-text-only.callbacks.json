@@ -22,5 +22,66 @@
         "ai_agent"
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001dc",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is membership?"
+        }
+      ],
+      "text": "How much is membership?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002dc",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Membership starts at $29 a month.\n\nPrices\n\n- $29: Basic, a month\n- $49: Plus, a month"
+        }
+      ],
+      "text": "Membership starts at $29 a month.\n\nPrices\n\n- $29: Basic, a month\n- $49: Plus, a month",
+      "sources": [
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "numbers",
+          "title": "Prices",
+          "items": [
+            {
+              "value": "$29",
+              "label": "Basic, a month",
+              "cite": [
+                2
+              ]
+            },
+            {
+              "value": "$49",
+              "label": "Plus, a month",
+              "cite": [
+                2
+              ]
+            }
+          ],
+          "text": "Prices\n\n- $29: Basic, a month\n- $49: Plus, a month"
+        }
+      ]
+    }
   ]
 }

@@ -6,7 +6,7 @@ import { FakeWebSocket, appKey, freshId } from './helpers';
 import { clearLogs } from '../fakes/console';
 import { FakeFetch, FakeResponse, jsonResponse } from '../fakes/fetch';
 import { FakeClock } from '../fakes/clock';
-import { Call, NDJSON, blueConversation, flush, lineChunks, record, tick } from './answers';
+import { Call, NDJSON, blueConversation, chain, flush, lineChunks, record, tick } from './answers';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { CaptivateChatAPI } from '../../src/api/CaptivateChatAPI';
@@ -14,6 +14,7 @@ import { Conversation } from '../../src/api/Conversation';
 import { FOLLOW_WAITS, STOPPED_TEXT } from '../../src/api/blue/answer';
 import { BlueDraw } from '../../src/api/blue/layout';
 import { SETUP_WORDS } from '../../src/api/blue/words';
+import { LINE_MAX_BYTES } from '../../src/api/blue/ndjson';
 
 let fake: FakeFetch;
 let api: CaptivateChatAPI;
@@ -219,6 +220,81 @@ test('a stream cut after visuals: the recovery read-back asks the same accepts a
   assert.equal(back.url, `https://blue.example/v1/chat/${ID}?accepts=visuals,layout`);
   assert.deepEqual(of(calls, 'onAnswer')[0].args, [{ text: WORDS, sources: [SOURCE], visuals: [TABLE_MODEL], lead: true, next: NEXT }]);
   assert.equal(clock.pending, 0);
+});
+
+const NUMBERS = { kind: 'numbers', title: 'Prices', items: [{ value: '$29', label: 'Basic, a month', cite: [1] }], text: 'Prices\n\n- $29: Basic, a month' };
+
+/** A stream cut after `lines`, then the read-back answering with `reply`; the app's calls. */
+async function cutThenReadBack(lines: string[], reply: object, draws: BlueDraw[] = ['visuals', 'layout']): Promise<Call[]> {
+  api.configure({ draws });
+  const c = conversation();
+  const calls = record(c);
+  fake.reply(new FakeResponse({ headers: NDJSON, body: lineChunks(lines.join('')) }));
+  await c.sendMessage('Which plan?');
+  await flush();
+  assert.equal(of(calls, 'onAnswer').length, 0, 'nothing answered before the read-back');
+  const clientId = sends()[sends().length - 1].json.clientId;
+  fake.reply(jsonResponse({ _id: ID, answering: false, messages: [{ role: 'user', content: 'Which plan?', sources: [], clientId }, { role: 'assistant', content: WORDS, sources: [SOURCE], stopped: false, ...reply }] }));
+  await tick(clock, FOLLOW_WAITS[0]);
+  assert.equal(clock.pending, 0);
+  return calls;
+}
+
+test('a stream cut before visuals: the answer\'s visuals are the read-back\'s', async () => {
+  // Cut after sources: the stream never sent a visual, so they can come from the read-back alone.
+  assert.equal(JSON.parse(FULL[5]).type, 'sources');
+  const calls = await cutThenReadBack(FULL.slice(0, 6), { visuals: [NUMBERS], lead: true, next: NEXT });
+  assert.deepEqual(of(calls, 'onAnswer')[0].args, [{ text: WORDS, sources: [SOURCE], visuals: [NUMBERS], lead: true, next: NEXT }]);
+});
+
+test('a stream cut after visuals: the stored answer\'s visuals win over the streamed ones', async () => {
+  const calls = await cutThenReadBack(FULL.slice(0, 7), { visuals: [NUMBERS], lead: true, next: NEXT });
+  assert.deepEqual((of(calls, 'onAnswer')[0].args[0] as { visuals: unknown[] }).visuals, [NUMBERS]);
+  // And a stored answer with none has none, though the stream sent a table.
+  const none = await cutThenReadBack(FULL.slice(0, 7), { lead: true });
+  assert.deepEqual((of(none, 'onAnswer')[0].args[0] as { visuals: unknown[] }).visuals, []);
+});
+
+test('a cut answer read back as still answering: the reset brings lead back to false (§2.9)', async () => {
+  api.configure({ draws: ['layout'] });
+  const c = conversation();
+  const calls = record(c);
+  fake.reply(new FakeResponse({ headers: NDJSON, body: lineChunks([FULL[0], FULL[3], FULL[4]].join('')) }));
+  await c.sendMessage('Which plan?');
+  await flush();
+  assert.deepEqual(of(calls, 'onDelta').map((d) => d.args), [['Plus costs $49 a month.', { reset: false, lead: true }]]);
+  const clientId = sends()[0].json.clientId;
+  fake.reply(jsonResponse({ _id: ID, answering: true, messages: [{ role: 'user', content: 'Which plan?', sources: [], clientId }] }));
+  await tick(clock, FOLLOW_WAITS[0]);
+  assert.deepEqual(of(calls, 'onDelta').map((d) => d.args)[1], ['', { reset: true, lead: false }]);
+  fake.reply(jsonResponse({ _id: ID, answering: false, messages: [{ role: 'user', content: 'Which plan?', sources: [], clientId }, { role: 'assistant', content: 'Basic is $29.', sources: [], stopped: false }] }));
+  for (let i = 0; i < 10 && !of(calls, 'onAnswer').length; i++) await tick(clock, 10_000);
+  assert.deepEqual(of(calls, 'onAnswer')[0].args, [{ text: 'Basic is $29.', sources: [], lead: false, next: [] }]);
+});
+
+test('a very deep tree diagram is read on the stream, the recovery read-back and the transcript, and the send finishes', async () => {
+  const DEEP = { kind: 'diagram', title: 'Deep', ...chain(15_000), text: 'Deep' };
+  const visualsLine = line({ type: 'visuals', visuals: [DEEP] });
+  assert.ok(Buffer.byteLength(visualsLine) < LINE_MAX_BYTES, 'within a line');
+  const deepOf = (calls: Call[]) => (of(calls, 'onAnswer')[0].args[0] as { visuals: { kind: string; order: number[] }[] }).visuals[0];
+
+  // The stream.
+  const streamed = await run([FULL[0], FULL[5], visualsLine, FULL[7], FULL[9]], ['visuals']);
+  assert.equal(of(streamed, 'onAnswer').length, 1);
+  assert.equal(deepOf(streamed).kind, 'diagram');
+  assert.equal(deepOf(streamed).order.length, 15_000);
+
+  // The recovery read-back of a stream cut before it.
+  const recovered = await cutThenReadBack(FULL.slice(0, 6), { visuals: [DEEP] }, ['visuals']);
+  assert.equal(of(recovered, 'onAnswer').length, 1, 'the send finishes');
+  assert.equal(deepOf(recovered).order.length, 15_000);
+
+  // The transcript.
+  const c = conversation();
+  fake.reply(jsonResponse({ _id: ID, answering: false, messages: [{ _id: 'm1', role: 'assistant', content: WORDS, sources: [], at: '2026-12-09T10:00:00.000Z', visuals: [DEEP] }] }));
+  const [entry] = (await c.getTranscript()) as { visuals?: { kind: string; order: number[] }[] }[];
+  assert.equal(entry.visuals?.[0].kind, 'diagram');
+  assert.equal(entry.visuals?.[0].order.length, 15_000);
 });
 
 test('draws off: the recovery read-back is 7.1.2\'s request', async () => {

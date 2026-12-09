@@ -88,5 +88,49 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001d1",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Does Plus include classes?"
+        }
+      ],
+      "text": "Does Plus include classes?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002d1",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Yes, Plus includes every class on the timetable.\n\nClasses run from 7am to 9pm, and you book them in the app."
+        }
+      ],
+      "text": "Yes, Plus includes every class on the timetable.\n\nClasses run from 7am to 9pm, and you book them in the app.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "lead": true,
+      "next": [
+        "Which classes are on Mondays?",
+        "Can I bring a guest to a class?",
+        "How do I book a class?"
+      ]
+    }
   ]
 }

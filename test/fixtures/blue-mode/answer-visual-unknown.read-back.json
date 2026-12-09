@@ -1,0 +1,44 @@
+{
+  "_id": "0000000000000000000000d9",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001d9",
+      "seq": 1,
+      "role": "user",
+      "content": "How many visits were there this year?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-d9"
+    },
+    {
+      "_id": "0000000000000000000002d9",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Visits were up in February.",
+      "sources": [],
+      "visuals": [
+        {
+          "kind": "chart",
+          "title": "Visits by month",
+          "text": "Visits by month\n\n- January: 1,200\n- February: 1,450"
+        },
+        {
+          "kind": "timeline",
+          "title": "Opening dates"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

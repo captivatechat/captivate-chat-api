@@ -1,0 +1,93 @@
+{
+  "_id": "0000000000000000000000e8",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001e8",
+      "seq": 1,
+      "role": "user",
+      "content": "Can I book a test ride?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-e8"
+    },
+    {
+      "_id": "0000000000000000000002e8",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Here's the form.",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false,
+      "offer": {
+        "id": "of-0000000000000000000000e9",
+        "actionId": "act_book_a_test_ride",
+        "version": 1,
+        "kind": "form",
+        "title": "Book a test ride",
+        "intro": "Nora can book a test ride for you. When would you like to come?: a date and a time, for example 21 October 2026 at 3pm.",
+        "fields": [
+          {
+            "name": "when",
+            "label": "When would you like to come?",
+            "kind": "text",
+            "required": true
+          },
+          {
+            "name": "bikes",
+            "label": "Which bikes would you like to try?",
+            "kind": "choice",
+            "required": true,
+            "options": [
+              "City commuter",
+              "Folding bike",
+              "Electric bike",
+              "Gravel bike"
+            ]
+          },
+          {
+            "name": "riders",
+            "label": "How many riders?",
+            "kind": "choice",
+            "required": true,
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          },
+          {
+            "name": "visit",
+            "label": "How was your last visit?",
+            "kind": "choice",
+            "required": false,
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ]
+          }
+        ],
+        "consent": "We'll send these details to Acme Bikes so they can reply to you.",
+        "sendLabel": "Send",
+        "cancelLabel": "Not now",
+        "status": "open",
+        "expiresAt": "2026-12-09T11:00:32.000Z"
+      }
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

@@ -161,5 +161,135 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001d8",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How do I get started?"
+        }
+      ],
+      "text": "How do I get started?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002d8",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here is how getting started works."
+        }
+      ],
+      "text": "Here is how getting started works.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "diagram",
+          "title": "Getting started",
+          "shape": "flow",
+          "nodes": [
+            {
+              "id": "apply",
+              "label": "Apply online",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "book",
+              "label": "Book the induction",
+              "more": "Inductions run every weekday at 9am.",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "card",
+              "label": "Have a key card?",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "collect",
+              "label": "Collect a key card",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "train",
+              "label": "Start training",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "apply",
+              "to": "card",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "card",
+              "to": "book",
+              "label": "Yes",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "card",
+              "to": "collect",
+              "label": "No",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "collect",
+              "to": "book",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "book",
+              "to": "train",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "order": [
+            0,
+            2,
+            3,
+            1,
+            4
+          ],
+          "text": "Getting started\n\n1. Apply online\n2. Have a key card?\n   - Yes → 4\n   - No → 3\n3. Collect a key card\n4. Book the induction\n   - Inductions run every weekday at 9am.\n5. Start training"
+        }
+      ]
+    }
   ]
 }

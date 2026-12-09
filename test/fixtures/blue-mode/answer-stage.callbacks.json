@@ -127,5 +127,37 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001db",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which plan is in my file?"
+        }
+      ],
+      "text": "Which plan is in my file?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002db",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your file shows the Plus plan."
+        }
+      ],
+      "text": "Your file shows the Plus plan.",
+      "sources": [],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z"
+    }
   ]
 }

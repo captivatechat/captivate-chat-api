@@ -212,9 +212,12 @@ const CASES: Record<string, { events: any[]; end: StreamEnd }> = {
 
 test('the fixtures hold every recording the backend makes, each sdk-parity fixture of spec §5, and each hand-written case is known here', () => {
   assert.deepEqual(parityNames(), [
+    'answer-choices',
+    'answer-error',
     'answer-layout',
     'answer-layout-reset',
     'answer-stage',
+    'answer-stopped',
     'answer-visual-bad',
     'answer-visual-diagram',
     'answer-visual-numbers',
@@ -222,6 +225,7 @@ test('the fixtures hold every recording the backend makes, each sdk-parity fixtu
     'answer-visual-place',
     'answer-visual-steps',
     'answer-visual-table',
+    'answer-visual-table-wide',
     'answer-visual-unknown',
     'answer-visual-video',
     'answer-visuals-text-only',

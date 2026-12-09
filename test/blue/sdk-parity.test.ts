@@ -5,19 +5,21 @@
 //
 // TODO(spec §6.2): the parity test proper checks the union of the fixtures' `covers` against
 // contract/blue-wire.json, which the backend's `npm run sdk:wire` writes and which doesn't exist
-// yet. Until it does, the union is checked against the items spec §1 lists for apps.
+// yet. Until it does, the union is checked against the items spec §1 and §6.1 list for apps.
 import { FakeWebSocket, appKey } from './helpers';
 import { clearLogs } from '../fakes/console';
 import { FakeFetch, FakeResponse, RecordedRequest, jsonResponse } from '../fakes/fetch';
 import { FakeClock } from '../fakes/clock';
 import { Call, NDJSON, blueConversation, flush, handBody, lineChunks, record, tick } from './answers';
-import { callbacksOf, jsonOf, parityNames, setupOf, streamOf } from './fixtures';
+import { FIXTURES, callbacksOf, jsonOf, parityNames, setupOf, streamOf } from './fixtures';
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { CaptivateChatAPI } from '../../src/api/CaptivateChatAPI';
 import { Conversation } from '../../src/api/Conversation';
 import { BlueAnswer, FOLLOW_WAITS } from '../../src/api/blue/answer';
-import { BlueDraw, NEXT_QUESTION_MAX } from '../../src/api/blue/layout';
+import { BlueDraw, NEXT_QUESTION_MAX, readBackQuery } from '../../src/api/blue/layout';
 
 let fake: FakeFetch;
 let api: CaptivateChatAPI;
@@ -61,7 +63,7 @@ function setUp(name: string): { c: Conversation; calls: Call[] } {
 
 test('each sdk-parity fixture says what it draws and covers; the union covers every app item of spec §1', () => {
   const names = parityNames();
-  assert.equal(names.length, 18);
+  assert.equal(names.length, 22);
   const union = new Set<string>();
   for (const name of names) {
     const file = callbacksOf(name)!;
@@ -73,10 +75,11 @@ test('each sdk-parity fixture says what it draws and covers; the union covers ev
       union.add(item);
     }
   }
-  const events = ['conversation', 'step', 'delta', 'reset', 'lead', 'sources', 'visuals', 'text', 'next', 'offer', 'done'];
+  // Spec §1's events the SDKs handle, with the new ones (§6.1's SDK_WIRE marks each "apps").
+  const events = ['conversation', 'step', 'delta', 'reset', 'lead', 'sources', 'visuals', 'text', 'next', 'offer', 'choices', 'stopped', 'done', 'error'];
   const kinds = ['table', 'numbers', 'steps', 'options', 'place', 'video', 'diagram', 'unknown'];
   const stages = ['start', 'search', 'read', 'files', 'page', 'check', 'fix'];
-  const fields = ['events.step.stage', 'events.text.lead', 'events.next.questions', 'visuals.table.wide', 'visuals.table.compare', 'visuals.table.more', 'visuals.optionsItem.open', 'visuals.optionsItem.ask', 'visuals.placeItem.link', 'visuals.diagramNode.more', 'visuals.diagramLink.label'];
+  const fields = ['events.step.stage', 'events.text.lead', 'events.next.questions', 'events.error.message', 'events.error.down', 'visuals.table.wide', 'visuals.table.compare', 'visuals.table.more', 'visuals.optionsItem.open', 'visuals.optionsItem.ask', 'visuals.placeItem.link', 'visuals.diagramNode.more', 'visuals.diagramLink.label'];
   const wanted = [
     ...events.map((e) => `events.${e}`),
     ...kinds.map((k) => `visuals.${k}`),
@@ -94,7 +97,36 @@ test('the sdk-parity fixtures are today\'s wire: no [n] marker in any delta, tex
       const event = JSON.parse(raw) as { type: string; text?: string; visuals?: { text?: string }[] };
       const texts = [event.text, ...(event.visuals ?? []).map((v) => v.text)].filter((t): t is string => typeof t === 'string');
       for (const text of texts) assert.doesNotMatch(text, /\[\d{1,3}(,\s*\d{1,3})*\]/, `${name}: ${event.type}`);
+      // The backend keeps at most two visuals an answer, the second only of another kind (its
+      // VISUAL_LIMITS.perAnswer and show_visual's same_kind refusal).
+      if (event.type === 'visuals') {
+        const kinds = (event.visuals as { kind?: string }[]).map((v) => v.kind);
+        assert.ok(kinds.length <= 2, `${name}: at most two visuals`);
+        assert.equal(new Set(kinds).size, kinds.length, `${name}: each visual of another kind`);
+      }
     }
+  }
+});
+
+test('each sdk-parity fixture has its read-back; getTranscript asks with its draws and gives the entries its callbacks file holds', async () => {
+  for (const name of parityNames()) {
+    assert.ok(existsSync(join(FIXTURES, `${name}.read-back.json`)), `${name}.read-back.json is beside it`);
+    // The cut case and read-back-next have tests of their own below.
+    if (name.startsWith('case-cut-')) continue;
+    const { c } = setUp(name);
+    fake.reply(new FakeResponse({ headers: NDJSON, body: lineChunks(streamOf(name)) }));
+    await c.sendMessage('Hello');
+    await flush();
+    fake.reply(fixtureReadBack(name, sends()[sends().length - 1].json.clientId));
+    const entries = JSON.parse(JSON.stringify(await c.getTranscript()));
+    const query = readBackQuery(setupOf(name).draws);
+    assert.equal(fake.last!.url, `${BASE}/v1/chat/${idOf(name)}${query}`, name);
+    const file = callbacksOf(name)!;
+    if (process.env.WRITE_CALLBACKS === '1' && name !== 'read-back-next') {
+      writeFileSync(join(FIXTURES, `${name}.callbacks.json`), `${JSON.stringify({ ...file, transcript: entries }, null, 2)}\n`);
+      continue;
+    }
+    assert.deepEqual(entries, file.transcript, `${name}: getTranscript`);
   }
 });
 

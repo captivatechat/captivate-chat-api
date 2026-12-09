@@ -138,5 +138,37 @@
         }
       ]
     }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001dd",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Can I get a quote for a company membership?"
+        }
+      ],
+      "text": "Can I get a quote for a company membership?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002dd",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Sure, the team can send you a quote."
+        }
+      ],
+      "text": "Sure, the team can send you a quote.",
+      "sources": [],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z"
+    }
   ]
 }
