@@ -387,7 +387,7 @@ export class BlueAnswers {
     const choice = given.choice ?? 'send';
     const offer = this.offers.get(actionId);
     if (offer?.kind === 'link' && choice === 'send') throw new Error(SETUP_WORDS.linkOffer);
-    const values = pressValues(given.values);
+    const values = pressValues(given.values, this.transport.draws);
     if (values instanceof Error) throw values;
     const { user, details } = this.host.customer();
     let answer: BluePressAnswer | undefined;

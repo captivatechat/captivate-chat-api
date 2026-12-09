@@ -41,8 +41,9 @@ export interface BlueOptions {
   /**
    * What the app draws under its answers (sdk-parity spec §3.1): 'visuals' (tables, cards, steps,
    * plan cards, places, videos, diagrams), 'layout' (the answer box and the questions to ask
-   * next). None by default: answers are as they were. Changed by configure(), from each
-   * conversation's next send and read-back.
+   * next), 'form-kinds' (a form's date and time, pick several, stepper and rating fields as their
+   * own kinds, not plain boxes). None by default: answers are as they were. Changed by
+   * configure(), from each conversation's next send and read-back.
    */
   draws?: BlueDraw[];
 }

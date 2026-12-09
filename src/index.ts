@@ -4,10 +4,22 @@ import { CaptivateChatFileManager, TtlDays } from './api/CaptivateChatFileManage
 import { isBlueKey } from './api/blue/keys';
 import { renumber } from './api/blue/citations';
 import { leadSplit } from './api/blue/layout';
+import { isDateTimeValue } from './api/blue/forms';
 import { tellMoreText, youtubeId } from './api/blue/visual-links';
 import type { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './api/blue/answer';
 import type { BlueDraw, BlueStage } from './api/blue/layout';
-import type { BlueSource } from './api/blue/ndjson';
+import type { BlueOffer, BlueSource } from './api/blue/ndjson';
+import type {
+  BlueChoiceField,
+  BlueDateTimeField,
+  BlueFieldKind,
+  BlueFormValue,
+  BlueMultiChoiceField,
+  BlueOfferField,
+  BluePlainField,
+  BlueRatingField,
+  BlueStepperField,
+} from './api/blue/forms';
 import type {
   BlueDiagram,
   BlueNumbers,
@@ -37,4 +49,6 @@ export type { TtlDays, BlueAnswer, BlueSource, MessageContent, MessagePart, Mess
 export type { BlueDraw, BlueStage, BlueDeltaInfo, BlueStepInfo };
 // BlueOptions is the plan cards' model (spec §3.2); Blue mode's own options are CaptivateChatAPIOptions' members.
 export type { BlueVisual, BlueTable, BlueNumbers, BlueSteps, BlueOptions, BluePlace, BlueVideo, BlueDiagram, BlueUnknownVisual };
-export { CaptivateChatAPI, CaptivateChatManager, CaptivateChatFileManager, isBlueKey, renumber, tellMoreText, leadSplit, youtubeId };
+// A form's fields (sdk-parity spec D6 (a)): the newer kinds with draws: ['form-kinds'].
+export type { BlueOffer, BlueOfferField, BlueFieldKind, BlueFormValue, BluePlainField, BlueChoiceField, BlueDateTimeField, BlueMultiChoiceField, BlueStepperField, BlueRatingField };
+export { CaptivateChatAPI, CaptivateChatManager, CaptivateChatFileManager, isBlueKey, renumber, tellMoreText, leadSplit, youtubeId, isDateTimeValue };

@@ -499,6 +499,7 @@ test("server mode's accepts for each draws mix, with and without an action liste
     [['layout'], ['layout'], '?accepts=layout'],
     [['visuals', 'layout'], ['visuals', 'layout'], '?accepts=visuals,layout'],
     [['layout', 'visuals', 'layout'], ['layout', 'visuals'], '?accepts=layout,visuals'],
+    [['form-kinds'], ['form-kinds'], '?accepts=form-kinds'],
   ];
   for (const [draws, words, query] of mixes) {
     for (const forms of [false, true]) {

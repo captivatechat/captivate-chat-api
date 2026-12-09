@@ -1,0 +1,157 @@
+{
+  "about": "An offer whose form has a date and time, pick several, a stepper and a rating, to an app that draws 'form-kinds': the fields come as their own kinds (backend FIELD_ACCEPTS.kinds), passed on as they came. Its press: offer-form-kinds.press.json.",
+  "draws": [
+    "form-kinds"
+  ],
+  "covers": [
+    "accepts.form-kinds",
+    "events.offer"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Here's the form.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Here's the form."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onActionReceived",
+      "args": [
+        [
+          {
+            "id": "of-0000000000000000000000e6",
+            "data": {
+              "id": "of-0000000000000000000000e6",
+              "actionId": "act_book_a_test_ride",
+              "version": 1,
+              "kind": "form",
+              "title": "Book a test ride",
+              "intro": "Nora can book a test ride for you.",
+              "fields": [
+                {
+                  "name": "when",
+                  "label": "When would you like to come?",
+                  "kind": "date_time",
+                  "required": true
+                },
+                {
+                  "name": "bikes",
+                  "label": "Which bikes would you like to try?",
+                  "kind": "multi_choice",
+                  "required": true,
+                  "options": [
+                    "City commuter",
+                    "Folding bike",
+                    "Electric bike",
+                    "Gravel bike"
+                  ],
+                  "max": 2
+                },
+                {
+                  "name": "riders",
+                  "label": "How many riders?",
+                  "kind": "stepper",
+                  "required": true,
+                  "min": 1,
+                  "max": 6
+                },
+                {
+                  "name": "visit",
+                  "label": "How was your last visit?",
+                  "kind": "rating",
+                  "required": false
+                }
+              ],
+              "consent": "We'll send these details to Acme Bikes so they can reply to you.",
+              "sendLabel": "Send",
+              "cancelLabel": "Not now",
+              "status": "open",
+              "expiresAt": "2026-12-09T11:00:32.000Z"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Here's the form.",
+          "sources": [],
+          "offer": {
+            "id": "of-0000000000000000000000e6",
+            "actionId": "act_book_a_test_ride",
+            "version": 1,
+            "kind": "form",
+            "title": "Book a test ride",
+            "intro": "Nora can book a test ride for you.",
+            "fields": [
+              {
+                "name": "when",
+                "label": "When would you like to come?",
+                "kind": "date_time",
+                "required": true
+              },
+              {
+                "name": "bikes",
+                "label": "Which bikes would you like to try?",
+                "kind": "multi_choice",
+                "required": true,
+                "options": [
+                  "City commuter",
+                  "Folding bike",
+                  "Electric bike",
+                  "Gravel bike"
+                ],
+                "max": 2
+              },
+              {
+                "name": "riders",
+                "label": "How many riders?",
+                "kind": "stepper",
+                "required": true,
+                "min": 1,
+                "max": 6
+              },
+              {
+                "name": "visit",
+                "label": "How was your last visit?",
+                "kind": "rating",
+                "required": false
+              }
+            ],
+            "consent": "We'll send these details to Acme Bikes so they can reply to you.",
+            "sendLabel": "Send",
+            "cancelLabel": "Not now",
+            "status": "open",
+            "expiresAt": "2026-12-09T11:00:32.000Z"
+          }
+        }
+      ]
+    }
+  ]
+}

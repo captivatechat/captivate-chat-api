@@ -3,6 +3,7 @@
 // whole. It splits on "\n", trims "\r", keeps the partial tail, skips blank lines (the backend's
 // keep-alive every 15 s) and parses each line as JSON; a line over 1 MB, or one that isn't JSON,
 // breaks the stream, which the caller counts as a cut. Unknown event types are ignored.
+import { BlueOfferField } from './forms';
 import { BlueStage, readNext } from './layout';
 import { BlueVisual, readVisuals } from './visuals';
 
@@ -25,6 +26,11 @@ export interface BlueSource {
 /** One of the bot's forms offered under an answer, as the backend sends it. */
 export interface BlueOffer {
   id: string;
+  /**
+   * A form's fields. The newer kinds (date_time, multi_choice, stepper, rating) come only while
+   * the app draws 'form-kinds'; else the backend sends them as plain boxes.
+   */
+  fields?: BlueOfferField[];
   [field: string]: unknown;
 }
 

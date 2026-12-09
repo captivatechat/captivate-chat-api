@@ -61,7 +61,7 @@ function setUp(name: string): { c: Conversation; calls: Call[] } {
 
 test('each sdk-parity fixture says what it draws and covers; the union covers every app item of spec §1', () => {
   const names = parityNames();
-  assert.equal(names.length, 16);
+  assert.equal(names.length, 18);
   const union = new Set<string>();
   for (const name of names) {
     const file = callbacksOf(name)!;
@@ -69,7 +69,7 @@ test('each sdk-parity fixture says what it draws and covers; the union covers ev
     assert.ok(file.covers!.length > 0, `${name} covers something`);
     assert.deepEqual(file.covers, [...new Set(file.covers)].sort(), `${name}: covers sorted, each once`);
     for (const item of file.covers!) {
-      assert.match(item, /^(events|visuals|accepts|stages|readBack)\.[A-Za-z]+(\.[A-Za-z]+)?$/, `${name}: ${item}`);
+      assert.match(item, /^(events|visuals|accepts|stages|readBack)\.[A-Za-z-]+(\.[A-Za-z]+)?$/, `${name}: ${item}`);
       union.add(item);
     }
   }
@@ -81,7 +81,7 @@ test('each sdk-parity fixture says what it draws and covers; the union covers ev
     ...events.map((e) => `events.${e}`),
     ...kinds.map((k) => `visuals.${k}`),
     ...stages.map((s) => `stages.${s}`),
-    ...['visuals', 'layout', 'offers'].map((a) => `accepts.${a}`),
+    ...['visuals', 'layout', 'offers', 'form-kinds'].map((a) => `accepts.${a}`),
     ...fields,
     ...['visuals', 'lead', 'next'].map((f) => `readBack.${f}`),
   ];
@@ -165,6 +165,8 @@ test("the body's accepts and the read-back's query for each draws mix, with and 
     [['visuals', 'layout'], ['visuals', 'layout']],
     [['layout', 'visuals'], ['layout', 'visuals']],
     [['visuals', 'visuals', 'layout'], ['visuals', 'layout']],
+    [['form-kinds'], ['form-kinds']],
+    [['visuals', 'layout', 'form-kinds'], ['visuals', 'layout', 'form-kinds']],
   ];
   for (const [draws, words] of mixes) {
     for (const forms of [false, true]) {

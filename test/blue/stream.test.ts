@@ -227,6 +227,8 @@ test('the fixtures hold every recording the backend makes, each sdk-parity fixtu
     'answer-visuals-text-only',
     'case-cut-after-visuals',
     'draws-off',
+    'offer-form-kinds',
+    'offer-form-kinds-off',
     'read-back-next',
   ]);
   assert.deepEqual(recordedNames(), [

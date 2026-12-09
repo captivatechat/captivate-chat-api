@@ -161,7 +161,7 @@ test('readDraws: each word once, in order; anything else refused in the develope
   assert.deepEqual(readDraws([]), []);
   assert.deepEqual(readDraws(['layout', 'visuals', 'layout']), ['layout', 'visuals']);
   for (const bad of [['charts'], 'visuals', [null], ['Visuals'], {}]) assert.throws(() => readDraws(bad), { message: SETUP_WORDS.draws });
-  assert.equal(SETUP_WORDS.draws, "options.draws takes 'visuals' and 'layout'.");
+  assert.equal(SETUP_WORDS.draws, "options.draws takes 'visuals', 'layout' and 'form-kinds'.");
   assert.equal(readBackQuery([]), '');
   assert.equal(readBackQuery(['visuals', 'layout']), '?accepts=visuals,layout');
   assert.equal(readBackQuery(['layout']), '?accepts=layout');

@@ -4,9 +4,14 @@
 // src/shared/published-chat/utils.ts (leadSplit, readNext) at backend dev 45018020.
 import { SETUP_WORDS } from './words';
 
-/** What an app can draw: 'visuals' (tables, cards, steps, plans, places, videos, diagrams), 'layout' (the answer box and the chips). */
-export type BlueDraw = 'visuals' | 'layout';
-export const BLUE_DRAWS: readonly BlueDraw[] = ['visuals', 'layout'];
+/**
+ * What an app can draw: 'visuals' (tables, cards, steps, plans, places, videos, diagrams), 'layout'
+ * (the answer box and the chips), 'form-kinds' (a form's newer fields as their own kinds: a date
+ * and time, pick several, a stepper, a rating; without it the backend sends them as plain boxes,
+ * its plainOffer). Each is the backend's own `accepts` word (FIELD_ACCEPTS.kinds for the last).
+ */
+export type BlueDraw = 'visuals' | 'layout' | 'form-kinds';
+export const BLUE_DRAWS: readonly BlueDraw[] = ['visuals', 'layout', 'form-kinds'];
 
 /** What the bot is doing for a step; a newer backend's value passes through. */
 export type BlueStage = 'start' | 'search' | 'read' | 'files' | 'page' | 'check' | 'fix';
@@ -23,7 +28,7 @@ export function readDraws(value: unknown): BlueDraw[] {
   return out;
 }
 
-/** A read-back's query for what the app draws: "?accepts=visuals,layout", or "" with nothing, so the request is today's. */
+/** A read-back's query for what the app draws: "?accepts=visuals,layout,form-kinds", or "" with nothing, so the request is today's. */
 export function readBackQuery(draws: readonly BlueDraw[]): string {
   return draws.length ? `?accepts=${draws.join(',')}` : '';
 }
