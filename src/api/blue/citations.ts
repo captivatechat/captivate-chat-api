@@ -3,6 +3,7 @@
 // Vienna 1 writes it; and renumber() for an app that hides some sources. The patterns are the
 // backend's (chat/utils.ts: MARKER, OPEN_END, COMMA_LIST, MARKER_RUN), copied; Vienna ports them.
 import { BlueSource } from './ndjson';
+import { BlueVisual, mapCites } from './visuals';
 
 // A marker or a comma list of them ("[1]", "[1, 2]"), with the spaces before it, so "£12 a seat
 // [1]." reads "£12 a seat.". Each starts at the first of those spaces, as the backend's: without
@@ -59,18 +60,32 @@ function allMatches(pattern: RegExp, text: string): RegExpExecArray[] {
 }
 
 /**
- * For an app that hides some sources: the text's markers and the list renumbered together, 1 to k
- * by first use (then the kept sources the text never cites, in their order), the hidden ones'
- * markers taken out with the spaces before them, but for one a kept marker follows ("a seat
- * [2][1]" reads "a seat [1]"). A comma list counts as the markers side by side. `keep` names the
- * sources kept, by number or by a test. The library never calls it: the backend's numbers already
- * match the final text.
+ * For an app that hides some sources: the text's markers, the list and each visual's `cite`
+ * renumbered together, 1 to k by first use in the text (then the kept sources the text never
+ * cites, in their order), the hidden ones' markers taken out with the spaces before them, but for
+ * one a kept marker follows ("a seat [2][1]" reads "a seat [1]"). A comma list counts as the
+ * markers side by side. A hidden source leaves every `cite` it was in; a number no source has is
+ * left as it was, in the text and in a `cite`. `keep` names the sources kept, by number or by a
+ * test. Since sources-at-end an answer's text carries no markers: the sources and the visuals'
+ * `cite`s are what it renumbers. The library never calls it.
  */
 export function renumber(
   text: string,
   sources: BlueSource[],
   keep: number[] | ((source: BlueSource) => boolean)
-): { text: string; sources: BlueSource[] } {
+): { text: string; sources: BlueSource[] };
+export function renumber(
+  text: string,
+  sources: BlueSource[],
+  keep: number[] | ((source: BlueSource) => boolean),
+  visuals: BlueVisual[]
+): { text: string; sources: BlueSource[]; visuals: BlueVisual[] };
+export function renumber(
+  text: string,
+  sources: BlueSource[],
+  keep: number[] | ((source: BlueSource) => boolean),
+  visuals?: BlueVisual[]
+): { text: string; sources: BlueSource[]; visuals?: BlueVisual[] } {
   const kept = new Set(
     sources.filter((s) => (typeof keep === 'function' ? keep(s) : keep.includes(s.number))).map((s) => s.number)
   );
@@ -107,5 +122,15 @@ export function renumber(
     .filter((s) => kept.has(s.number))
     .map((s) => ({ ...s, number: order.get(s.number)! }))
     .sort((a, b) => a.number - b.number);
-  return { text: out, sources: renumbered };
+  if (!visuals) return { text: out, sources: renumbered };
+  const cite = (numbers: number[]) => {
+    const mapped: number[] = [];
+    for (const n of numbers) {
+      if (known.has(n) && !kept.has(n)) continue;
+      const to = order.get(n) ?? n;
+      if (!mapped.includes(to)) mapped.push(to);
+    }
+    return mapped;
+  };
+  return { text: out, sources: renumbered, visuals: visuals.map((v) => mapCites(v, cite)) };
 }

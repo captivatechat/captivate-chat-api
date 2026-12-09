@@ -6,10 +6,12 @@
 import { draftText, withFooter } from './citations';
 import { attachmentsOf } from './files';
 import { BlueUser } from './identity';
+import { BlueDraw, BlueStage, readBackQuery, readNext } from './layout';
 import { BlueOffer, BlueSource, BlueStreamEvent } from './ndjson';
 import { BluePressAnswer, OFFER_ID, pressText, pressValues } from './offers';
 import { BlueReadWay, BlueStream, Clock, RUNTIME_CLOCK, StreamEnd, openStream, pickWay } from './stream';
 import { BlueError, BlueTransport, DISPOSED, blueError } from './transport';
+import { BlueVisual, answerText, readVisuals } from './visuals';
 import { CONSOLE_WORDS, SETUP_WORDS, WORDS } from './words';
 
 /** The Conversation's listener lists Blue mode emits to: core's event names where core has the listener. */
@@ -36,13 +38,41 @@ export const STOPPED_TEXT = 'Stopped.';
 /** What onAnswer gives, once per answer. */
 export interface BlueAnswer {
   text: string;
-  /** The backend's numbers, which match the [n] in `text`. */
+  /**
+   * The answer's sources, by the backend's numbers: the numbers a visual's `cite` names. Since
+   * sources-at-end the final `text` carries no [n] markers.
+   */
   sources: BlueSource[];
   stopped?: boolean;
   /** Quick replies: an app answers one by sending its text. */
   choices?: string[];
   /** The form the bot offered under the answer; for a press (sendAction), the press's own answer. */
   offer?: BlueOffer | BluePressAnswer;
+  /** The bot's tables, cards and the rest under the answer, none: []. Present only while `draws` has 'visuals'. */
+  visuals?: BlueVisual[];
+  /** The answer's first paragraph is its direct answer (leadSplit gives it). Present only while `draws` has 'layout'. */
+  lead?: boolean;
+  /** 2 or 3 questions to ask next (chips), none: []; a press is sendMessage(question). Present only while `draws` has 'layout'. */
+  next?: string[];
+}
+
+/** onDelta's second argument: `lead` (only while `draws` has 'layout') once the draft starts with its direct answer. */
+export interface BlueDeltaInfo {
+  reset: boolean;
+  lead?: boolean;
+}
+
+/** onStep's second argument, given only when the step names its stage. */
+export interface BlueStepInfo {
+  stage: BlueStage | (string & {});
+}
+
+/** The fields an answer made without a stream gains while the app draws (a press's, a stopped one, the greeting): all empty. */
+export function emptyDrawn(draws: readonly BlueDraw[]): Pick<BlueAnswer, 'visuals' | 'lead' | 'next'> {
+  return {
+    ...(draws.includes('visuals') ? { visuals: [] } : {}),
+    ...(draws.includes('layout') ? { lead: false, next: [] } : {}),
+  };
 }
 
 /** onConversationUpdate's, made by the library. */
@@ -88,6 +118,9 @@ interface ReadBackMessage {
   stopped?: boolean;
   offer?: BlueOffer;
   clientId?: string;
+  visuals?: unknown;
+  lead?: unknown;
+  next?: unknown;
 }
 
 /** Past the hold's 10 minutes, or dropped by Stop: §1.2's busy words, as a 409. */
@@ -122,7 +155,16 @@ interface Send {
   stopFailed: boolean;
   /** Wakes a follow's or a hold's wait (resume, Stop, dispose). */
   wake?: () => void;
+  /** What the app draws, as it stood at the send's last request: its answer's fields and read-backs follow it. */
+  draws: readonly BlueDraw[];
   raw: string;
+  /** The draft so far starts with its direct answer (`lead` event); false again at a reset. */
+  lead: boolean;
+  /** The final answer's `lead`, from `text` or the read-back alone. */
+  finalLead: boolean;
+  /** The visuals of the draft being written: cleared at a reset, never taken after the text. */
+  visuals?: BlueVisual[];
+  next?: string[];
   sources: BlueSource[];
   final: string | null;
   choices?: string[];
@@ -208,7 +250,10 @@ export class BlueAnswers {
         dropped: false,
         resumed: false,
         stopFailed: false,
+        draws: this.transport.draws,
         raw: '',
+        lead: false,
+        finalLead: false,
         sources: [],
         final: null,
         offerGiven: false,
@@ -305,6 +350,9 @@ export class BlueAnswers {
    */
   private sendBody(send: Send): Record<string, unknown> {
     const { user, details } = this.host.customer();
+    send.draws = this.transport.draws;
+    // And what it draws (sdk-parity spec §3.1), whether or not it draws forms.
+    const accepts = [...(this.host.has(BLUE_EVENTS.action) ? ['offers'] : []), ...send.draws];
     return {
       conversationId: this.host.conversationId,
       message: send.text,
@@ -312,7 +360,7 @@ export class BlueAnswers {
       clientId: send.clientId,
       user,
       ...(details ? { details } : {}),
-      ...(this.host.has(BLUE_EVENTS.action) ? { accepts: ['offers'] } : {}),
+      ...(accepts.length ? { accepts } : {}),
     };
   }
 
@@ -362,7 +410,8 @@ export class BlueAnswers {
     if (offer && typeof pressed.offer.status === 'string') this.offers.set(actionId, { ...offer, status: pressed.offer.status });
     const text = pressText(pressed, offer);
     if (text) this.emit(BLUE_EVENTS.message, [{ type: 'text', text }], 'ai_agent');
-    this.emit(BLUE_EVENTS.answer, { text, sources: [], offer: pressed } satisfies BlueAnswer);
+    // The backend sends a press's answer no visuals, box or chips.
+    this.emit(BLUE_EVENTS.answer, { text, sources: [], offer: pressed, ...emptyDrawn(this.transport.draws) } satisfies BlueAnswer);
   }
 
   private async ended(send: Send, end: StreamEnd, holdStarted: number | null): Promise<void> {
@@ -410,12 +459,26 @@ export class BlueAnswers {
           this.hand(send);
           break;
         case 'step':
-          this.emit(BLUE_EVENTS.step, event.label);
+          // The stage as a second argument only when there is one: a one-argument listener sees 7.1's calls.
+          if (event.stage !== undefined) this.emit(BLUE_EVENTS.step, event.label, { stage: event.stage } satisfies BlueStepInfo);
+          else this.emit(BLUE_EVENTS.step, event.label);
           break;
         case 'reset':
           send.raw = '';
           drafted = false;
-          if (way !== 'whole' && !send.delivered) this.emit(BLUE_EVENTS.delta, '', { reset: true });
+          // The new draft has a box only if `lead` comes again; what came before it is dropped.
+          send.lead = false;
+          send.visuals = undefined;
+          if (way !== 'whole' && !send.delivered) this.emit(BLUE_EVENTS.delta, '', this.deltaInfo(send, true));
+          break;
+        case 'lead':
+          if (send.draws.includes('layout')) send.lead = true;
+          break;
+        case 'visuals':
+          if (send.draws.includes('visuals') && !send.delivered) send.visuals = event.visuals;
+          break;
+        case 'next':
+          if (send.draws.includes('layout')) send.next = event.questions;
           break;
         case 'delta':
           send.raw += event.text;
@@ -425,6 +488,8 @@ export class BlueAnswers {
           send.sources = event.sources;
           break;
         case 'text':
+          // The box only by text's own word: the backend drops it beside a form even when the draft had one.
+          if (send.final === null) send.finalLead = event.lead === true;
           this.deliver(send, event.text);
           break;
         case 'offer':
@@ -449,18 +514,30 @@ export class BlueAnswers {
       }
     }
     if (drafted && way !== 'whole' && !send.delivered && !send.finished) {
-      this.emit(BLUE_EVENTS.delta, draftText(send.raw), { reset: false });
+      this.emit(BLUE_EVENTS.delta, draftText(send.raw), this.deltaInfo(send, false));
     }
   }
 
-  /** onMessage, once per answer and never for an empty text; the footer only when no onAnswer is registered (own choice 55). */
+  /** onDelta's second argument: 7.1's `{ reset }`, and `lead` while the app draws the layout. */
+  private deltaInfo(send: Send, reset: boolean): BlueDeltaInfo {
+    return send.draws.includes('layout') ? { reset, lead: send.lead } : { reset };
+  }
+
+  /**
+   * onMessage, once per answer and never for an empty text. Only when no onAnswer is registered
+   * (own choice 55): each visual's text form after the words, then the footer (sdk-parity spec
+   * §2.7); an app with onAnswer draws them itself.
+   */
   private deliver(send: Send, text: string): void {
     if (send.final === null) send.final = text;
     if (send.delivered) return;
     send.delivered = true;
-    if (!text) return;
-    const shown = this.host.has(BLUE_EVENTS.answer) ? text : withFooter(text, send.sources);
-    this.emit(BLUE_EVENTS.message, [{ type: 'text', text: shown }], 'ai_agent');
+    if (this.host.has(BLUE_EVENTS.answer)) {
+      if (text) this.emit(BLUE_EVENTS.message, [{ type: 'text', text }], 'ai_agent');
+      return;
+    }
+    const words = answerText(text, send.visuals);
+    if (words) this.emit(BLUE_EVENTS.message, [{ type: 'text', text: withFooter(words, send.sources) }], 'ai_agent');
   }
 
   private giveOffer(send: Send): void {
@@ -478,6 +555,8 @@ export class BlueAnswers {
       sources: send.sources,
       ...(send.choices ? { choices: send.choices } : {}),
       ...(send.offer ? { offer: send.offer } : {}),
+      ...(send.draws.includes('visuals') ? { visuals: send.visuals ?? [] } : {}),
+      ...(send.draws.includes('layout') ? { lead: send.finalLead, next: send.next ?? [] } : {}),
     };
     this.emit(BLUE_EVENTS.answer, answer);
   }
@@ -494,7 +573,8 @@ export class BlueAnswers {
     send.delivered = true;
     this.tellStopped(send);
     this.finish(send);
-    this.emit(BLUE_EVENTS.answer, { text: STOPPED_TEXT, sources: [], stopped: true } satisfies BlueAnswer);
+    // No visuals and no box: the stored note isn't an answer.
+    this.emit(BLUE_EVENTS.answer, { text: STOPPED_TEXT, sources: [], stopped: true, ...emptyDrawn(send.draws) } satisfies BlueAnswer);
   }
 
   /** After the send was handed over: onMessage's "[Error: …]" and onError, in §1.2's words. */
@@ -552,7 +632,9 @@ export class BlueAnswers {
         next += 1;
         let back: ReadBack;
         try {
-          back = (await this.transport.request<ReadBack>('GET', this.path, { call: 'conversation', secret: this.host.secret })) ?? {};
+          // Asked with what the app draws, so a cut answer's visuals, box and chips come back too (sdk-parity spec §2.6).
+          const path = `${this.path}${readBackQuery(send.draws)}`;
+          back = (await this.transport.request<ReadBack>('GET', path, { call: 'conversation', secret: this.host.secret })) ?? {};
         } catch (error) {
           if (!still() || this.transport.isDisposed) return { kind: 'stopped' };
           const refusal = error as BlueError;
@@ -581,7 +663,10 @@ export class BlueAnswers {
         if (back.answering === true) {
           if (!answering) {
             answering = true;
-            if (!send.delivered) this.emit(BLUE_EVENTS.delta, '', { reset: true });
+            if (!send.delivered) {
+              send.lead = false;
+              this.emit(BLUE_EVENTS.delta, '', this.deltaInfo(send, true));
+            }
             this.update('answering');
           }
           return false;
@@ -617,10 +702,16 @@ export class BlueAnswers {
     if (end.kind === 'stopped' && !send.finished) this.finish(send);
   }
 
-  /** The stored answer: onMessage unless given already or stopped, onAnswer, and its offer. */
+  /** The stored answer: onMessage unless given already or stopped, onAnswer, and its offer, visuals, box and chips. */
   private readAnswer(send: Send, reply: ReadBackMessage): void {
     if (reply.stopped === true) return this.answerStopped(send);
     if (Array.isArray(reply.sources)) send.sources = reply.sources as BlueSource[];
+    // What the stream gave before its cut stands; the read-back fills in the rest.
+    if (send.draws.includes('visuals') && !send.delivered) send.visuals = readVisuals(reply.visuals);
+    if (send.draws.includes('layout')) {
+      if (!send.delivered) send.finalLead = reply.lead === true;
+      if (send.next === undefined) send.next = readNext(reply.next);
+    }
     this.deliver(send, typeof reply.content === 'string' ? reply.content : '');
     if (reply.offer && typeof reply.offer.id === 'string' && !send.offer) {
       send.offer = reply.offer;

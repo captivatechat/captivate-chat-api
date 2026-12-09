@@ -3,8 +3,22 @@ import { CaptivateChatManager } from './api/CaptivateChatManager';
 import { CaptivateChatFileManager, TtlDays } from './api/CaptivateChatFileManager';
 import { isBlueKey } from './api/blue/keys';
 import { renumber } from './api/blue/citations';
-import type { BlueAnswer } from './api/blue/answer';
+import { leadSplit } from './api/blue/layout';
+import { tellMoreText, youtubeId } from './api/blue/visual-links';
+import type { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './api/blue/answer';
+import type { BlueDraw, BlueStage } from './api/blue/layout';
 import type { BlueSource } from './api/blue/ndjson';
+import type {
+  BlueDiagram,
+  BlueNumbers,
+  BlueOptions,
+  BluePlace,
+  BlueSteps,
+  BlueTable,
+  BlueUnknownVisual,
+  BlueVideo,
+  BlueVisual,
+} from './api/blue/visuals';
 import type { MessageContent, MessagePart, MessageSender } from './api/Conversation';
 
 
@@ -20,4 +34,7 @@ if (typeof window !== 'undefined') {
 }
 
 export type { TtlDays, BlueAnswer, BlueSource, MessageContent, MessagePart, MessageSender };
-export { CaptivateChatAPI, CaptivateChatManager, CaptivateChatFileManager, isBlueKey, renumber };
+export type { BlueDraw, BlueStage, BlueDeltaInfo, BlueStepInfo };
+// BlueOptions is the plan cards' model (spec §3.2); Blue mode's own options are CaptivateChatAPIOptions' members.
+export type { BlueVisual, BlueTable, BlueNumbers, BlueSteps, BlueOptions, BluePlace, BlueVideo, BlueDiagram, BlueUnknownVisual };
+export { CaptivateChatAPI, CaptivateChatManager, CaptivateChatFileManager, isBlueKey, renumber, tellMoreText, leadSplit, youtubeId };
