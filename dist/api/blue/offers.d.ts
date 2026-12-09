@@ -1,3 +1,4 @@
+import { BlueDraw } from './layout';
 import { BlueOffer } from './ndjson';
 import { BlueError } from './transport';
 /** An offer's id, as the backend's press route takes it. */
@@ -39,7 +40,8 @@ export declare function rowsText(rows: readonly BlueLookupRow[][], more: number 
 export declare function pressText(answer: BluePressAnswer, offer: BlueOffer | undefined): string;
 /**
  * A press's values as the route takes them, text alone: numbers as their digits, true and false
- * as "yes" and "no" (a yes-or-no field's values). Anything else is refused before sending, in
- * §1.2's words for a refused form, its name in `fields`.
+ * as "yes" and "no" (a yes-or-no field's values), and, while the app draws 'form-kinds', a list
+ * of text as pick several's picks, one a line. Anything else is refused before sending, in §1.2's
+ * words for a refused form, its name in `fields`.
  */
-export declare function pressValues(values: unknown): Record<string, string> | BlueError;
+export declare function pressValues(values: unknown, draws?: readonly BlueDraw[]): Record<string, string> | BlueError;

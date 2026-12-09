@@ -1,4 +1,6 @@
+import { BlueDraw } from './layout';
 import { BlueSource } from './ndjson';
+import { BlueVisual } from './visuals';
 /** Blue keeps at most this many UTF-8 bytes of a conversation's metadata, as JSON (gaps G10). */
 export declare const METADATA_MAX_BYTES = 4096;
 /** Top-level metadata names never kept: held in memory and sent with each call instead (decision 6 (b)). */
@@ -68,6 +70,11 @@ export interface ReadBackMessage {
     attachments?: unknown;
     at?: string;
     stopped?: boolean;
+    /** Only for a read-back asked with `accepts=visuals`; without it `content` holds their text forms. */
+    visuals?: unknown;
+    /** Only for a read-back asked with `accepts=layout`. */
+    lead?: unknown;
+    next?: unknown;
 }
 /** The read-back, the parts read here: Blue's ChatReadBack. */
 export interface ReadBack {
@@ -102,6 +109,18 @@ export interface TranscriptEntry {
         url?: string;
     }[];
     stopped?: true;
+    /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'. */
+    visuals?: BlueVisual[];
+    /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */
+    lead?: true;
+    /** The questions to ask next, on the last answer only, while the app draws 'layout'. */
+    next?: string[];
+}
+/** How the transcript is read: what the app draws, and whether it shows text alone (no onAnswer). */
+export interface TranscriptOptions {
+    draws: readonly BlueDraw[];
+    /** Each visual's text form goes after the words, as onMessage gives them (sdk-parity spec §2.7). */
+    textOnly: boolean;
 }
 /** The bot-first greeting, never stored: first in the transcript until the conversation's first message. */
 export interface BlueGreeting {
@@ -111,4 +130,4 @@ export interface BlueGreeting {
     at: string;
 }
 /** getTranscript's answer: the read-back's messages in core's shape, the greeting first while there are none. */
-export declare function transcriptOf(conversationId: string, back: ReadBack, greeting: BlueGreeting | null): TranscriptEntry[];
+export declare function transcriptOf(conversationId: string, back: ReadBack, greeting: BlueGreeting | null, options?: TranscriptOptions): TranscriptEntry[];
