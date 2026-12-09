@@ -307,6 +307,7 @@ Given when the instance is made, beside the tunables above, or later with `confi
 | `storage` | Where each user's secret is kept: `{ get, set, remove }`, or an object with `getItem`, `setItem` and `removeItem` (React Native's AsyncStorage, as it is); each may return a Promise. `localStorage`, else memory, without it. A store that fails is left for memory |
 | `randomValues` | `(bytes: Uint8Array) => Uint8Array`, a secure random source where `crypto.getRandomValues` is missing (React Native: `expo-crypto`). Without either, the instance isn't made: "Blue mode needs a secure random source here. Add one, or pass options.randomValues." |
 | `userSecret` | `(userId) => string \| Promise<string>`: the user's secret from your own server, so a user has one list on every device |
+| `draws` | What your app draws under its answers: `'visuals'` (tables, cards and the rest), `'layout'` (the answer box and suggested questions), `'form-kinds'` (a form's date and time, pick several, stepper and rating fields as their own kinds; without it they come as plain text boxes). `[]` by default, so answers are as before. See [Tables, cards and suggested questions](#tables-cards-and-suggested-questions) |
 
 ### How answers are read
 
@@ -424,6 +425,60 @@ await conversation.setMetadata({ user_id: null });                        // at 
 - An id that isn't one of the bot's offers sends nothing, with one console warning: "That action isn't one of the bot's forms, so nothing was sent."
 
 **Quick replies.** When the bot asks something with set answers ("Yes, send it", "No, cancel"), `onAnswer`'s `choices` holds them: show them as buttons, and send the one pressed as a message, `sendMessage(choice)`. An app without `onAnswer` shows none, and its users type the reply.
+
+### Tables, cards and suggested questions
+
+A Blue bot can show more than words: its direct answer in a box, two or three questions to ask next, and a table, a few cards, steps, plan cards, a place, a video or a diagram under an answer. Your app turns on what it draws; until it does, every request, callback and text is as before.
+
+```typescript
+const api = await CaptivateChatAPI.create('vba_…', 'prod', { draws: ['visuals', 'layout'] });
+api.configure({ draws: ['layout'] });   // later: every conversation of this instance, from its next send
+
+conversation.onDelta((draft, { reset, lead }) => showDraft(draft, lead));
+conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
+  showAnswer(lead ? leadSplit(text) : { lead: '', rest: text });
+  showChips(next);                       // [] when there are none
+  for (const visual of visuals) draw(visual);
+});
+```
+
+`'visuals'` brings `onAnswer`'s `visuals` (`[]` when there are none); `'layout'` brings `lead` and `next` on `onAnswer`, and `lead` on `onDelta`'s second argument. Each is there only while its word is in `draws`. Tables and cards also need the bot's "Show tables, cards and diagrams in answers" switch on, in Blue's Settings. Any other word in `draws` is refused when the instance is made or configured: "options.draws takes 'visuals', 'layout' and 'form-kinds'." Server mode takes the same option.
+
+**The box.** `lead: true` means the answer's first paragraph is its direct answer. `leadSplit(text)` (exported) gives `{ lead, rest }`: the text before the first blank line and what follows, each trimmed. Show `lead` in a box and `rest` under it. While the answer is written, `onDelta`'s `lead` turns true once the draft starts with its direct answer, and false again on a `reset`. `onAnswer`'s `lead` is the final word: the bot leaves the box out beside a form.
+
+**Suggested questions.** `next` holds 2 or 3 short questions (each at most 80 characters) the customer may want to ask next. Show them as chips under the newest answer only, and take them away once the next message goes. A press is an ordinary message, `sendMessage(question)`, with the same limits; the library never presses one itself. They are kept apart from `choices`, the set answers to something the bot asked, so the two can look different.
+
+**Visuals.** `visuals` is a list of typed models (`BlueVisual`, at most 5). Each carries `text`, its Markdown text form written by Blue. Every string in them is the bot's: set it as text, never as HTML. `cite` lists the answer's source numbers for an item (`[]` when the bot's sources are hidden). One way to draw each:
+
+- **`table`** (`BlueTable`): `title`, `columns` (`label`, `numeric`) and `rows` (`cells`, `cite`).
+  Draw a header row, then the rows; right-align `numeric` columns. `compare`: the columns after the first are the things compared.
+  A long `wide` table (up to 99 rows) reads best with its first 8 rows and "Show all n rows". `more`: add "Some are left out. Ask about the rest."
+- **`numbers`** (`BlueNumbers`): `title` and `items` (`value`, `label`, `cite`).
+  A row of small cards, `value` large, `label` under it.
+  Let the cards wrap on a narrow screen.
+- **`steps`** (`BlueSteps`): `title` and `steps` (`text`, `more`, `cite`).
+  A numbered list, in order.
+  `more` is an optional detail line under a step.
+- **`options`** (`BlueOptions`, plan cards): `title` and `options` (`name`, `lines`, `cite`, `open`, `ask`).
+  A card each: `name`, then `lines` as a short list.
+  `ask`: an "Ask about this" button that sends `tellMoreText(name)` ("Tell me more about Gold."). `open`: a "See details" link to an `https` page Blue checked.
+- **`place`** (`BluePlace`): `places` (`name`, `address`, `cite`, `link`).
+  Each place's `name` (when there is one) and `address`.
+  `link` is "Open in Google Maps". Apps get the link, never a map frame.
+- **`video`** (`BlueVideo`): `title`, `url`, `videoId`, `watchUrl`, `playerUrl`, `cite`.
+  A link card to `watchUrl` with YouTube's thumbnail (`https://i.ytimg.com/vi/<videoId>/hqdefault.jpg`).
+  Make the player frame from `playerUrl` (YouTube's privacy-enhanced player, starting at once) only when the customer presses play. `youtubeId(url)` is exported too.
+- **`diagram`** (`BlueDiagram`): `title`, `shape` (`'flow'`, `'tree'` or `'links'`), `nodes` (`id`, `label`, `more`, `cite`), `links` (`from`, `to`, `label`, `cite`) and `order`.
+  `order` is the nodes' indexes in reading order, worked out by the library as Blue does.
+  The simplest drawing is a numbered list in `order`, each node's links under it with their `label` ("Yes → 4. Book the induction").
+
+**A kind your app doesn't draw.** Show its `text`. A newer Blue may send a kind this version doesn't know, or a known kind in a shape it can't read: either comes as `{ kind: 'unknown', type, text }`, so `default: show(visual.text)` in your switch covers every case. One with no text form is left out.
+
+**Text-only apps.** Without an `onAnswer` listener, `onMessage` gets the words, then each visual's text form after a blank line, then the sources, so a table still reads as a table. With `onAnswer`, `onMessage` gets the words alone and your app draws `visuals`, so nothing shows twice.
+
+**Read-back.** `getTranscript()` asks for the same `draws`: each answer gains `visuals` and `lead` (when true), and the newest answer `next`. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
+
+`examples/chat-blue` draws all of this as plain page elements.
 
 ### Files
 
