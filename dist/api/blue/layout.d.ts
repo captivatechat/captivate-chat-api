@@ -8,7 +8,11 @@ export type BlueDraw = 'visuals' | 'layout' | 'form-kinds';
 export declare const BLUE_DRAWS: readonly BlueDraw[];
 /** What the bot is doing for a step; a newer backend's value passes through. */
 export type BlueStage = 'start' | 'search' | 'read' | 'files' | 'page' | 'check' | 'fix';
-/** options.draws as kept: each word once, in the order given. Anything else is refused in the developer's words. */
+/**
+ * options.draws as kept: each word once, in BLUE_DRAWS' fixed order (visuals, layout, form-kinds,
+ * as Vienna's BlueLayout.Words sends them) whatever order the app gives, so a send's `accepts` and
+ * a read-back's query are the same for the same draws. Anything else is refused in the developer's words.
+ */
 export declare function readDraws(value: unknown): BlueDraw[];
 /** A read-back's query for what the app draws: "?accepts=visuals,layout,form-kinds", or "" with nothing, so the request is today's. */
 export declare function readBackQuery(draws: readonly BlueDraw[]): string;

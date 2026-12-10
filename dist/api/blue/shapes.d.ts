@@ -109,11 +109,11 @@ export interface TranscriptEntry {
         url?: string;
     }[];
     stopped?: true;
-    /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'. */
+    /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'; left out when there are none (as Vienna's). */
     visuals?: BlueVisual[];
     /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */
     lead?: true;
-    /** The questions to ask next, on the last answer only, while the app draws 'layout'. */
+    /** The questions to ask next, on the last answer only, while the app draws 'layout'; left out when there are none. */
     next?: string[];
 }
 /** How the transcript is read: what the app draws, and whether it shows text alone (no onAnswer). */
