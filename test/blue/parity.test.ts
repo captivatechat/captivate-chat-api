@@ -3,7 +3,8 @@
 // fails when any "apps" event, field, visual kind, value, accepts word or stage in the copy has no
 // fixture whose callbacks file covers it; a fixture covers only what its stream really sends (or
 // its setup really asks for), and then runs to its callbacks file, so a name added without a real
-// parse fails. Vienna's tests/Vienna.Tests/Blue/ParityTests.cs is the same test over the same files.
+// parse fails. An "apps" item the copy's waivers exempt this SDK from (a waiver with no "sdk", or
+// "sdk": "ts") needs no fixture, and no fixture may cover it. Vienna's tests/Vienna.Tests/Blue/ParityTests.cs is the same test over the same files.
 //
 // Then the sdk-parity fixtures and checks of spec §5 beyond what answer.test reads from every
 // fixture: today's wire, the cut after visuals read back, getTranscript on read-back-next, the
@@ -64,33 +65,49 @@ function setUp(name: string): { c: Conversation; calls: Call[] } {
   return { c, calls: record(c, listeners) };
 }
 
-/** The copy as the backend writes it: its revision and each item with who gets it. */
+/** A waiver as the backend writes it: an item an SDK knowingly lacks, with who said so. No sdk: both SDKs. */
+interface WireWaiver {
+  item: string;
+  why: string;
+  by: string;
+  on: string;
+  sdk?: 'ts' | 'dotnet';
+}
+
+/** The copy as the backend writes it: its revision, each item with who gets it, and the waivers. */
 interface WireCopy {
   revision: number;
   items: Record<string, string>;
+  waivers: WireWaiver[];
 }
+
+const isWaiver = (value: unknown): value is WireWaiver => {
+  const w = objectOf(value);
+  return (
+    !!w &&
+    ['item', 'why', 'by', 'on'].every((key) => typeof w[key] === 'string' && (w[key] as string).length > 0) &&
+    (w.sdk === undefined || w.sdk === 'ts' || w.sdk === 'dotnet')
+  );
+};
 
 function readWireCopy(): WireCopy {
   const json: unknown = JSON.parse(readFileSync(WIRE_COPY, 'utf8'));
   const copy = json as Partial<WireCopy> | null;
   assert.ok(copy && Number.isInteger(copy.revision), `${WIRE_COPY}: a revision`);
   assert.ok(copy.items && typeof copy.items === 'object' && Object.values(copy.items).every((r) => typeof r === 'string'), `${WIRE_COPY}: items`);
-  return { revision: copy.revision!, items: copy.items };
+  const waivers: unknown = copy.waivers ?? [];
+  assert.ok(Array.isArray(waivers) && waivers.every(isWaiver), `${WIRE_COPY}: waivers, each with item, why, by and on`);
+  return { revision: copy.revision!, items: copy.items, waivers };
 }
+
+/** The items the copy's waivers exempt this SDK from: those with no sdk, or this one's. */
+const waivedHere = (waivers: WireWaiver[]): Set<string> => new Set(waivers.filter((w) => w.sdk === undefined || w.sdk === 'ts').map((w) => w.item));
 
 /**
  * What only this SDK names, beside the wire's items: the unknown rule (spec §4.3) and the
  * recovery and transcript read-backs (§2.6). Not on the wire, so not checked against a stream.
  */
 const SDK_OWN = new Set(['visuals.unknown', 'visuals.unknown.shape', 'readBack.visuals', 'readBack.lead', 'readBack.next']);
-
-/**
- * "apps" items this SDK knowingly lacks, each with Lance's word. The test fails once one is
- * covered (remove it here) or leaves the copy.
- */
-const NOT_YET: Record<string, string> = {
-  'accepts.address': "D6 (a), Lance, 9 Dec 2026: the newer form kinds ('form-kinds') now, the address field and its search later.",
-};
 
 /** The items a visual's lists hold, by the name the copy gives their fields. */
 const VISUAL_ITEMS: Record<string, Record<string, string>> = {
@@ -148,7 +165,8 @@ function exercised(name: string): Set<string> {
 }
 
 test('contract/blue-wire.json: every "apps" item is covered by a fixture, and every covered name is the wire\'s or this SDK\'s own', () => {
-  const { items } = readWireCopy();
+  const { items, waivers } = readWireCopy();
+  const waived = waivedHere(waivers);
   // The sdk-parity fixtures (spec §5 and the three the copy asked for) each cover something.
   const parity = parityNames();
   assert.equal(parity.length, 25);
@@ -168,13 +186,11 @@ test('contract/blue-wire.json: every "apps" item is covered by a fixture, and ev
     }
   }
   const missing = Object.entries(items)
-    .filter(([item, reach]) => reach === 'apps' && !union.has(item) && !(item in NOT_YET))
+    .filter(([item, reach]) => reach === 'apps' && !union.has(item) && !waived.has(item))
     .map(([item]) => item);
   assert.deepEqual(missing, [], `no fixture covers: ${missing.join(', ')}`);
-  for (const item of Object.keys(NOT_YET)) {
-    assert.equal(items[item], 'apps', `${item} is no longer an apps item of the copy: take it out of NOT_YET`);
-    assert.ok(!union.has(item), `a fixture covers ${item} now: take it out of NOT_YET`);
-  }
+  // A waiver is the backend's to drop: a fixture covering a waived item means the waiver is stale.
+  for (const item of waived) assert.ok(!union.has(item), `a fixture covers ${item}, which the copy waives for this SDK: ask for the waiver to go`);
 });
 
 test("each fixture covers only what it exercises: every event, field, kind, value and stage it names is on its stream, every accepts word in its setup", () => {
@@ -303,7 +319,8 @@ test("the body's accepts and the read-back's query for each draws mix, with and 
     [['visuals'], ['visuals']],
     [['layout'], ['layout']],
     [['visuals', 'layout'], ['visuals', 'layout']],
-    [['layout', 'visuals'], ['layout', 'visuals']],
+    [['layout', 'visuals'], ['visuals', 'layout']],
+    [['form-kinds', 'layout', 'visuals'], ['visuals', 'layout', 'form-kinds']],
     [['visuals', 'visuals', 'layout'], ['visuals', 'layout']],
     [['form-kinds'], ['form-kinds']],
     [['visuals', 'layout', 'form-kinds'], ['visuals', 'layout', 'form-kinds']],

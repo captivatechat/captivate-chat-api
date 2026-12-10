@@ -1,6 +1,6 @@
 {
-  "about": "Written by vienna-blue-backend's `npm run sdk:wire` from src/shared/published-chat/sdk-wire.ts (SDK_WIRE). Don't edit: run it again. Every \"apps\" item needs a fixture whose callbacks file covers it.",
-  "revision": 1,
+  "about": "Written by vienna-blue-backend's `npm run sdk:wire` from src/shared/published-chat/sdk-wire.ts (SDK_WIRE) and docs/sdk-waivers.json. Don't edit: run it again. Every \"apps\" item needs a fixture whose callbacks file covers it, but one a waiver here covers for this SDK (no \"sdk\": both SDKs).",
+  "revision": 2,
   "items": {
     "events.conversation": "apps",
     "events.conversation.conversationId": "apps",
@@ -28,7 +28,7 @@
     "events.done": "apps",
     "events.error": "apps",
     "events.error.message": "apps",
-    "events.error.down": "apps",
+    "events.error.down": "website",
     "events.handoff": "website",
     "events.handoff.handoff": "website",
     "events.verification": "people",
@@ -136,5 +136,13 @@
     "stages.page": "apps",
     "stages.check": "apps",
     "stages.fix": "apps"
-  }
+  },
+  "waivers": [
+    {
+      "item": "accepts.address",
+      "why": "Lance's D6 of 9 Dec 2026: \"date/time + multiple choice now, address later\"",
+      "by": "Lance",
+      "on": "2026-12-09"
+    }
+  ]
 }

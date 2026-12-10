@@ -6,7 +6,6 @@
   ],
   "covers": [
     "events.error",
-    "events.error.down",
     "events.error.message"
   ],
   "calls": [
