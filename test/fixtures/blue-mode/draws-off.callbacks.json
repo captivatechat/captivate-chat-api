@@ -1,0 +1,90 @@
+{
+  "about": "No draws: every new line ignored and every callback exactly 7.1.2's; a step's stage is the only addition, as a second argument.",
+  "draws": [],
+  "covers": [
+    "events.step.stage"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Searching the documents",
+        {
+          "stage": "search"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus costs $49 a month.\n\nBasic is $29.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Plus costs $49 a month.\n\nBasic is $29."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Plus costs $49 a month.\n\nBasic is $29.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Price list 2026"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001e0",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is Plus?"
+        }
+      ],
+      "text": "How much is Plus?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002e0",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Plus costs $49 a month.\n\nBasic is $29.\n\nPlans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |"
+        }
+      ],
+      "text": "Plus costs $49 a month.\n\nBasic is $29.\n\nPlans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Price list 2026"
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z"
+    }
+  ]
+}

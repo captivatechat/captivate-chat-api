@@ -4,7 +4,7 @@ on:
   push:
     branches: [blue-mode]
   pull_request:
-    branches: [master, blue-mode]
+    branches: [master, dev, blue-mode]
 
 jobs:
   test:

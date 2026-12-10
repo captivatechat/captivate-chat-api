@@ -1,0 +1,73 @@
+{
+  "about": "An interview's words and its set answers (`choices`), both draws on: no box, no chips, no visuals beside them.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "events.choices",
+    "events.choices.choices"
+  ],
+  "calls": [
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "I'll send this to Northwind: Name: `Sam Lee`, Email: `sam@example.com`. We'll send these details to Northwind so they can reply to you. Reply yes to send it, or no to cancel."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "I'll send this to Northwind: Name: `Sam Lee`, Email: `sam@example.com`. We'll send these details to Northwind so they can reply to you. Reply yes to send it, or no to cancel.",
+          "sources": [],
+          "choices": [
+            "Yes, send it",
+            "No, cancel"
+          ],
+          "visuals": [],
+          "lead": false,
+          "next": []
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001e2",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Can the team call me back?"
+        }
+      ],
+      "text": "Can the team call me back?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002e2",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'll send this to Northwind: Name: `Sam Lee`, Email: `sam@example.com`. We'll send these details to Northwind so they can reply to you. Reply yes to send it, or no to cancel."
+        }
+      ],
+      "text": "I'll send this to Northwind: Name: `Sam Lee`, Email: `sam@example.com`. We'll send these details to Northwind so they can reply to you. Reply yes to send it, or no to cancel.",
+      "sources": [],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "about": "Stopped while it drafted in a box, both draws on: \"Stopped.\", no visuals, no box, no chips.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "events.stopped"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus is $49",
+        {
+          "reset": false,
+          "lead": true
+        }
+      ]
+    },
+    {
+      "listener": "onConversationUpdate",
+      "args": [
+        {
+          "type": "stopped",
+          "conversationId": "0000000000000000000000e3"
+        }
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Stopped.",
+          "sources": [],
+          "stopped": true,
+          "visuals": [],
+          "lead": false,
+          "next": []
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001e3",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is Plus?"
+        }
+      ],
+      "text": "How much is Plus?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002e3",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Stopped."
+        }
+      ],
+      "text": "Stopped.",
+      "sources": [],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "stopped": true
+    }
+  ]
+}

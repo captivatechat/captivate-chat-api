@@ -1,0 +1,14 @@
+{"type":"conversation","conversationId":"0000000000000000000000db"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"step","label":"Searching the documents","stage":"search"}
+{"type":"step","label":"Reading “Membership guide”","stage":"read"}
+{"type":"step","label":"Reading your file","stage":"files"}
+{"type":"step","label":"Opening northwind.example","stage":"page"}
+{"type":"step","label":"Double-checking the answer","stage":"check"}
+{"type":"step","label":"Improving the answer","stage":"fix"}
+{"type":"step","label":"Weighing the options","stage":"weigh"}
+{"type":"step","label":"Still working on it"}
+{"type":"delta","text":"Your file shows the Plus plan."}
+{"type":"sources","sources":[]}
+{"type":"text","text":"Your file shows the Plus plan."}
+{"type":"done"}

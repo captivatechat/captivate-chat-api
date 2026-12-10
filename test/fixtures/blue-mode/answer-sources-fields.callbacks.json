@@ -1,0 +1,145 @@
+{
+  "about": "Sources with every field an app gets: a PDF's page, an owner's edit (`edited`, `was`) and a kept picture with its address and badge, then a web page's `url`.",
+  "draws": [],
+  "covers": [
+    "events.picture.badge",
+    "events.picture.height",
+    "events.picture.ref",
+    "events.picture.title",
+    "events.picture.url",
+    "events.picture.width",
+    "events.sources",
+    "events.sources.sources",
+    "events.sourcesItem.edited",
+    "events.sourcesItem.excerpt",
+    "events.sourcesItem.number",
+    "events.sourcesItem.page",
+    "events.sourcesItem.pictures",
+    "events.sourcesItem.title",
+    "events.sourcesItem.url",
+    "events.sourcesItem.was"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "page": 4,
+              "excerpt": "Plus members can bring one guest a month to any class.",
+              "edited": "2026-11-04",
+              "was": "Plus members can bring a guest twice a year.",
+              "pictures": [
+                {
+                  "ref": "6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+                  "title": "Guest pass",
+                  "width": 640,
+                  "height": 400,
+                  "url": "https://blue.example/widget/doc-pictures/6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+                  "badge": "Plus · Guests"
+                }
+              ]
+            },
+            {
+              "number": 2,
+              "title": "Guest policy",
+              "excerpt": "Guests sign in at the front desk with photo ID.",
+              "url": "https://club.example/guests"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001e9",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Can I bring a guest?"
+        }
+      ],
+      "text": "Can I bring a guest?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002e9",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk."
+        }
+      ],
+      "text": "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "page": 4,
+          "excerpt": "Plus members can bring one guest a month to any class.",
+          "edited": "2026-11-04",
+          "was": "Plus members can bring a guest twice a year.",
+          "pictures": [
+            {
+              "ref": "6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+              "title": "Guest pass",
+              "width": 640,
+              "height": 400,
+              "url": "https://blue.example/widget/doc-pictures/6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+              "badge": "Plus · Guests"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Guest policy",
+          "excerpt": "Guests sign in at the front desk with photo ID.",
+          "url": "https://club.example/guests"
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z"
+    }
+  ]
+}

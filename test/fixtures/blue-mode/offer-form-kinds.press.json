@@ -1,0 +1,49 @@
+{
+  "offer": {
+    "id": "of-0000000000000000000000e6",
+    "status": "sent"
+  },
+  "messages": [
+    {
+      "_id": "0000000000000000000000ea",
+      "seq": 3,
+      "role": "user",
+      "at": "2026-12-09T10:00:17.000Z",
+      "content": "Sent: Book a test ride",
+      "submission": {
+        "submissionId": "0000000000000000000000eb",
+        "offerId": "of-0000000000000000000000e6",
+        "title": "Book a test ride",
+        "values": [
+          {
+            "label": "When would you like to come?",
+            "value": "Sat 14 Nov 2026, 10:00"
+          },
+          {
+            "label": "Which bikes would you like to try?",
+            "value": "Folding bike\nElectric bike"
+          },
+          {
+            "label": "How many riders?",
+            "value": "3"
+          },
+          {
+            "label": "How was your last visit?",
+            "value": "4 of 5"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "0000000000000000000000ec",
+      "seq": 4,
+      "role": "assistant",
+      "at": "2026-12-09T10:00:17.000Z",
+      "content": "Thanks! The workshop will email you to confirm.",
+      "offerResult": {
+        "offerId": "of-0000000000000000000000e6",
+        "status": "sent"
+      }
+    }
+  ]
+}

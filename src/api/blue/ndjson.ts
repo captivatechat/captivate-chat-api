@@ -3,38 +3,77 @@
 // whole. It splits on "\n", trims "\r", keeps the partial tail, skips blank lines (the backend's
 // keep-alive every 15 s) and parses each line as JSON; a line over 1 MB, or one that isn't JSON,
 // breaks the stream, which the caller counts as a cut. Unknown event types are ignored.
+import { BlueOfferField } from './forms';
+import { BlueStage, readNext } from './layout';
+import { BlueVisual, readVisuals } from './visuals';
 
 /** One line's cap, in UTF-8 bytes (gaps G15). */
 export const LINE_MAX_BYTES = 1_048_576;
 
-/** A source of an answer, with the backend's number, which matches the `[n]` in its final text. */
+/**
+ * A source of an answer, by the backend's number. Since sources-at-end the final text carries no
+ * `[n]` markers: the number is what a visual's `cite` and the footer name.
+ */
 export interface BlueSource {
   number: number;
   /** The document's readable title; null for an internal document. */
   title: string | null;
+  /** The PDF page the passage starts on, when known. */
   page?: number;
+  /** The start of the cited passage, at most about 240 characters. */
   excerpt?: string;
+  /** A web page's address (http or https), never an uploaded file's. */
   url?: string;
+  /** The passage holds words the owner edited: the edit's day, YYYY-MM-DD ("Edited by the owner on 4 Nov 2026"). */
+  edited?: string;
+  /** The words that edit replaced, as plain words (at most 240 characters), where the bot shows them ("See the earlier wording"). */
+  was?: string;
+  /** The document's kept pictures for this passage; only on a source with a title. */
+  pictures?: BluePicture[];
+}
+
+/** A document's kept picture, under the source that cites its passage. */
+export interface BluePicture {
+  /** Blue's reference for it. */
+  ref: string;
+  title: string;
+  /** Its kept size, in pixels. */
+  width: number;
+  height: number;
+  /** Its public address, when Blue gives one. */
+  url?: string;
+  /** Its short label ("Gold · Level 3"), drawn on the picture's corner; none on a document read before labels. */
+  badge?: string;
 }
 
 /** One of the bot's forms offered under an answer, as the backend sends it. */
 export interface BlueOffer {
   id: string;
+  /**
+   * A form's fields. The newer kinds (date_time, multi_choice, stepper, rating) come only while
+   * the app draws 'form-kinds'; else the backend sends them as plain boxes.
+   */
+  fields?: BlueOfferField[];
   [field: string]: unknown;
 }
 
 /**
  * What POST /v1/chat streams for an app key: Blue's PublishedChatEvent, less `verification`
- * (a signed-in person's only). The backend's order is conversation, step, delta/reset, sources,
- * text, offer, choices, done; `stopped` and `error` end an answer too.
+ * (a signed-in person's only) and `handoff` (a website's only). The backend's order is
+ * conversation, step, lead/delta/reset, sources, visuals, text, next, offer, choices, done;
+ * `stopped` and `error` end an answer too. `lead`, text's `lead` and `next` come only to an app
+ * that draws the layout, `visuals` only to one that draws visuals (sdk-parity spec §1).
  */
 export type BlueStreamEvent =
   | { type: 'conversation'; conversationId: string }
-  | { type: 'step'; label: string }
+  | { type: 'step'; label: string; stage?: BlueStage | (string & {}) }
   | { type: 'delta'; text: string }
   | { type: 'reset' }
+  | { type: 'lead' }
   | { type: 'sources'; sources: BlueSource[] }
-  | { type: 'text'; text: string }
+  | { type: 'visuals'; visuals: BlueVisual[] }
+  | { type: 'text'; text: string; lead?: true }
+  | { type: 'next'; questions: string[] }
   | { type: 'offer'; offer: BlueOffer }
   | { type: 'choices'; choices: string[] }
   | { type: 'stopped' }
@@ -76,30 +115,42 @@ export function utf8Length(text: string): number {
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string';
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** A parsed line as an event the library reads, or null: an unknown type, or a known one missing what it carries. */
-function eventOf(value: any): BlueStreamEvent | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+function eventOf(value: unknown): BlueStreamEvent | null {
+  if (!isRecord(value)) return null;
+  const event = value as BlueStreamEvent;
   switch (value.type) {
     case 'conversation':
-      return isText(value.conversationId) ? value : null;
+      return isText(value.conversationId) ? event : null;
     case 'step':
-      return isText(value.label) ? value : null;
+      if (!isText(value.label)) return null;
+      // A stage of the wrong type is no stage; a newer one passes through.
+      return isText(value.stage) ? { type: 'step', label: value.label, stage: value.stage } : { type: 'step', label: value.label };
     case 'delta':
+      return isText(value.text) ? event : null;
     case 'text':
-      return isText(value.text) ? value : null;
+      if (!isText(value.text)) return null;
+      return value.lead === true ? { type: 'text', text: value.text, lead: true } : { type: 'text', text: value.text };
     case 'sources':
-      return Array.isArray(value.sources) ? value : null;
+      return Array.isArray(value.sources) ? event : null;
+    case 'visuals':
+      return Array.isArray(value.visuals) ? { type: 'visuals', visuals: readVisuals(value.visuals) } : null;
+    case 'next':
+      return Array.isArray(value.questions) ? { type: 'next', questions: readNext(value.questions) } : null;
     case 'offer':
-      return value.offer && typeof value.offer === 'object' && isText(value.offer.id) ? value : null;
+      return isRecord(value.offer) && isText(value.offer.id) ? event : null;
     case 'choices':
-      return Array.isArray(value.choices) && value.choices.every(isText) ? value : null;
+      return Array.isArray(value.choices) && value.choices.every(isText) ? event : null;
     case 'error':
-      return isText(value.message) ? value : null;
+      return isText(value.message) ? event : null;
     case 'reset':
+    case 'lead':
     case 'stopped':
     case 'done':
-      return value;
+      return event;
     default:
       return null;
   }

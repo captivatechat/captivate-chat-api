@@ -1,4 +1,5 @@
 import { BlueCall } from './words';
+import { BlueDraw } from './layout';
 /** How an answer is read: picked before the POST goes out, since a sent POST can't be read again (§2.3). */
 export type BlueStreamMode = 'auto' | 'fetch' | 'xhr' | 'whole';
 /**
@@ -28,6 +29,14 @@ export interface BlueOptions {
     randomValues?: (bytes: Uint8Array) => Uint8Array;
     /** The user's secret from the app's own server, the same on every device (§2.6). */
     userSecret?: (userId: string) => string | Promise<string>;
+    /**
+     * What the app draws under its answers (sdk-parity spec §3.1): 'visuals' (tables, cards, steps,
+     * plan cards, places, videos, diagrams), 'layout' (the answer box and the questions to ask
+     * next), 'form-kinds' (a form's date and time, pick several, stepper and rating fields as their
+     * own kinds, not plain boxes). None by default: answers are as they were. Changed by
+     * configure(), from each conversation's next send and read-back.
+     */
+    draws?: BlueDraw[];
 }
 /** The backend's address per mode: Blue's BLUE_BACKEND_PUBLIC_URL in its wrangler.jsonc (§7). */
 export declare const BLUE_URLS: {
@@ -95,6 +104,8 @@ export declare class BlueTransport {
     configure(options?: BlueOptions): void;
     /** The options as they stand, for the reader and the user's secret. */
     get settings(): Readonly<BlueOptions>;
+    /** What the app draws, as configured: [] by default. */
+    get draws(): readonly BlueDraw[];
     get baseUrl(): string;
     get isDisposed(): boolean;
     /** `count` secure random bytes. */

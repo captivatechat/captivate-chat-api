@@ -1,0 +1,7 @@
+{"type":"conversation","conversationId":"0000000000000000000000d5"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"delta","text":"There are three plans to choose from."}
+{"type":"sources","sources":[{"number":1,"title":"Membership guide","excerpt":"Plus members can join every class on the timetable at no extra cost."},{"number":2,"title":"Price list 2026","excerpt":"Basic is $29 a month, Plus $49 and Premium $69."}]}
+{"type":"visuals","visuals":[{"kind":"options","title":"Plans","options":[{"name":"Basic","lines":["$29 a month","Gym floor only"],"cite":[2],"open":"https://northwind.example/plans/basic","ask":true},{"name":"Plus","lines":["$49 a month","Every class included","2 guest passes a month"],"cite":[1,2],"ask":true},{"name":"Premium","lines":["$69 a month"],"cite":[2]}],"text":"Plans\n\n- **Basic**: $29 a month; Gym floor only\n- **Plus**: $49 a month; Every class included; 2 guest passes a month\n- **Premium**: $69 a month"}]}
+{"type":"text","text":"There are three plans to choose from."}
+{"type":"done"}

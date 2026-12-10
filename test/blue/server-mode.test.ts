@@ -7,7 +7,7 @@ import { clearLogs, linesAt, logged } from '../fakes/console';
 import { FakeFetch, FakeResponse, RecordedRequest, jsonResponse } from '../fakes/fetch';
 import { FakeClock } from '../fakes/clock';
 import { Call, NDJSON, flush, lineChunks, record } from './answers';
-import { FIXTURES, jsonOf, streamNames, streamOf } from './fixtures';
+import { FIXTURES, jsonOf, setupOf, streamNames, streamOf } from './fixtures';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, IncomingHttpHeaders } from 'node:http';
@@ -19,6 +19,7 @@ import { CaptivateChatAPI } from '../../src/api/CaptivateChatAPI';
 import { Conversation } from '../../src/api/Conversation';
 import { SERVER_USER_FORM, keyIdOf, serverModeRefused } from '../../src/api/blue/keys';
 import { BlueError, BlueTransport } from '../../src/api/blue/transport';
+import { BlueDraw } from '../../src/api/blue/layout';
 import { CONSOLE_WORDS, SETUP_WORDS, WORDS } from '../../src/api/blue/words';
 
 const BASE = 'https://vienna-blue-backend.prod.captivat.io';
@@ -468,13 +469,16 @@ test('with debug on, no log line or error carries the key, its secret, Authoriza
 });
 
 test("each fixture gives the same callbacks in server mode as app mode's, with the user named on the send", async () => {
-  const ending = streamNames().filter((name) => name !== 'case-cut-after-text' && name !== 'case-not-json');
+  const ending = streamNames().filter((name) => !name.startsWith('case-cut-') && name !== 'case-not-json');
   assert.ok(ending.length > 5);
   for (const name of ending) {
     const text = streamOf(name);
     const id = JSON.parse(text.split('\n').find((l) => l.trim())!).conversationId;
+    // What the fixture's app draws and listens to: a server key takes draws as an app key does.
+    const { draws, listeners } = setupOf(name);
+    api.configure({ draws });
     const conversation = api.getConversation(id, USER_A);
-    const calls: Call[] = record(conversation);
+    const calls: Call[] = record(conversation, listeners);
     fake.reply(readBack({ _id: id }));
     fake.reply(new FakeResponse({ headers: NDJSON, body: lineChunks(text) }));
     await conversation.sendMessage('Hello');
@@ -482,6 +486,36 @@ test("each fixture gives the same callbacks in server mode as app mode's, with t
     assert.equal(clock.pending, 0, `${name}: nothing is left waiting`);
     assert.deepEqual(calls, JSON.parse(readFileSync(join(FIXTURES, `${name}.callbacks.json`), 'utf8')).calls, name);
     assert.equal(fake.last!.headers['x-blue-user'], USER_A, name);
+    const sent = fake.requests.filter((r) => r.method === 'POST' && r.url.endsWith('/v1/chat')).pop()!;
+    const offers = listeners.includes('onActionReceived') ? ['offers'] : [];
+    assert.deepEqual(sent.json.accepts ?? [], [...offers, ...draws], `${name}: accepts`);
+  }
+});
+
+test("server mode's accepts for each draws mix, with and without an action listener; its read-back's query", async () => {
+  const mixes: [BlueDraw[], string[], string][] = [
+    [[], [], ''],
+    [['visuals'], ['visuals'], '?accepts=visuals'],
+    [['layout'], ['layout'], '?accepts=layout'],
+    [['visuals', 'layout'], ['visuals', 'layout'], '?accepts=visuals,layout'],
+    [['layout', 'visuals', 'layout'], ['visuals', 'layout'], '?accepts=visuals,layout'],
+    [['form-kinds'], ['form-kinds'], '?accepts=form-kinds'],
+  ];
+  for (const [draws, words, query] of mixes) {
+    for (const forms of [false, true]) {
+      api.configure({ draws });
+      const conversation = api.getConversation(ID, USER_A);
+      if (forms) conversation.onActionReceived(() => undefined);
+      fake.reply(readBack({ _id: ID }));
+      fake.reply(new FakeResponse({ headers: NDJSON, body: line({ type: 'conversation', conversationId: ID }) + line({ type: 'text', text: 'Hi.' }) + line({ type: 'done' }) }));
+      await conversation.sendMessage('Hello');
+      await flush();
+      const [read, sent] = fake.requests.slice(-2);
+      assert.equal(read.url, `${BASE}/v1/chat/${ID}${query}`, `${draws.join(',')}: the details' read-back`);
+      const expected = [...(forms ? ['offers'] : []), ...words];
+      if (expected.length) assert.deepEqual(sent.json.accepts, expected, `${draws.join(',')} forms ${forms}`);
+      else assert.ok(!('accepts' in sent.json), 'nothing drawn and no forms: no accepts, as 7.1.2');
+    }
   }
 });
 

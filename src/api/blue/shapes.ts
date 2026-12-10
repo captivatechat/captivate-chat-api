@@ -2,7 +2,9 @@
 // the metadata wrapper apps on 7.0 read, and the transcript, so an app reads Blue mode's
 // conversations where it reads core's. The metadata kept with a conversation is the app's own
 // (decision 6 (b)): at most 4 KB, never its user_id or user_token.
+import { BlueDraw, readNext } from './layout';
 import { BlueSource, utf8Length } from './ndjson';
+import { BlueVisual, answerText, readVisuals } from './visuals';
 
 /** Blue keeps at most this many UTF-8 bytes of a conversation's metadata, as JSON (gaps G10). */
 export const METADATA_MAX_BYTES = 4096;
@@ -138,6 +140,11 @@ export interface ReadBackMessage {
   attachments?: unknown;
   at?: string;
   stopped?: boolean;
+  /** Only for a read-back asked with `accepts=visuals`; without it `content` holds their text forms. */
+  visuals?: unknown;
+  /** Only for a read-back asked with `accepts=layout`. */
+  lead?: unknown;
+  next?: unknown;
 }
 
 /** The read-back, the parts read here: Blue's ChatReadBack. */
@@ -178,6 +185,19 @@ export interface TranscriptEntry {
   createdAt: string;
   files?: { filename: string; type: string; size?: number; url?: string }[];
   stopped?: true;
+  /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'; left out when there are none (as Vienna's). */
+  visuals?: BlueVisual[];
+  /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */
+  lead?: true;
+  /** The questions to ask next, on the last answer only, while the app draws 'layout'; left out when there are none. */
+  next?: string[];
+}
+
+/** How the transcript is read: what the app draws, and whether it shows text alone (no onAnswer). */
+export interface TranscriptOptions {
+  draws: readonly BlueDraw[];
+  /** Each visual's text form goes after the words, as onMessage gives them (sdk-parity spec §2.7). */
+  textOnly: boolean;
 }
 
 /** The bot-first greeting, never stored: first in the transcript until the conversation's first message. */
@@ -189,17 +209,32 @@ export interface BlueGreeting {
 }
 
 /** getTranscript's answer: the read-back's messages in core's shape, the greeting first while there are none. */
-export function transcriptOf(conversationId: string, back: ReadBack, greeting: BlueGreeting | null): TranscriptEntry[] {
+export function transcriptOf(
+  conversationId: string,
+  back: ReadBack,
+  greeting: BlueGreeting | null,
+  options: TranscriptOptions = { draws: [], textOnly: true }
+): TranscriptEntry[] {
   const messages = Array.isArray(back.messages) ? back.messages : [];
   if (messages.length === 0) {
     if (!greeting || !greeting.text) return [];
-    return [entryOf({ _id: `greeting-${conversationId}`, role: 'assistant', content: greeting.text, at: greeting.at })];
+    return [entryOf({ _id: `greeting-${conversationId}`, role: 'assistant', content: greeting.text, at: greeting.at }, options, false)];
   }
-  return messages.map(entryOf);
+  // The questions to ask next stay under the newest answer alone (§2.6): the backend keeps them on every answer.
+  let last = -1;
+  messages.forEach((m, i) => {
+    if (m?.role === 'assistant') last = i;
+  });
+  return messages.map((m, i) => entryOf(m, options, i === last));
 }
 
-function entryOf(message: ReadBackMessage): TranscriptEntry {
-  const text = typeof message.content === 'string' ? message.content : '';
+function entryOf(message: ReadBackMessage, options: TranscriptOptions, lastAnswer: boolean): TranscriptEntry {
+  const assistant = message.role === 'assistant';
+  const visuals = assistant && options.draws.includes('visuals') ? readVisuals(message.visuals) : [];
+  const layout = assistant && options.draws.includes('layout');
+  const next = layout && lastAnswer ? readNext(message.next) : [];
+  const words = typeof message.content === 'string' ? message.content : '';
+  const text = options.textOnly ? answerText(words, visuals) : words;
   const sender = message.role === 'user' ? 'user' : 'bot';
   const at = typeof message.at === 'string' ? message.at : '';
   const parsed = Date.parse(at);
@@ -224,5 +259,8 @@ function entryOf(message: ReadBackMessage): TranscriptEntry {
     createdAt: at,
     ...(files.length ? { files } : {}),
     ...(message.stopped === true ? { stopped: true as const } : {}),
+    ...(visuals.length ? { visuals } : {}),
+    ...(layout && message.lead === true ? { lead: true as const } : {}),
+    ...(next.length ? { next } : {}),
   };
 }

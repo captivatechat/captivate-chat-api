@@ -3,6 +3,8 @@
 // are written as the backend writes a look-up asked in the chat (its rowsText, copied with asText),
 // and a look-up that found nothing gives its words as the press's text: they are customers' words,
 // an answer and not an error body.
+import { picksValue } from './forms';
+import { BlueDraw } from './layout';
 import { BlueOffer } from './ndjson';
 import { BlueError, blueError } from './transport';
 import { WORDS } from './words';
@@ -68,10 +70,11 @@ export function pressText(answer: BluePressAnswer, offer: BlueOffer | undefined)
 
 /**
  * A press's values as the route takes them, text alone: numbers as their digits, true and false
- * as "yes" and "no" (a yes-or-no field's values). Anything else is refused before sending, in
- * §1.2's words for a refused form, its name in `fields`.
+ * as "yes" and "no" (a yes-or-no field's values), and, while the app draws 'form-kinds', a list
+ * of text as pick several's picks, one a line. Anything else is refused before sending, in §1.2's
+ * words for a refused form, its name in `fields`.
  */
-export function pressValues(values: unknown): Record<string, string> | BlueError {
+export function pressValues(values: unknown, draws: readonly BlueDraw[] = []): Record<string, string> | BlueError {
   if (values === undefined || values === null) return {};
   if (typeof values !== 'object' || Array.isArray(values)) return blueError(WORDS.formRefused, { fields: [] });
   const out: Record<string, string> = {};
@@ -80,6 +83,7 @@ export function pressValues(values: unknown): Record<string, string> | BlueError
     if (typeof value === 'string') out[name] = value;
     else if (typeof value === 'number' && Number.isFinite(value)) out[name] = String(value);
     else if (typeof value === 'boolean') out[name] = value ? 'yes' : 'no';
+    else if (Array.isArray(value) && draws.includes('form-kinds') && picksValue(value) !== null) out[name] = picksValue(value)!;
     else refused.push(name);
   }
   return refused.length ? blueError(WORDS.formRefused, { fields: refused }) : out;

@@ -1,5 +1,14 @@
 {
   "about": "What an app's listeners get for interview-choices.ndjson, all seven registered, read one line a network chunk. Reading whole gives the same without onDelta.",
+  "covers": [
+    "events.choices",
+    "events.choices.choices",
+    "events.conversation",
+    "events.conversation.conversationId",
+    "events.done",
+    "events.text",
+    "events.text.text"
+  ],
   "calls": [
     {
       "listener": "onMessage",

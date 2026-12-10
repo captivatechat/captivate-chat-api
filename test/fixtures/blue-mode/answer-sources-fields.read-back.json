@@ -1,0 +1,58 @@
+{
+  "_id": "0000000000000000000000e9",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001e9",
+      "seq": 1,
+      "role": "user",
+      "content": "Can I bring a guest?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-e9"
+    },
+    {
+      "_id": "0000000000000000000002e9",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "page": 4,
+          "excerpt": "Plus members can bring one guest a month to any class.",
+          "edited": "2026-11-04",
+          "was": "Plus members can bring a guest twice a year.",
+          "pictures": [
+            {
+              "ref": "6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+              "title": "Guest pass",
+              "width": 640,
+              "height": 400,
+              "url": "https://blue.example/widget/doc-pictures/6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png",
+              "badge": "Plus · Guests"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Guest policy",
+          "excerpt": "Guests sign in at the front desk with photo ID.",
+          "url": "https://club.example/guests"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

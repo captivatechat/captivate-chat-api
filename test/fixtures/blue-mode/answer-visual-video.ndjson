@@ -1,0 +1,7 @@
+{"type":"conversation","conversationId":"0000000000000000000000d7"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"delta","text":"This video shows how to set your saddle height."}
+{"type":"sources","sources":[{"number":1,"title":"Membership guide","excerpt":"Plus members can join every class on the timetable at no extra cost."}]}
+{"type":"visuals","visuals":[{"kind":"video","title":"Setting your saddle height","url":"https://youtu.be/dQw4w9WgXcQ?si=abc","cite":[1],"text":"Setting your saddle height\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ"}]}
+{"type":"text","text":"This video shows how to set your saddle height."}
+{"type":"done"}

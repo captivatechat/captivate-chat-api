@@ -1,8 +1,10 @@
 import { BlueUser } from './identity';
+import { BlueDraw, BlueStage } from './layout';
 import { BlueOffer, BlueSource } from './ndjson';
 import { BluePressAnswer } from './offers';
 import { Clock } from './stream';
 import { BlueTransport } from './transport';
+import { BlueVisual } from './visuals';
 /** The Conversation's listener lists Blue mode emits to: core's event names where core has the listener. */
 export declare const BLUE_EVENTS: {
     readonly message: "bot_message";
@@ -25,14 +27,34 @@ export declare const STOPPED_TEXT = "Stopped.";
 /** What onAnswer gives, once per answer. */
 export interface BlueAnswer {
     text: string;
-    /** The backend's numbers, which match the [n] in `text`. */
+    /**
+     * The answer's sources, by the backend's numbers: the numbers a visual's `cite` names. Since
+     * sources-at-end the final `text` carries no [n] markers.
+     */
     sources: BlueSource[];
     stopped?: boolean;
     /** Quick replies: an app answers one by sending its text. */
     choices?: string[];
     /** The form the bot offered under the answer; for a press (sendAction), the press's own answer. */
     offer?: BlueOffer | BluePressAnswer;
+    /** The bot's tables, cards and the rest under the answer, none: []. Present only while `draws` has 'visuals'. */
+    visuals?: BlueVisual[];
+    /** The answer's first paragraph is its direct answer (leadSplit gives it). Present only while `draws` has 'layout'. */
+    lead?: boolean;
+    /** 2 or 3 questions to ask next (chips), none: []; a press is sendMessage(question). Present only while `draws` has 'layout'. */
+    next?: string[];
 }
+/** onDelta's second argument: `lead` (only while `draws` has 'layout') once the draft starts with its direct answer. */
+export interface BlueDeltaInfo {
+    reset: boolean;
+    lead?: boolean;
+}
+/** onStep's second argument, given only when the step names its stage. */
+export interface BlueStepInfo {
+    stage: BlueStage | (string & {});
+}
+/** The fields an answer made without a stream gains while the app draws (a press's, a stopped one, the greeting): all empty. */
+export declare function emptyDrawn(draws: readonly BlueDraw[]): Pick<BlueAnswer, 'visuals' | 'lead' | 'next'>;
 /** onConversationUpdate's, made by the library. */
 export interface BlueUpdate {
     type: 'answering' | 'stopped' | 'busy' | 'unavailable';
@@ -108,7 +130,13 @@ export declare class BlueAnswers {
     private ended;
     /** One network chunk's events: in order, then the draft once, after the chunk's last line (own choice 53). */
     private events;
-    /** onMessage, once per answer and never for an empty text; the footer only when no onAnswer is registered (own choice 55). */
+    /** onDelta's second argument: 7.1's `{ reset }`, and `lead` while the app draws the layout. */
+    private deltaInfo;
+    /**
+     * onMessage, once per answer and never for an empty text. Only when no onAnswer is registered
+     * (own choice 55): each visual's text form after the words, then the footer (sdk-parity spec
+     * §2.7); an app with onAnswer draws them itself.
+     */
     private deliver;
     private giveOffer;
     private giveAnswer;
@@ -129,7 +157,7 @@ export declare class BlueAnswers {
     private readBack;
     /** A cut's follow: the answer read back and matched by the send's clientId (§2.5). */
     private follow;
-    /** The stored answer: onMessage unless given already or stopped, onAnswer, and its offer. */
+    /** The stored answer: onMessage unless given already or stopped, onAnswer, and its offer, visuals, box and chips. */
     private readAnswer;
     /** 409 busy: the message held until the conversation is free, then sent (own choice 62); the wait delivers nothing. */
     private hold;

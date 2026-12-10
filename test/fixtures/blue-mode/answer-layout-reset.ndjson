@@ -1,0 +1,10 @@
+{"type":"conversation","conversationId":"0000000000000000000000dd"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"lead"}
+{"type":"delta","text":"Yes, the team can send you a quote."}
+{"type":"reset"}
+{"type":"delta","text":"Sure, the team can send you a quote."}
+{"type":"sources","sources":[]}
+{"type":"text","text":"Sure, the team can send you a quote."}
+{"type":"offer","offer":{"id":"of-0000000000000000000000de","actionId":"act_request_a_quote","version":1,"kind":"form","title":"Request a quote","fields":[{"name":"name","label":"Name","kind":"text","required":true},{"name":"email","label":"Email","kind":"email","required":true}],"consent":"We'll send these details to Northwind so they can reply to you.","sendLabel":"Send","cancelLabel":"Not now","status":"open","expiresAt":"2026-12-09T10:00:32.000Z"}}
+{"type":"done"}

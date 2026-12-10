@@ -1,5 +1,11 @@
 {
   "about": "What an app's listeners get for stopped.ndjson, all seven registered, read one line a network chunk. Reading whole gives the same without onDelta.",
+  "covers": [
+    "events.conversation",
+    "events.conversation.conversationId",
+    "events.done",
+    "events.stopped"
+  ],
   "calls": [
     {
       "listener": "onConversationUpdate",

@@ -1,0 +1,62 @@
+{
+  "_id": "0000000000000000000000dc",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001dc",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is membership?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-dc"
+    },
+    {
+      "_id": "0000000000000000000002dc",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Membership starts at $29 a month.",
+      "sources": [
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "numbers",
+          "title": "Prices",
+          "items": [
+            {
+              "value": "$29",
+              "label": "Basic, a month",
+              "cite": [
+                2
+              ]
+            },
+            {
+              "value": "$49",
+              "label": "Plus, a month",
+              "cite": [
+                2
+              ]
+            }
+          ],
+          "text": "Prices\n\n- $29: Basic, a month\n- $49: Plus, a month"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}
