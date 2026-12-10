@@ -23,3 +23,5 @@ To try the newest React Native, move the example to Expo's newest SDK with `npx 
 - `storage: AsyncStorage`, so the user's conversations stay theirs after the app restarts.
 - `randomValues` from `expo-crypto`, since Hermes has no `crypto.getRandomValues`.
 - `conversation.resume()` when `AppState` turns `active`.
+
+With `draws: ['visuals', 'layout']` in its options, the same fields arrive here as on the web (`lead`, `next` and `visuals` on `onAnswer`); this screen doesn't draw them, and `examples/chat-blue` shows one way to.

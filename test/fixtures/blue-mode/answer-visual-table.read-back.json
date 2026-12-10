@@ -1,0 +1,96 @@
+{
+  "_id": "0000000000000000000000d2",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001d2",
+      "seq": 1,
+      "role": "user",
+      "content": "How is Plus different from Basic?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-d2"
+    },
+    {
+      "_id": "0000000000000000000002d2",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Plus adds classes and guest passes to Basic.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        },
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "table",
+          "title": "Basic and Plus",
+          "columns": [
+            {
+              "label": ""
+            },
+            {
+              "label": "Basic"
+            },
+            {
+              "label": "Plus"
+            }
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Classes",
+                "Not included",
+                "Included"
+              ],
+              "cite": [
+                1
+              ]
+            },
+            {
+              "cells": [
+                "Guest passes",
+                "None",
+                "2 a month"
+              ],
+              "cite": [
+                1
+              ]
+            },
+            {
+              "cells": [
+                "Price",
+                "$29 a month",
+                "$49 a month"
+              ],
+              "cite": [
+                2
+              ]
+            }
+          ],
+          "compare": true,
+          "more": true,
+          "text": "Basic and Plus\n\n|  | Basic | Plus |\n| --- | --- | --- |\n| Classes | Not included | Included |\n| Guest passes | None | 2 a month |\n| Price | $29 a month | $49 a month |\n\nSome are left out. Ask about the rest."
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

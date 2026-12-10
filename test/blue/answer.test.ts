@@ -6,7 +6,7 @@ import { clearLogs, linesAt } from '../fakes/console';
 import { FakeFetch, FakeResponse, jsonResponse } from '../fakes/fetch';
 import { FakeXMLHttpRequest, installFakeXhr } from '../fakes/xhr';
 import { FakeClock } from '../fakes/clock';
-import { FIXTURES, jsonOf, streamNames, streamOf } from './fixtures';
+import { FIXTURES, callbacksOf, jsonOf, setupOf, streamNames, streamOf } from './fixtures';
 import { Call, NDJSON, blueConversation, flush, handBody, lineChunks, names, record, tick } from './answers';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,15 +69,16 @@ const conversation = (id = ID) => blueConversation(api, clock, id);
 /** The calls of one name. */
 const of = (calls: Call[], listener: string) => calls.filter((c) => c.listener === listener);
 
-// What an app sees for each fixture that ends (the two that are cut are read back below).
-const ENDING = streamNames().filter((name) => name !== 'case-cut-after-text' && name !== 'case-not-json');
+// What an app sees for each fixture that ends (the ones that are cut are read back below).
+const ENDING = streamNames().filter((name) => !name.startsWith('case-cut-') && name !== 'case-not-json');
 
 async function callsOf(name: string, way: 'fetch' | 'xhr' | 'whole'): Promise<Call[]> {
   const text = streamOf(name);
   const id = JSON.parse(text.split('\n').find((l) => l.trim())!).conversationId;
-  transport.configure({ stream: way });
+  const { draws, listeners } = setupOf(name);
+  api.configure({ draws, stream: way });
   const c = conversation(id);
-  const calls = record(c);
+  const calls = record(c, listeners);
   if (way === 'xhr') {
     const sent = c.sendMessage('Hello');
     await flush();
@@ -101,7 +102,8 @@ test('each fixture gives its callbacks file, read one line a chunk, the same by 
     const file = join(FIXTURES, `${name}.callbacks.json`);
     if (process.env.WRITE_CALLBACKS === '1') {
       const about = `What an app's listeners get for ${name}.ndjson, all seven registered, read one line a network chunk. Reading whole gives the same without onDelta.`;
-      writeFileSync(file, `${JSON.stringify({ about, calls }, null, 2)}\n`);
+      // An sdk-parity fixture keeps its own about, draws, listeners, covers and transcript.
+      writeFileSync(file, `${JSON.stringify({ about, ...callbacksOf(name), calls }, null, 2)}\n`);
     }
     assert.ok(existsSync(file), `${name}.callbacks.json is beside it`);
     assert.deepEqual(calls, JSON.parse(readFileSync(file, 'utf8')).calls, name);

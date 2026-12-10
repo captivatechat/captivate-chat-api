@@ -1,0 +1,9 @@
+{"type":"conversation","conversationId":"0000000000000000000000e0"}
+{"type":"step","label":"Searching the documents","stage":"search"}
+{"type":"lead"}
+{"type":"delta","text":"Plus costs $49 a month.\n\nBasic is $29."}
+{"type":"sources","sources":[{"number":1,"title":"Price list 2026"}]}
+{"type":"visuals","visuals":[{"kind":"table","title":"Plans","columns":[{"label":"Plan"},{"label":"Price"}],"rows":[{"cells":["Basic","$29 a month"],"cite":[1]},{"cells":["Plus","$49 a month"],"cite":[1]}],"text":"Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |"}]}
+{"type":"text","text":"Plus costs $49 a month.\n\nBasic is $29.","lead":true}
+{"type":"next","questions":["What does Plus include?","Can I switch plans later?"]}
+{"type":"done"}

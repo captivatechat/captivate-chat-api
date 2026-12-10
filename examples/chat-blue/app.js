@@ -1,10 +1,12 @@
 // A web chat with a Vienna Blue bot through captivate-chat-api's Blue mode (a `vba_` key for your app).
 // It shows the answer while it's written, its sources, quick replies, Stop, a dropped connection read back,
-// and the user's conversations. See README.md for how to run it.
+// and the user's conversations. With `draws` on it also shows the answer box, the questions to ask next (chips),
+// and the bot's tables, cards and other visuals (visuals.js). See README.md for how to run it.
 (async function () {
   const ui = window.ExampleUI;
   const { $ } = ui;
   const { CaptivateChatAPI, isBlueKey } = window;
+  const draws = window.BlueDraws;
   const { key, mode } = window.EXAMPLE_CONFIG;
 
   // "Test reconnect" cuts the connection an answer is coming down. Blue mode opens no socket: each message is one
@@ -58,9 +60,15 @@
     return;
   }
 
+  if (typeof window.leadSplit !== 'function' || typeof window.tellMoreText !== 'function') {
+    ui.status('<b class="bad">This needs the library built from this folder: run npm run build, then reload.</b>');
+    return;
+  }
+
   let api;
   try {
-    api = await CaptivateChatAPI.create(key, mode, { fetch: cuttableFetch });
+    // draws: the answer box and chips ('layout'), and the bot's tables, cards and the rest ('visuals'). Off by default.
+    api = await CaptivateChatAPI.create(key, mode, { fetch: cuttableFetch, draws: ['visuals', 'layout'] });
   } catch (err) {
     ui.status(`<b class="bad">Couldn't start: ${ui.esc(err.errorDesc || err.message)}</b>`);
     return;
@@ -95,11 +103,11 @@
       if (!typingLine) typingLine = ui.typing(label);
       else typingLine.querySelector('.label').textContent = label;
     });
-    conversation.onDelta((text, { reset }) => {
+    conversation.onDelta((text, { reset, lead }) => {
       if (!mine()) return;
       endTyping();
       if (!draft) draft = ui.bubble('bot', '', 'draft');
-      draft.innerHTML = ui.markdown(reset ? '' : text);
+      draws.answerBody(draft, reset ? '' : text, !reset && lead);
       ui.scrollDown();
       if (test && !test.cutAt && text) {
         test.cutAt = Date.now();
@@ -121,10 +129,13 @@
       const el = draft || ui.bubble('bot', '');
       draft = null;
       el.className = `bubble bot${answer.stopped ? ' stopped' : ''}`;
-      el.innerHTML = ui.markdown(answer.text);
+      draws.answerBody(el, answer.text, answer.lead);
+      draws.visuals(el, answer.visuals, send);
       ui.sources(el, answer.sources);
       ui.choices(answer.choices, (choice) => send(choice));
-      ui.log(`onAnswer: ${answer.text.length} characters, ${answer.sources.length} sources, ${(answer.choices || []).length} quick replies${answer.stopped ? ', stopped' : ''}`, 'ok');
+      draws.chips(answer.next, send);
+      const visualKinds = (answer.visuals || []).map((v) => v.kind).join(', ');
+      ui.log(`onAnswer: ${answer.text.length} characters, ${answer.sources.length} sources, ${(answer.choices || []).length} quick replies${answer.lead ? ', a box' : ''}${visualKinds ? `, visuals: ${visualKinds}` : ''}${(answer.next || []).length ? `, ${answer.next.length} chips` : ''}${answer.stopped ? ', stopped' : ''}`, 'ok');
       setBusy(false);
       if (test) finishTest(answer);
     });
@@ -154,6 +165,7 @@
 
   async function send(text) {
     if (!current || !text.trim()) return;
+    draws.clearChips();
     ui.bubble('you', text);
     typingLine = ui.typing('');
     setBusy(true);
@@ -173,15 +185,21 @@
     draft = null;
     endTyping();
     listen(conversation);
+    draws.clearChips();
     ui.clearMessages();
     $('convTitle').textContent = title || 'Conversation';
     enable();
     try {
       const transcript = await conversation.getTranscript();
-      for (const m of transcript) {
+      transcript.forEach((m, i) => {
         const el = ui.bubble(m.sender === 'user' ? 'you' : 'bot', m.text || '', m.stopped ? 'stopped' : '');
-        if (m.sender !== 'user') ui.sources(el, m.sources);
-      }
+        if (m.sender === 'user') return;
+        draws.answerBody(el, m.text || '', m.lead === true);
+        draws.visuals(el, m.visuals, send);
+        ui.sources(el, m.sources);
+        // The library keeps `next` on the newest answer alone; chips show only while nothing came after it.
+        if (i === transcript.length - 1) draws.chips(m.next, send);
+      });
       ui.log(`Opened a conversation: ${transcript.length} messages read back`);
     } catch (err) {
       ui.log(`getTranscript: ${err.errorDesc || err.message}`, 'bad');
@@ -215,6 +233,7 @@
       // The greeting comes on the next tick, so the listeners go on first.
       current = conversation;
       listen(conversation);
+      draws.clearChips();
       ui.clearMessages();
       $('convTitle').textContent = 'New conversation';
       enable();

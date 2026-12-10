@@ -1,0 +1,101 @@
+{
+  "_id": "0000000000000000000000e1",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001e1",
+      "seq": 1,
+      "role": "user",
+      "content": "How much notice do I give to cancel?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-e1"
+    },
+    {
+      "_id": "0000000000000000000002e1",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Notice periods differ by document.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        },
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        },
+        {
+          "number": 3,
+          "title": "Corporate terms",
+          "excerpt": "Company memberships need 60 days' notice to cancel."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "table",
+          "title": "Notice to cancel",
+          "columns": [
+            {
+              "label": "Document"
+            },
+            {
+              "label": "Days' notice",
+              "numeric": true
+            },
+            {
+              "label": "Fee"
+            }
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Membership guide",
+                "30",
+                "None"
+              ],
+              "cite": [
+                1
+              ]
+            },
+            {
+              "cells": [
+                "Price list 2026",
+                "30",
+                "$25"
+              ],
+              "cite": [
+                2
+              ]
+            },
+            {
+              "cells": [
+                "Corporate terms",
+                "60",
+                "None"
+              ],
+              "cite": [
+                3
+              ]
+            }
+          ],
+          "wide": true,
+          "text": "Notice to cancel\n\n| Document | Days' notice | Fee |\n| --- | ---: | --- |\n| Membership guide | 30 | None |\n| Price list 2026 | 30 | $25 |\n| Corporate terms | 60 | None |"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

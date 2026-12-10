@@ -1,0 +1,110 @@
+{
+  "about": "The stream cut after `visuals`, before `text`: the recovery read-back asks ?accepts=visuals,layout and gives the same visuals, lead and next. The calls are what an app gets once the read-back answers.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "readBack.lead",
+    "readBack.next",
+    "readBack.visuals"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus is $49 a month.",
+        {
+          "reset": false,
+          "lead": true
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus is $49 a month.\n\nBasic is $29, without classes.",
+        {
+          "reset": false,
+          "lead": true
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Plus is $49 a month.\n\nBasic is $29, without classes."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Plus is $49 a month.\n\nBasic is $29, without classes.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Price list 2026",
+              "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "table",
+              "title": "Plans",
+              "columns": [
+                {
+                  "label": "Plan"
+                },
+                {
+                  "label": "Price"
+                }
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Basic",
+                    "$29 a month"
+                  ],
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "cells": [
+                    "Plus",
+                    "$49 a month"
+                  ],
+                  "cite": [
+                    1
+                  ]
+                }
+              ],
+              "text": "Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |"
+            }
+          ],
+          "lead": true,
+          "next": [
+            "What does Plus include?",
+            "Can I switch plans later?"
+          ]
+        }
+      ]
+    }
+  ]
+}

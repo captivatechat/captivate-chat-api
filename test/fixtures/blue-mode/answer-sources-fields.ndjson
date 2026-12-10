@@ -1,0 +1,6 @@
+{"type":"conversation","conversationId":"0000000000000000000000e9"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"delta","text":"Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk."}
+{"type":"sources","sources":[{"number":1,"title":"Membership guide","page":4,"excerpt":"Plus members can bring one guest a month to any class.","edited":"2026-11-04","was":"Plus members can bring a guest twice a year.","pictures":[{"ref":"6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png","title":"Guest pass","width":640,"height":400,"url":"https://blue.example/widget/doc-pictures/6756f0c2a1b3c4d5e6f70812-0f1e2d3c4b5a69788796a5b4c3d2e1f0.png","badge":"Plus · Guests"}]},{"number":2,"title":"Guest policy","excerpt":"Guests sign in at the front desk with photo ID.","url":"https://club.example/guests"}]}
+{"type":"text","text":"Yes: Plus members can bring one guest a month to any class. Guests sign in at the front desk."}
+{"type":"done"}

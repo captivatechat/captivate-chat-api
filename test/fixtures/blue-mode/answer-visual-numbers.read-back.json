@@ -1,0 +1,74 @@
+{
+  "_id": "0000000000000000000000d3",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001d3",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is membership?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-d3"
+    },
+    {
+      "_id": "0000000000000000000002d3",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Membership starts at $29 a month, at any of 7 gyms, open around the clock.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        },
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "numbers",
+          "title": "Membership at a glance",
+          "items": [
+            {
+              "value": "$29",
+              "label": "Lowest monthly price",
+              "cite": [
+                2
+              ]
+            },
+            {
+              "value": "7",
+              "label": "Gyms in the city",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "value": "24/7",
+              "label": "Opening hours",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "text": "Membership at a glance\n\n- $29: Lowest monthly price\n- 7: Gyms in the city\n- 24/7: Opening hours"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

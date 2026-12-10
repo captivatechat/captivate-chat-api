@@ -1,0 +1,6 @@
+{"type":"conversation","conversationId":"0000000000000000000000da"}
+{"type":"delta","text":"Basic is $29 and Plus is $49."}
+{"type":"sources","sources":[{"number":2,"title":"Price list 2026","excerpt":"Basic is $29 a month, Plus $49 and Premium $69."}]}
+{"type":"visuals","visuals":[{"kind":"table","title":"Plans","columns":[{"label":"Plan"},{"label":"Price"}],"rows":"Basic $29, Plus $49","text":"Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 |\n| Plus | $49 |"}]}
+{"type":"text","text":"Basic is $29 and Plus is $49."}
+{"type":"done"}

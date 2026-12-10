@@ -1,0 +1,63 @@
+{
+  "_id": "0000000000000000000000d6",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001d6",
+      "seq": 1,
+      "role": "user",
+      "content": "Where are your gyms?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-d6"
+    },
+    {
+      "_id": "0000000000000000000002d6",
+      "seq": 2,
+      "role": "assistant",
+      "content": "There are two branches.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "place",
+          "places": [
+            {
+              "name": "Northwind Kallang",
+              "address": "12 Kallang Avenue, #01-02, Singapore 339511",
+              "cite": [
+                1
+              ],
+              "link": "https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue%2C+%2301-02%2C+Singapore+339511"
+            },
+            {
+              "name": "Northwind Jurong",
+              "address": "3 Gateway Drive, Singapore 608532",
+              "cite": [
+                1
+              ],
+              "link": "https://www.google.com/maps/search/?api=1&query=3+Gateway+Drive%2C+Singapore+608532"
+            }
+          ],
+          "text": "- **Northwind Kallang**: 12 Kallang Avenue, \\#01-02, Singapore 339511\n  Open in Google Maps: https://www.google.com/maps/search/?api=1&query=12+Kallang+Avenue%2C+%2301-02%2C+Singapore+339511\n- **Northwind Jurong**: 3 Gateway Drive, Singapore 608532\n  Open in Google Maps: https://www.google.com/maps/search/?api=1&query=3+Gateway+Drive%2C+Singapore+608532"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

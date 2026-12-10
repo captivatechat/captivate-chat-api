@@ -1,0 +1,306 @@
+{
+  "about": "A tree, its boxes and links out of reading order: `order` is depth first, children in link order; a tree's links carry no label.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "accepts.visuals",
+    "events.visuals",
+    "events.visuals.visuals",
+    "values.diagramShape.tree",
+    "visuals.diagram",
+    "visuals.diagram.links",
+    "visuals.diagram.nodes",
+    "visuals.diagram.shape",
+    "visuals.diagram.text",
+    "visuals.diagram.title",
+    "visuals.diagramLink.cite",
+    "visuals.diagramLink.from",
+    "visuals.diagramLink.to",
+    "visuals.diagramNode.cite",
+    "visuals.diagramNode.id",
+    "visuals.diagramNode.label",
+    "visuals.diagramNode.more"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "There are three memberships.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "There are three memberships."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "There are three memberships.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "excerpt": "Plus members can join every class on the timetable at no extra cost."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "diagram",
+              "title": "Our memberships",
+              "shape": "tree",
+              "nodes": [
+                {
+                  "id": "premium",
+                  "label": "Premium",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "id": "plans",
+                  "label": "Memberships",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "id": "plus-classes",
+                  "label": "Every class on the timetable",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "id": "basic",
+                  "label": "Basic",
+                  "more": "The gym floor, 6am to 10pm.",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "id": "premium-pt",
+                  "label": "A personal trainer session a month",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "id": "plus",
+                  "label": "Plus",
+                  "cite": [
+                    1
+                  ]
+                }
+              ],
+              "links": [
+                {
+                  "from": "plans",
+                  "to": "basic",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "from": "plans",
+                  "to": "plus",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "from": "plans",
+                  "to": "premium",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "from": "premium",
+                  "to": "premium-pt",
+                  "cite": [
+                    1
+                  ]
+                },
+                {
+                  "from": "plus",
+                  "to": "plus-classes",
+                  "cite": [
+                    1
+                  ]
+                }
+              ],
+              "order": [
+                1,
+                3,
+                5,
+                2,
+                0,
+                4
+              ],
+              "text": "Our memberships\n\n- Memberships\n  - Basic: The gym floor, 6am to 10pm.\n  - Plus\n    - Every class on the timetable\n  - Premium\n    - A personal trainer session a month"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001ea",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "What memberships are there?"
+        }
+      ],
+      "text": "What memberships are there?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002ea",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "There are three memberships."
+        }
+      ],
+      "text": "There are three memberships.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "diagram",
+          "title": "Our memberships",
+          "shape": "tree",
+          "nodes": [
+            {
+              "id": "premium",
+              "label": "Premium",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "plans",
+              "label": "Memberships",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "plus-classes",
+              "label": "Every class on the timetable",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "basic",
+              "label": "Basic",
+              "more": "The gym floor, 6am to 10pm.",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "premium-pt",
+              "label": "A personal trainer session a month",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "plus",
+              "label": "Plus",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "plans",
+              "to": "basic",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "plans",
+              "to": "plus",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "plans",
+              "to": "premium",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "premium",
+              "to": "premium-pt",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "plus",
+              "to": "plus-classes",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "order": [
+            1,
+            3,
+            5,
+            2,
+            0,
+            4
+          ],
+          "text": "Our memberships\n\n- Memberships\n  - Basic: The gym floor, 6am to 10pm.\n  - Plus\n    - Every class on the timetable\n  - Premium\n    - A personal trainer session a month"
+        }
+      ]
+    }
+  ]
+}

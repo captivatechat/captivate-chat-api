@@ -1,0 +1,84 @@
+{
+  "about": "An error after a draft, both draws on.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "events.error",
+    "events.error.message"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus is $49 a month.",
+        {
+          "reset": false,
+          "lead": false
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "",
+        {
+          "reset": true,
+          "lead": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        "[Error: The assistant couldn't answer just now. Please try again.]",
+        "error"
+      ]
+    },
+    {
+      "listener": "onError",
+      "args": [
+        {
+          "conversationId": "0000000000000000000000e4",
+          "errorDesc": "The assistant couldn't answer just now. Please try again."
+        }
+      ]
+    },
+    {
+      "listener": "onConversationUpdate",
+      "args": [
+        {
+          "type": "unavailable",
+          "conversationId": "0000000000000000000000e4"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001e4",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is Plus?"
+        }
+      ],
+      "text": "How much is Plus?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    }
+  ]
+}

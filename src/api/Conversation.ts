@@ -1,8 +1,9 @@
 import { CaptivateChatFileManager, TtlDays } from './CaptivateChatFileManager';
 import { captivateLogger } from './CaptivateChatAPI';
-import { BLUE_EVENTS, BlueAnswer, BlueAnswers } from './blue/answer';
+import { BLUE_EVENTS, BlueAnswer, BlueAnswers, BlueDeltaInfo, BlueStepInfo, emptyDrawn } from './blue/answer';
 import { blueFileManager } from './blue/files';
 import { hideFromJson } from './blue/keys';
+import { readBackQuery } from './blue/layout';
 import { BlueUser, customerOf, detailsOf } from './blue/identity';
 import {
   BlueCopy,
@@ -571,22 +572,28 @@ export class Conversation {
 
   /**
    * Blue mode: the answer so far while it is written, its [n] markers out, once per network
-   * chunk; `reset` when what was shown is dropped. Never called for a core key.
+   * chunk; `reset` when what was shown is dropped. With `draws: ['layout']`, `lead` too: true
+   * once the draft starts with its direct answer (its first paragraph, leadSplit), false again
+   * at a reset. Never called for a core key.
    */
-  public onDelta(callback: (draft: string, info: { reset: boolean }) => void): void {
+  public onDelta(callback: (draft: string, info: BlueDeltaInfo) => void): void {
     if (this.blue) this.addListener(BLUE_EVENTS.delta, callback);
   }
 
   /**
-   * Blue mode: the final answer once, with the sources its [n] point at and any quick replies.
-   * Never called for a core key.
+   * Blue mode: the final answer once, with its sources and any quick replies; with `draws`, its
+   * visuals ('visuals'), its box and the questions to ask next ('layout'). Never called for a core key.
    */
   public onAnswer(callback: (answer: BlueAnswer) => void): void {
     if (this.blue) this.addListener(BLUE_EVENTS.answer, callback);
   }
 
-  /** Blue mode: what the bot is doing, for a typing line ("Looking into it"). Never called for a core key. */
-  public onStep(callback: (label: string) => void): void {
+  /**
+   * Blue mode: what the bot is doing, for a typing line ("Looking into it"). The second argument,
+   * `{ stage }`, comes only when the step names one ('start', 'search', 'read', 'files', 'page',
+   * 'check', 'fix', or a newer one). Never called for a core key.
+   */
+  public onStep(callback: (label: string, info?: BlueStepInfo) => void): void {
     if (this.blue) this.addListener(BLUE_EVENTS.step, callback);
   }
 
@@ -756,7 +763,11 @@ export class Conversation {
     // Blue's read-back in core's shape; it never writes (core's refresh of file links is core's alone).
     if (this.blueState) {
       const back = await this.readBlue();
-      return transcriptOf(this.conversationId, back, this.blueState.greeting);
+      // A text-only app (no onAnswer) keeps each visual's text form in the words, as onMessage gives it.
+      return transcriptOf(this.conversationId, back, this.blueState.greeting, {
+        draws: this.blueTransport!.draws,
+        textOnly: (this.listeners.get(BLUE_EVENTS.answer)?.length ?? 0) === 0,
+      });
     }
     if (!this.apiKey) {
       throw new Error('API key is required to fetch transcript via REST.');
@@ -1114,10 +1125,10 @@ export class Conversation {
     return this.detailsLookup;
   }
 
-  /** GET /v1/chat/:id: the handle's copy and the details' names come with it. */
+  /** GET /v1/chat/:id, asked with what the app draws: the handle's copy and the details' names come with it. */
   private async readBlue(): Promise<ReadBack> {
-    const back =
-      (await this.blueTransport!.request<ReadBack>('GET', this.bluePath, { call: 'conversation', secret: await this.blueSecret() })) ?? {};
+    const path = `${this.bluePath}${readBackQuery(this.blueTransport!.draws)}`;
+    const back = (await this.blueTransport!.request<ReadBack>('GET', path, { call: 'conversation', secret: await this.blueSecret() })) ?? {};
     takeBlueCopy(this, copyOfReadBack(back));
     if (Array.isArray(back.details)) this.blueState!.details = back.details.filter((d) => typeof d === 'string');
     // A press on an offer read back knows its kind and fields.
@@ -1156,7 +1167,13 @@ export class Conversation {
   private greet(greeting: BlueGreeting): void {
     if (this.blueTransport?.isDisposed) return;
     if (greeting.text) this.emitBlue(BLUE_EVENTS.message, [[{ type: 'text', text: greeting.text }], 'ai_agent']);
-    const answer: BlueAnswer = { text: greeting.text, sources: [], ...(greeting.starters.length ? { choices: greeting.starters } : {}) };
+    // Its starters stay quick replies, never chips; it has no visuals and no box.
+    const answer: BlueAnswer = {
+      text: greeting.text,
+      sources: [],
+      ...(greeting.starters.length ? { choices: greeting.starters } : {}),
+      ...emptyDrawn(this.blueTransport?.draws ?? []),
+    };
     this.emitBlue(BLUE_EVENTS.answer, [answer]);
   }
 

@@ -1,0 +1,112 @@
+{
+  "_id": "0000000000000000000000eb",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001eb",
+      "seq": 1,
+      "role": "user",
+      "content": "Who does what at the club?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-eb"
+    },
+    {
+      "_id": "0000000000000000000002eb",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Here is who does what at the club.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "diagram",
+          "title": "Who does what",
+          "shape": "links",
+          "nodes": [
+            {
+              "id": "members",
+              "label": "Members",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "app",
+              "label": "The club app",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "coaches",
+              "label": "Coaches",
+              "more": "Every coach holds a Level 3 certificate.",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Front desk",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "desk",
+              "to": "members",
+              "label": "answers",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "members",
+              "to": "app",
+              "label": "book classes in",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "app",
+              "to": "coaches",
+              "label": "sends bookings to",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "from": "coaches",
+              "to": "desk",
+              "label": "report injuries to",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "text": "Who does what\n\n1. Members\n   - book classes in → 2\n2. The club app\n   - sends bookings to → 3\n3. Coaches\n   - Every coach holds a Level 3 certificate.\n   - report injuries to → 4\n4. Front desk\n   - answers → 1"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

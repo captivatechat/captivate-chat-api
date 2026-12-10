@@ -1,0 +1,7 @@
+{"type":"conversation","conversationId":"0000000000000000000000de"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"lead"}
+{"type":"delta","text":"Plus is $49 a month."}
+{"type":"delta","text":"\n\nBasic is $29, without classes."}
+{"type":"sources","sources":[{"number":1,"title":"Price list 2026","excerpt":"Basic is $29 a month, Plus $49 and Premium $69."}]}
+{"type":"visuals","visuals":[{"kind":"table","title":"Plans","columns":[{"label":"Plan"},{"label":"Price"}],"rows":[{"cells":["Basic","$29 a month"],"cite":[1]},{"cells":["Plus","$49 a month"],"cite":[1]}],"text":"Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |"}]}

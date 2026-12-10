@@ -1,0 +1,6 @@
+{"type":"conversation","conversationId":"0000000000000000000000e3"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"lead"}
+{"type":"delta","text":"Plus is $49"}
+{"type":"stopped"}
+{"type":"done"}

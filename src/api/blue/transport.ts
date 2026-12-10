@@ -3,6 +3,7 @@
 // into §1.2's words. An answer's stream (stream.ts, with the line reader in ndjson.ts) builds on it.
 import { BlueCall, CONSOLE_WORDS, SETUP_WORDS, WORDS, refusalWords } from './words';
 import { hideFromJson } from './keys';
+import { BlueDraw, readDraws } from './layout';
 
 /** How an answer is read: picked before the POST goes out, since a sent POST can't be read again (§2.3). */
 export type BlueStreamMode = 'auto' | 'fetch' | 'xhr' | 'whole';
@@ -37,6 +38,14 @@ export interface BlueOptions {
   randomValues?: (bytes: Uint8Array) => Uint8Array;
   /** The user's secret from the app's own server, the same on every device (§2.6). */
   userSecret?: (userId: string) => string | Promise<string>;
+  /**
+   * What the app draws under its answers (sdk-parity spec §3.1): 'visuals' (tables, cards, steps,
+   * plan cards, places, videos, diagrams), 'layout' (the answer box and the questions to ask
+   * next), 'form-kinds' (a form's date and time, pick several, stepper and rating fields as their
+   * own kinds, not plain boxes). None by default: answers are as they were. Changed by
+   * configure(), from each conversation's next send and read-back.
+   */
+  draws?: BlueDraw[];
 }
 
 /** The backend's address per mode: Blue's BLUE_BACKEND_PUBLIC_URL in its wrangler.jsonc (§7). */
@@ -153,10 +162,13 @@ export class BlueTransport {
 
   /** Takes the Blue members of the options; anything left out keeps its value. */
   configure(options: BlueOptions = {}): void {
+    // Checked first, so a refused call changes nothing.
+    const draws = options.draws !== undefined ? readDraws(options.draws) : undefined;
     const next: BlueOptions = { ...this.options };
     for (const name of ['blueUrl', 'fetch', 'stream', 'storage', 'randomValues', 'userSecret'] as const) {
       if (options[name] !== undefined) (next as any)[name] = options[name];
     }
+    if (draws) next.draws = draws;
     this.options = next;
     // Server mode stores no secret, so these would only mislead (server key spec §3.3).
     if (this.serverMode && (options.storage !== undefined || options.userSecret !== undefined)) {
@@ -167,6 +179,11 @@ export class BlueTransport {
   /** The options as they stand, for the reader and the user's secret. */
   get settings(): Readonly<BlueOptions> {
     return this.options;
+  }
+
+  /** What the app draws, as configured: [] by default. */
+  get draws(): readonly BlueDraw[] {
+    return this.options.draws ?? [];
   }
 
   get baseUrl(): string {

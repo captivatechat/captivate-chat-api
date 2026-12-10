@@ -1,0 +1,55 @@
+{
+  "_id": "0000000000000000000000da",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001da",
+      "seq": 1,
+      "role": "user",
+      "content": "How much are Basic and Plus?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-da"
+    },
+    {
+      "_id": "0000000000000000000002da",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Basic is $29 and Plus is $49.",
+      "sources": [
+        {
+          "number": 2,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "table",
+          "title": "Plans",
+          "columns": [
+            {
+              "label": "Plan"
+            },
+            {
+              "label": "Price"
+            }
+          ],
+          "rows": "Basic $29, Plus $49",
+          "text": "Plans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 |\n| Plus | $49 |"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

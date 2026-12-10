@@ -1,4 +1,4 @@
-import { BlueAnswer } from './blue/answer';
+import { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './blue/answer';
 import { BlueUser } from './blue/identity';
 import { BlueCopy, BlueGreeting } from './blue/shapes';
 import { Clock } from './blue/stream';
@@ -209,18 +209,22 @@ export declare class Conversation {
     onError(callback: (error: any) => void): void;
     /**
      * Blue mode: the answer so far while it is written, its [n] markers out, once per network
-     * chunk; `reset` when what was shown is dropped. Never called for a core key.
+     * chunk; `reset` when what was shown is dropped. With `draws: ['layout']`, `lead` too: true
+     * once the draft starts with its direct answer (its first paragraph, leadSplit), false again
+     * at a reset. Never called for a core key.
      */
-    onDelta(callback: (draft: string, info: {
-        reset: boolean;
-    }) => void): void;
+    onDelta(callback: (draft: string, info: BlueDeltaInfo) => void): void;
     /**
-     * Blue mode: the final answer once, with the sources its [n] point at and any quick replies.
-     * Never called for a core key.
+     * Blue mode: the final answer once, with its sources and any quick replies; with `draws`, its
+     * visuals ('visuals'), its box and the questions to ask next ('layout'). Never called for a core key.
      */
     onAnswer(callback: (answer: BlueAnswer) => void): void;
-    /** Blue mode: what the bot is doing, for a typing line ("Looking into it"). Never called for a core key. */
-    onStep(callback: (label: string) => void): void;
+    /**
+     * Blue mode: what the bot is doing, for a typing line ("Looking into it"). The second argument,
+     * `{ stage }`, comes only when the step names one ('start', 'search', 'read', 'files', 'page',
+     * 'check', 'fix', or a newer one). Never called for a core key.
+     */
+    onStep(callback: (label: string, info?: BlueStepInfo) => void): void;
     /** Calls a Blue list's listeners in order; one that throws doesn't stop the others. */
     private emitBlue;
     /**
@@ -339,7 +343,7 @@ export declare class Conversation {
      * before its first send, press or setMetadata. A read that fails is left to the call itself, and tried again at the next.
      */
     private knowDetails;
-    /** GET /v1/chat/:id: the handle's copy and the details' names come with it. */
+    /** GET /v1/chat/:id, asked with what the app draws: the handle's copy and the details' names come with it. */
     private readBlue;
     /**
      * Blue's setMetadata (§2.2, §2.7; gaps G10): everything as given kept in memory; all but

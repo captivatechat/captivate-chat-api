@@ -65,6 +65,8 @@ export declare const SETUP_WORDS: {
     readonly fileManagerKey: "Use conversation.fileManager with a key for your app.";
     /** sendAction's send on a link offer (gaps G5): a link opens in the browser. */
     readonly linkOffer: "This offer is a link: open its link.url in the browser. There's nothing to send.";
+    /** options.draws with a word it doesn't take (sdk-parity spec §3.1). */
+    readonly draws: "options.draws takes 'visuals', 'layout' and 'form-kinds'.";
 };
 /** What Blue mode doesn't do: thrown as an Error with status 501. */
 export declare const NOT_HERE: {

@@ -1,0 +1,59 @@
+{
+  "_id": "0000000000000000000000dd",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001dd",
+      "seq": 1,
+      "role": "user",
+      "content": "Can I get a quote for a company membership?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-dd"
+    },
+    {
+      "_id": "0000000000000000000002dd",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Sure, the team can send you a quote.",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false,
+      "offer": {
+        "id": "of-0000000000000000000000de",
+        "actionId": "act_request_a_quote",
+        "version": 1,
+        "kind": "form",
+        "title": "Request a quote",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "kind": "text",
+            "required": true
+          },
+          {
+            "name": "email",
+            "label": "Email",
+            "kind": "email",
+            "required": true
+          }
+        ],
+        "consent": "We'll send these details to Northwind so they can reply to you.",
+        "sendLabel": "Send",
+        "cancelLabel": "Not now",
+        "status": "open",
+        "expiresAt": "2026-12-09T10:00:32.000Z"
+      }
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

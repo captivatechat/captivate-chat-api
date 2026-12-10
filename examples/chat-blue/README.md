@@ -5,6 +5,7 @@ A one-page web chat that talks to a bot published in Vienna Blue, through this l
 - the answer while it's written (a yellow bubble that grows, then turns grey when the answer is done);
 - the answer's sources, numbered as the `[n]` markers in it;
 - quick replies as buttons (the bot's starter questions after its greeting, and set answers when it asks something);
+- with `draws: ['visuals', 'layout']` turned on: the answer's direct answer in a tinted box, 2 or 3 questions to ask next as chips under the newest answer (gone once the next message goes), and the bot's tables, cards, steps, plan cards, places, videos and diagrams, drawn in `visuals.js` as plain page elements;
 - **Stop**, which stops the answer being written;
 - **Test reconnect**, which asks a question, cuts the connection at the answer's first words (as a lost network would) and shows the library reading the answer back from Blue, once, without sending the question again;
 - the user's conversations, newest first, each opening with its messages read back.
@@ -13,7 +14,7 @@ The log under the chat says what the library did at each step.
 
 ## Run it
 
-1. **Install Node.js 20.15 or later** (`node --version` to check). Nothing else: the page uses the library's built file in `dist`, and the small server uses Node alone. There is no `npm install` to run.
+1. **Install Node.js 20.15 or later** (`node --version` to check). The page uses the library's built file in `dist`, and the small server uses Node alone. Until the release that brings `draws`, build the library first from its folder (`npm install`, then `npm run build`); the page says so if `dist` is older.
 
 2. **Get a key for your app** (skip this on Lance's laptop: the dev key for the knowledge base "Serene test 10 Nov SDK" is already in `C:\Users\delva\.claude\secrets\blue-sdk-dev.env`, with `http://localhost:5173` listed on it).
    1. Sign in to Blue (dev: https://vienna-blue.dev.captivatechat.ai) and open a knowledge base whose bot is published.
@@ -55,6 +56,20 @@ The log under the chat says what the library did at each step.
 4. Ask for something long ("Give me every price and return rule, item by item") and press **Stop**: the answer ends with *Stopped.*
 5. Press **Test reconnect**: the chat says "The connection was cut. The library reads the answer back from Blue…", then "Recovered: the whole answer was read back, once.", and the log says `Test: recovered in … s, the answer came once`.
 6. Press **New conversation** again, then **Refresh the list**: both conversations are listed. Press the older one: its messages come back, sources and all.
+7. Ask something the bot answers with a table or cards (a bot whose "Show tables, cards and diagrams in answers" switch is on in Blue's Settings, say "Compare your plans"): the table or cards show under the answer's words, and the chips under it. Press a chip: it goes as your message and the chips go. Open the conversation again from the list: the box, the visuals and the newest answer's chips come back.
+
+## How it draws what the bot sends
+
+Everything the bot writes is set as text (`textContent`), never as HTML; links open only when they are `https`.
+
+- **The box:** when `onAnswer`'s `lead` is true (or `onDelta`'s while it's written), `leadSplit(text)` gives the first paragraph, shown in a tinted box, and the rest under it.
+- **Chips:** `next`, under the newest answer only. Pressing one is `sendMessage(question)`. They're kept apart from quick replies (`choices`).
+- **Table:** a header row, the first 8 rows and "Show all n rows" past them; "Some are left out. Ask about the rest." when `more` is set.
+- **Number cards** as cards, **steps** as a numbered list, **plan cards** as cards with "Ask about this" (sends `tellMoreText(name)`) and "See details" (opens `open`).
+- **Place:** each address with "Open in Google Maps" (`link`). Apps get no map frame.
+- **Video:** a link card with YouTube's thumbnail; the player frame (`playerUrl`) is made only when **Play here** is pressed.
+- **Diagram:** a numbered list in `order`, each step's links under it with their labels.
+- **A kind this page doesn't know:** its `text`, through the page's Markdown.
 
 ## Settings
 

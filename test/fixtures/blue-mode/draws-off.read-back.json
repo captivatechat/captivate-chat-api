@@ -1,0 +1,38 @@
+{
+  "_id": "0000000000000000000000e0",
+  "createdAt": "2026-12-09T10:00:00.000Z",
+  "updatedAt": "2026-12-09T10:00:02.000Z",
+  "messages": [
+    {
+      "_id": "0000000000000000000001e0",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is Plus?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-09T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-e0"
+    },
+    {
+      "_id": "0000000000000000000002e0",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Plus costs $49 a month.\n\nBasic is $29.\n\nPlans\n\n| Plan | Price |\n| --- | --- |\n| Basic | $29 a month |\n| Plus | $49 a month |",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Price list 2026"
+        }
+      ],
+      "attachments": [],
+      "at": "2026-12-09T10:00:02.000Z",
+      "offline": false,
+      "stopped": false
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

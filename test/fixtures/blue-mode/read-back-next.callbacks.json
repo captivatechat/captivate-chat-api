@@ -1,0 +1,171 @@
+{
+  "about": "The second of two answers with `next`, streamed; then getTranscript() (all seven listeners, so onAnswer draws: the words alone) reads the read-back: visuals and lead on each answer, next on the last only.",
+  "draws": [
+    "visuals",
+    "layout"
+  ],
+  "covers": [
+    "readBack.lead",
+    "readBack.next",
+    "readBack.visuals"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Searching the documents",
+        {
+          "stage": "search"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Yes, Plus includes every class.\n\nYou book them in the app.",
+        {
+          "reset": false,
+          "lead": true
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Yes, Plus includes every class.\n\nYou book them in the app."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Yes, Plus includes every class.\n\nYou book them in the app.",
+          "sources": [
+            {
+              "number": 1,
+              "title": "Membership guide",
+              "excerpt": "Plus members can join every class on the timetable at no extra cost."
+            }
+          ],
+          "visuals": [],
+          "lead": true,
+          "next": [
+            "Which classes are on Mondays?",
+            "Can I bring a guest?",
+            "How do I book a class?"
+          ]
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000000f1",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is it?"
+        }
+      ],
+      "text": "How much is it?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000000f2",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Plans start at $29 a month.\n\nPlus is $49."
+        }
+      ],
+      "text": "Plans start at $29 a month.\n\nPlus is $49.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Price list 2026",
+          "excerpt": "Basic is $29 a month, Plus $49 and Premium $69."
+        }
+      ],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "numbers",
+          "title": "Prices",
+          "items": [
+            {
+              "value": "$29",
+              "label": "Basic, a month",
+              "cite": [
+                1
+              ]
+            },
+            {
+              "value": "$49",
+              "label": "Plus, a month",
+              "cite": [
+                1
+              ]
+            }
+          ],
+          "text": "Prices\n\n- $29: Basic, a month\n- $49: Plus, a month"
+        }
+      ],
+      "lead": true
+    },
+    {
+      "message_id": "0000000000000000000000f3",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Does Plus include classes?"
+        }
+      ],
+      "text": "Does Plus include classes?",
+      "sources": [],
+      "timestamp": 1796810460000,
+      "createdAt": "2026-12-09T10:01:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000000f4",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Yes, Plus includes every class.\n\nYou book them in the app."
+        }
+      ],
+      "text": "Yes, Plus includes every class.\n\nYou book them in the app.",
+      "sources": [
+        {
+          "number": 1,
+          "title": "Membership guide",
+          "excerpt": "Plus members can join every class on the timetable at no extra cost."
+        }
+      ],
+      "timestamp": 1796810462000,
+      "createdAt": "2026-12-09T10:01:02.000Z",
+      "lead": true,
+      "next": [
+        "Which classes are on Mondays?",
+        "Can I bring a guest?",
+        "How do I book a class?"
+      ]
+    }
+  ]
+}

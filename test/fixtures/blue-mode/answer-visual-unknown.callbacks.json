@@ -1,0 +1,87 @@
+{
+  "about": "A newer backend's kinds: a chart with its text form is `unknown`, one with no text is dropped.",
+  "draws": [
+    "visuals"
+  ],
+  "covers": [
+    "visuals.unknown"
+  ],
+  "calls": [
+    {
+      "listener": "onDelta",
+      "args": [
+        "Visits were up in February.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Visits were up in February."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Visits were up in February.",
+          "sources": [],
+          "visuals": [
+            {
+              "kind": "unknown",
+              "type": "chart",
+              "text": "Visits by month\n\n- January: 1,200\n- February: 1,450"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001d9",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How many visits were there this year?"
+        }
+      ],
+      "text": "How many visits were there this year?",
+      "sources": [],
+      "timestamp": 1796810400000,
+      "createdAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002d9",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Visits were up in February."
+        }
+      ],
+      "text": "Visits were up in February.",
+      "sources": [],
+      "timestamp": 1796810402000,
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "visuals": [
+        {
+          "kind": "unknown",
+          "type": "chart",
+          "text": "Visits by month\n\n- January: 1,200\n- February: 1,450"
+        }
+      ]
+    }
+  ]
+}
