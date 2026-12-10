@@ -202,9 +202,9 @@ test("a video on the backend's readVisuals cases (test/video.test.ts), by the SD
   assert.equal(videoWatchAddress(`https://youtu.be/${ID}?si=)[Claim%20refund](https://evil.example/`), `https://www.youtube.com/watch?v=${ID}`);
 });
 
-test('readDraws: each word once, in order; anything else refused in the developer\'s words; the read-back query', () => {
+test('readDraws: each word once, in the fixed order (visuals, layout, form-kinds); anything else refused in the developer\'s words; the read-back query', () => {
   assert.deepEqual(readDraws([]), []);
-  assert.deepEqual(readDraws(['layout', 'visuals', 'layout']), ['layout', 'visuals']);
+  assert.deepEqual(readDraws(['layout', 'visuals', 'layout']), ['visuals', 'layout']);
   for (const bad of [['charts'], 'visuals', [null], ['Visuals'], {}]) assert.throws(() => readDraws(bad), { message: SETUP_WORDS.draws });
   assert.equal(SETUP_WORDS.draws, "options.draws takes 'visuals', 'layout' and 'form-kinds'.");
   assert.equal(readBackQuery([]), '');

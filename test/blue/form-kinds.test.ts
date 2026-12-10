@@ -59,9 +59,9 @@ async function offered(name: string, draws: BlueDraw[]): Promise<{ c: Conversati
   return { c, calls };
 }
 
-test("'form-kinds' is a draws word: kept once in order, mixed with the others; its look-alikes and 'address' refused", () => {
+test("'form-kinds' is a draws word: kept once in the fixed order, mixed with the others; its look-alikes and 'address' refused", () => {
   assert.deepEqual(readDraws(['form-kinds']), ['form-kinds']);
-  assert.deepEqual(readDraws(['form-kinds', 'visuals', 'form-kinds', 'layout']), ['form-kinds', 'visuals', 'layout']);
+  assert.deepEqual(readDraws(['form-kinds', 'visuals', 'form-kinds', 'layout']), ['visuals', 'layout', 'form-kinds']);
   for (const bad of [['forms'], ['form_kinds'], ['Form-Kinds'], ['address'], ['offers']]) assert.throws(() => readDraws(bad), { message: SETUP_WORDS.draws });
   assert.equal(readBackQuery(['form-kinds']), '?accepts=form-kinds');
   assert.equal(readBackQuery(['visuals', 'layout', 'form-kinds']), '?accepts=visuals,layout,form-kinds');

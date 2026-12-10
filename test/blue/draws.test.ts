@@ -101,9 +101,9 @@ test("each send's accepts: the forms' word while an action listener exists, then
   api.configure({ draws: ['visuals'] });
   assert.deepEqual(await accepts(), ['visuals']);
   api.configure({ draws: ['layout', 'visuals'] });
-  assert.deepEqual(await accepts(), ['layout', 'visuals']);
+  assert.deepEqual(await accepts(), ['visuals', 'layout'], 'the fixed order, whatever order draws gives');
   c.onActionReceived(() => undefined);
-  assert.deepEqual(await accepts(), ['offers', 'layout', 'visuals']);
+  assert.deepEqual(await accepts(), ['offers', 'visuals', 'layout']);
   api.configure({ draws: [] });
   assert.deepEqual(await accepts(), ['offers']);
 });

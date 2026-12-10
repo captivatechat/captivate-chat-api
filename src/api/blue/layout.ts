@@ -16,16 +16,20 @@ export const BLUE_DRAWS: readonly BlueDraw[] = ['visuals', 'layout', 'form-kinds
 /** What the bot is doing for a step; a newer backend's value passes through. */
 export type BlueStage = 'start' | 'search' | 'read' | 'files' | 'page' | 'check' | 'fix';
 
-/** options.draws as kept: each word once, in the order given. Anything else is refused in the developer's words. */
+/**
+ * options.draws as kept: each word once, in BLUE_DRAWS' fixed order (visuals, layout, form-kinds,
+ * as Vienna's BlueLayout.Words sends them) whatever order the app gives, so a send's `accepts` and
+ * a read-back's query are the same for the same draws. Anything else is refused in the developer's words.
+ */
 export function readDraws(value: unknown): BlueDraw[] {
   if (!Array.isArray(value)) throw new Error(SETUP_WORDS.draws);
-  const out: BlueDraw[] = [];
+  const given = new Set<BlueDraw>();
   for (const word of value as unknown[]) {
     const draw = BLUE_DRAWS.find((d) => d === word);
     if (!draw) throw new Error(SETUP_WORDS.draws);
-    if (!out.includes(draw)) out.push(draw);
+    given.add(draw);
   }
-  return out;
+  return BLUE_DRAWS.filter((d) => given.has(d));
 }
 
 /** A read-back's query for what the app draws: "?accepts=visuals,layout,form-kinds", or "" with nothing, so the request is today's. */
