@@ -1,5 +1,21 @@
 {
   "about": "What an app's listeners get for lookup-offer.ndjson, all seven registered, read one line a network chunk. Reading whole gives the same without onDelta.",
+  "covers": [
+    "accepts.offers",
+    "events.conversation",
+    "events.conversation.conversationId",
+    "events.delta",
+    "events.delta.text",
+    "events.done",
+    "events.offer",
+    "events.offer.offer",
+    "events.sources",
+    "events.sources.sources",
+    "events.step",
+    "events.step.label",
+    "events.text",
+    "events.text.text"
+  ],
   "calls": [
     {
       "listener": "onStep",

@@ -1,18 +1,21 @@
-// The sdk-parity fixtures and checks of spec §5 beyond what answer.test reads from every fixture:
-// what each fixture covers, the cut after visuals read back, getTranscript on read-back-next, the
+// The parity test (sdk-parity spec §6.2): contract/blue-wire.json is the SDK's copy of the
+// backend's wire list (SDK_WIRE), written by the backend's `npm run sdk:wire`, never by hand. It
+// fails when any "apps" event, field, visual kind, value, accepts word or stage in the copy has no
+// fixture whose callbacks file covers it; a fixture covers only what its stream really sends (or
+// its setup really asks for), and then runs to its callbacks file, so a name added without a real
+// parse fails. Vienna's tests/Vienna.Tests/Blue/ParityTests.cs is the same test over the same files.
+//
+// Then the sdk-parity fixtures and checks of spec §5 beyond what answer.test reads from every
+// fixture: today's wire, the cut after visuals read back, getTranscript on read-back-next, the
 // draws-off body, the body's accepts and the read-back's query for each draws mix, next's caps
 // through the stream and the read-back, and a chip pressed as an ordinary send.
-//
-// TODO(spec §6.2): the parity test proper checks the union of the fixtures' `covers` against
-// contract/blue-wire.json, which the backend's `npm run sdk:wire` writes and which doesn't exist
-// yet. Until it does, the union is checked against the items spec §1 and §6.1 list for apps.
 import { FakeWebSocket, appKey } from './helpers';
 import { clearLogs } from '../fakes/console';
 import { FakeFetch, FakeResponse, RecordedRequest, jsonResponse } from '../fakes/fetch';
 import { FakeClock } from '../fakes/clock';
 import { Call, NDJSON, blueConversation, flush, handBody, lineChunks, record, tick } from './answers';
-import { FIXTURES, callbacksOf, jsonOf, parityNames, setupOf, streamOf } from './fixtures';
-import { existsSync, writeFileSync } from 'node:fs';
+import { FIXTURES, WIRE_COPY, callbacksOf, coveringNames, jsonOf, parityNames, setupOf, streamOf } from './fixtures';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,34 +64,139 @@ function setUp(name: string): { c: Conversation; calls: Call[] } {
   return { c, calls: record(c, listeners) };
 }
 
-test('each sdk-parity fixture says what it draws and covers; the union covers every app item of spec §1', () => {
-  const names = parityNames();
-  assert.equal(names.length, 22);
+/** The copy as the backend writes it: its revision and each item with who gets it. */
+interface WireCopy {
+  revision: number;
+  items: Record<string, string>;
+}
+
+function readWireCopy(): WireCopy {
+  const json: unknown = JSON.parse(readFileSync(WIRE_COPY, 'utf8'));
+  const copy = json as Partial<WireCopy> | null;
+  assert.ok(copy && Number.isInteger(copy.revision), `${WIRE_COPY}: a revision`);
+  assert.ok(copy.items && typeof copy.items === 'object' && Object.values(copy.items).every((r) => typeof r === 'string'), `${WIRE_COPY}: items`);
+  return { revision: copy.revision!, items: copy.items };
+}
+
+/**
+ * What only this SDK names, beside the wire's items: the unknown rule (spec §4.3) and the
+ * recovery and transcript read-backs (§2.6). Not on the wire, so not checked against a stream.
+ */
+const SDK_OWN = new Set(['visuals.unknown', 'visuals.unknown.shape', 'readBack.visuals', 'readBack.lead', 'readBack.next']);
+
+/**
+ * "apps" items this SDK knowingly lacks, each with Lance's word. The test fails once one is
+ * covered (remove it here) or leaves the copy.
+ */
+const NOT_YET: Record<string, string> = {
+  'accepts.address': "D6 (a), Lance, 9 Dec 2026: the newer form kinds ('form-kinds') now, the address field and its search later.",
+};
+
+/** The items a visual's lists hold, by the name the copy gives their fields. */
+const VISUAL_ITEMS: Record<string, Record<string, string>> = {
+  table: { columns: 'tableColumn', rows: 'tableRow' },
+  numbers: { items: 'numbersItem' },
+  steps: { steps: 'stepsItem' },
+  options: { options: 'optionsItem' },
+  place: { places: 'placeItem' },
+  diagram: { nodes: 'diagramNode', links: 'diagramLink' },
+};
+
+const objectOf = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+const objectsOf = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.map(objectOf).filter((o): o is Record<string, unknown> => o !== null) : [];
+
+/**
+ * Every wire item a fixture really exercises: each line's type and fields, each source's and
+ * picture's fields, each visual's kind, fields, items' fields and diagram shape, each step's
+ * stage, and the accepts words its setup sends (its draws, and offers while onActionReceived is
+ * registered).
+ */
+function exercised(name: string): Set<string> {
+  const seen = new Set<string>();
+  for (const raw of streamOf(name).split('\n').filter((l) => l.trim())) {
+    const event = objectOf(JSON.parse(raw) as unknown);
+    if (!event || typeof event.type !== 'string') continue;
+    const type = event.type;
+    seen.add(`events.${type}`);
+    for (const key of Object.keys(event)) if (key !== 'type') seen.add(`events.${type}.${key}`);
+    if (type === 'step' && typeof event.stage === 'string') seen.add(`stages.${event.stage}`);
+    if (type === 'sources') {
+      for (const source of objectsOf(event.sources)) {
+        for (const key of Object.keys(source)) seen.add(`events.sourcesItem.${key}`);
+        for (const picture of objectsOf(source.pictures)) for (const key of Object.keys(picture)) seen.add(`events.picture.${key}`);
+      }
+    }
+    if (type === 'visuals') {
+      for (const visual of objectsOf(event.visuals)) {
+        if (typeof visual.kind !== 'string') continue;
+        const kind = visual.kind;
+        seen.add(`visuals.${kind}`);
+        for (const key of Object.keys(visual)) if (key !== 'kind') seen.add(`visuals.${kind}.${key}`);
+        for (const [list, owner] of Object.entries(VISUAL_ITEMS[kind] ?? {})) {
+          for (const item of objectsOf(visual[list])) for (const key of Object.keys(item)) seen.add(`visuals.${owner}.${key}`);
+        }
+        if (kind === 'diagram' && typeof visual.shape === 'string') seen.add(`values.diagramShape.${visual.shape}`);
+      }
+    }
+  }
+  const { draws, listeners } = setupOf(name);
+  for (const word of draws) seen.add(`accepts.${word}`);
+  if (listeners.includes('onActionReceived')) seen.add('accepts.offers');
+  return seen;
+}
+
+test('contract/blue-wire.json: every "apps" item is covered by a fixture, and every covered name is the wire\'s or this SDK\'s own', () => {
+  const { items } = readWireCopy();
+  // The sdk-parity fixtures (spec §5 and the three the copy asked for) each cover something.
+  const parity = parityNames();
+  assert.equal(parity.length, 25);
+  for (const name of parity) {
+    const file = callbacksOf(name)!;
+    assert.ok(file.about && Array.isArray(file.draws) && file.calls.length > 0 && file.covers, name);
+  }
+  const names = coveringNames();
   const union = new Set<string>();
   for (const name of names) {
     const file = callbacksOf(name)!;
-    assert.ok(file.about && Array.isArray(file.draws) && file.calls.length > 0, name);
     assert.ok(file.covers!.length > 0, `${name} covers something`);
     assert.deepEqual(file.covers, [...new Set(file.covers)].sort(), `${name}: covers sorted, each once`);
     for (const item of file.covers!) {
-      assert.match(item, /^(events|visuals|accepts|stages|readBack)\.[A-Za-z-]+(\.[A-Za-z]+)?$/, `${name}: ${item}`);
+      assert.ok(items[item] === 'apps' || SDK_OWN.has(item), `${name} covers ${item}, which the copy doesn't give apps`);
       union.add(item);
     }
   }
-  // Spec §1's events the SDKs handle, with the new ones (§6.1's SDK_WIRE marks each "apps").
-  const events = ['conversation', 'step', 'delta', 'reset', 'lead', 'sources', 'visuals', 'text', 'next', 'offer', 'choices', 'stopped', 'done', 'error'];
-  const kinds = ['table', 'numbers', 'steps', 'options', 'place', 'video', 'diagram', 'unknown'];
-  const stages = ['start', 'search', 'read', 'files', 'page', 'check', 'fix'];
-  const fields = ['events.step.stage', 'events.text.lead', 'events.next.questions', 'events.error.message', 'events.error.down', 'visuals.table.wide', 'visuals.table.compare', 'visuals.table.more', 'visuals.optionsItem.open', 'visuals.optionsItem.ask', 'visuals.placeItem.link', 'visuals.diagramNode.more', 'visuals.diagramLink.label'];
-  const wanted = [
-    ...events.map((e) => `events.${e}`),
-    ...kinds.map((k) => `visuals.${k}`),
-    ...stages.map((s) => `stages.${s}`),
-    ...['visuals', 'layout', 'offers', 'form-kinds'].map((a) => `accepts.${a}`),
-    ...fields,
-    ...['visuals', 'lead', 'next'].map((f) => `readBack.${f}`),
-  ];
-  for (const item of wanted) assert.ok(union.has(item), `no fixture covers ${item}`);
+  const missing = Object.entries(items)
+    .filter(([item, reach]) => reach === 'apps' && !union.has(item) && !(item in NOT_YET))
+    .map(([item]) => item);
+  assert.deepEqual(missing, [], `no fixture covers: ${missing.join(', ')}`);
+  for (const item of Object.keys(NOT_YET)) {
+    assert.equal(items[item], 'apps', `${item} is no longer an apps item of the copy: take it out of NOT_YET`);
+    assert.ok(!union.has(item), `a fixture covers ${item} now: take it out of NOT_YET`);
+  }
+});
+
+test("each fixture covers only what it exercises: every event, field, kind, value and stage it names is on its stream, every accepts word in its setup", () => {
+  const unmet: string[] = [];
+  for (const name of coveringNames()) {
+    const seen = exercised(name);
+    for (const item of callbacksOf(name)!.covers!) if (!SDK_OWN.has(item) && !seen.has(item)) unmet.push(`${name}: ${item}`);
+  }
+  assert.deepEqual(unmet, [], 'covered, but not on the stream or in the setup');
+});
+
+test('each covering fixture runs to its callbacks file: its calls, set up as the file says, read one line a chunk', async () => {
+  for (const name of coveringNames()) {
+    // The cut cases end in a read-back: tested on their own below.
+    if (name.startsWith('case-cut-')) continue;
+    const { c, calls } = setUp(name);
+    fake.reply(new FakeResponse({ headers: NDJSON, body: lineChunks(streamOf(name)) }));
+    await c.sendMessage('Hello');
+    await flush();
+    assert.equal(clock.pending, 0, `${name}: nothing is left waiting`);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), callbacksOf(name)!.calls, name);
+  }
 });
 
 test('the sdk-parity fixtures are today\'s wire: no [n] marker in any delta, text or text form', () => {

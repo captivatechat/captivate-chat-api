@@ -476,7 +476,7 @@ conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
 
 **Text-only apps.** Without an `onAnswer` listener, `onMessage` gets the words, then each visual's text form after a blank line, then the sources, so a table still reads as a table. With `onAnswer`, `onMessage` gets the words alone and your app draws `visuals`, so nothing shows twice.
 
-**Read-back.** `getTranscript()` asks for the same `draws`: each answer gains `visuals` and `lead` (when true), and the newest answer `next`. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
+**Read-back.** `getTranscript()` asks for the same `draws`: each answer gains `visuals` and `lead` (when true), and the newest answer `next`. That `next` sits on the last assistant message even when a customer's message follows it, so draw its chips only when that answer is the very last message, as the examples do. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
 
 `examples/chat-blue` draws all of this as plain page elements.
 

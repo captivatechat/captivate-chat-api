@@ -4,15 +4,20 @@
 // from today's wire with the backend's own visualText and readVisuals at dev 45018020. Beside each
 // stream that ends, its <name>.callbacks.json: what an app's listeners get, which Vienna's suite
 // reads too (dotnet own choice 110). An sdk-parity fixture's file also says what the app draws
-// (`draws`), which listeners it registers when not all seven (`listeners`), and the wire items it
-// covers (`covers`, for the parity test of spec §6.2). `WRITE_CALLBACKS=1 npm test -- answer.test`
-// writes the calls again. Read from the source tree, since the tests run from build-test/.
+// (`draws`), which listeners it registers when not all seven (`listeners`), and getTranscript's
+// entries (`transcript`). Any fixture's file may name the wire items it covers (`covers`, as
+// contract/blue-wire.json names them), for the parity test (spec §6.2, test/blue/parity.test.ts).
+// `WRITE_CALLBACKS=1 npm test -- answer.test` writes the calls again. Read from the source tree,
+// since the tests run from build-test/.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { LISTENERS, ListenerName } from './answers';
 import { BlueDraw, readDraws } from '../../src/api/blue/layout';
 
 export const FIXTURES = join(__dirname, '..', '..', '..', 'test', 'fixtures', 'blue-mode');
+
+/** The SDK's copy of the backend's wire list, written by its `npm run sdk:wire` (spec §6.2). */
+export const WIRE_COPY = join(__dirname, '..', '..', '..', 'contract', 'blue-wire.json');
 
 /** Every stream's name, without .ndjson: the recordings and the hand-written cases. */
 export function streamNames(): string[] {
@@ -22,8 +27,13 @@ export function streamNames(): string[] {
     .sort();
 }
 
-/** The sdk-parity fixtures: the ones whose callbacks file names what they cover. */
+/** The sdk-parity fixtures (spec §5): the ones whose callbacks file says what the app draws. */
 export function parityNames(): string[] {
+  return streamNames().filter((name) => callbacksOf(name)?.draws !== undefined);
+}
+
+/** The fixtures whose callbacks file names the wire items they cover: the sdk-parity ones and some recordings. */
+export function coveringNames(): string[] {
   return streamNames().filter((name) => callbacksOf(name)?.covers !== undefined);
 }
 
@@ -50,7 +60,7 @@ export interface CallbacksFile {
   draws?: BlueDraw[];
   /** The listeners registered; all seven when missing. */
   listeners?: ListenerName[];
-  /** The wire items the fixture exercises, as contract/blue-wire.json will name them. */
+  /** The wire items the fixture exercises, as contract/blue-wire.json names them. */
   covers?: string[];
   calls: { listener: string; args: unknown[] }[];
   /** getTranscript()'s entries for the read-back beside it, where the fixture has one. */

@@ -9,8 +9,7 @@
     "events.lead",
     "events.offer",
     "events.offer.offer",
-    "events.reset",
-    "events.text.lead"
+    "events.reset"
   ],
   "calls": [
     {

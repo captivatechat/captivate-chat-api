@@ -8,6 +8,7 @@
     "events.visuals",
     "events.visuals.visuals",
     "stages.start",
+    "values.diagramShape.flow",
     "visuals.diagram",
     "visuals.diagram.links",
     "visuals.diagram.nodes",

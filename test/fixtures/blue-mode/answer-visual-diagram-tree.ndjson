@@ -1,0 +1,7 @@
+{"type":"conversation","conversationId":"0000000000000000000000ea"}
+{"type":"step","label":"Looking into it","stage":"start"}
+{"type":"delta","text":"There are three memberships."}
+{"type":"sources","sources":[{"number":1,"title":"Membership guide","excerpt":"Plus members can join every class on the timetable at no extra cost."}]}
+{"type":"visuals","visuals":[{"kind":"diagram","title":"Our memberships","shape":"tree","nodes":[{"id":"premium","label":"Premium","cite":[1]},{"id":"plans","label":"Memberships","cite":[1]},{"id":"plus-classes","label":"Every class on the timetable","cite":[1]},{"id":"basic","label":"Basic","more":"The gym floor, 6am to 10pm.","cite":[1]},{"id":"premium-pt","label":"A personal trainer session a month","cite":[1]},{"id":"plus","label":"Plus","cite":[1]}],"links":[{"from":"plans","to":"basic","cite":[1]},{"from":"plans","to":"plus","cite":[1]},{"from":"plans","to":"premium","cite":[1]},{"from":"premium","to":"premium-pt","cite":[1]},{"from":"plus","to":"plus-classes","cite":[1]}],"text":"Our memberships\n\n- Memberships\n  - Basic: The gym floor, 6am to 10pm.\n  - Plus\n    - Every class on the timetable\n  - Premium\n    - A personal trainer session a month"}]}
+{"type":"text","text":"There are three memberships."}
+{"type":"done"}

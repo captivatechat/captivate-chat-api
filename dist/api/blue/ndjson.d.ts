@@ -11,9 +11,31 @@ export interface BlueSource {
     number: number;
     /** The document's readable title; null for an internal document. */
     title: string | null;
+    /** The PDF page the passage starts on, when known. */
     page?: number;
+    /** The start of the cited passage, at most about 240 characters. */
     excerpt?: string;
+    /** A web page's address (http or https), never an uploaded file's. */
     url?: string;
+    /** The passage holds words the owner edited: the edit's day, YYYY-MM-DD ("Edited by the owner on 4 Nov 2026"). */
+    edited?: string;
+    /** The words that edit replaced, as plain words (at most 240 characters), where the bot shows them ("See the earlier wording"). */
+    was?: string;
+    /** The document's kept pictures for this passage; only on a source with a title. */
+    pictures?: BluePicture[];
+}
+/** A document's kept picture, under the source that cites its passage. */
+export interface BluePicture {
+    /** Blue's reference for it. */
+    ref: string;
+    title: string;
+    /** Its kept size, in pixels. */
+    width: number;
+    height: number;
+    /** Its public address, when Blue gives one. */
+    url?: string;
+    /** Its short label ("Gold · Level 3"), drawn on the picture's corner; none on a document read before labels. */
+    badge?: string;
 }
 /** One of the bot's forms offered under an answer, as the backend sends it. */
 export interface BlueOffer {
