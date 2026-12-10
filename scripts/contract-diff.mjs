@@ -5,9 +5,10 @@
 // requests, the send's body and getTranscript()'s entries. With draws off they must be identical,
 // but for the one intended addition (spec §3.2): onStep's second argument, { stage }, when the step
 // sends one. Also checks that the base's own .callbacks.json files are unchanged here, since they
-// are 7.1.2's expectations. Exit 1 on any other difference.
+// are 7.1.2's expectations: compared as JSON, everything but the `covers` list the parity test
+// reads (spec §6.2), which names wire items and changes no expectation. Exit 1 on any other difference.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -51,6 +52,12 @@ function build(name, writeSrc) {
   return JSON.parse(out);
 }
 
+/** A callbacks file without its `covers` list: what the check compares. */
+function withoutCovers(text) {
+  const { covers, ...rest } = JSON.parse(text);
+  return rest;
+}
+
 /** onStep's calls with their second argument taken off: the intended addition. */
 function withoutStages(runs) {
   return runs.map((r) => ({ ...r, calls: r.calls.map((c) => (c.listener === 'onStep' ? { ...c, args: c.args.slice(0, 1) } : c)) }));
@@ -58,12 +65,28 @@ function withoutStages(runs) {
 
 let failed = false;
 try {
-  // The base's expectations are untouched here.
+  // The base's expectations are untouched here, but for the `covers` list.
   const baseFiles = run('git', ['ls-tree', '--name-only', base, 'test/fixtures/blue-mode/'])
     .split('\n')
     .filter((f) => f.endsWith('.callbacks.json'));
-  const changed = baseFiles.filter((f) => spawnSync('git', ['diff', '--quiet', base, '--', f], { cwd: root }).status !== 0);
-  console.log(`${baseFiles.length} callbacks files of ${base}: ${changed.length ? `CHANGED ${changed.join(', ')}` : 'unchanged'}`);
+  const changed = [];
+  let withCovers = 0;
+  for (const f of baseFiles) {
+    let here;
+    try {
+      here = readFileSync(join(root, f), 'utf8');
+    } catch {
+      changed.push(`${f} (gone)`);
+      continue;
+    }
+    const then = run('git', ['show', `${base}:${f}`]);
+    if (here === then) continue;
+    if (isDeepStrictEqual(withoutCovers(then), withoutCovers(here))) withCovers += 1;
+    else changed.push(f);
+  }
+  console.log(
+    `${baseFiles.length} callbacks files of ${base}: ${changed.length ? `CHANGED ${changed.join(', ')}` : `unchanged but for covers (${withCovers} gained a covers list)`}`
+  );
   if (changed.length) failed = true;
 
   const old = build('base', (dir) => {
