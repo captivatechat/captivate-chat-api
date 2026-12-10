@@ -185,11 +185,11 @@ export interface TranscriptEntry {
   createdAt: string;
   files?: { filename: string; type: string; size?: number; url?: string }[];
   stopped?: true;
-  /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'. */
+  /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'; left out when there are none (as Vienna's). */
   visuals?: BlueVisual[];
   /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */
   lead?: true;
-  /** The questions to ask next, on the last answer only, while the app draws 'layout'. */
+  /** The questions to ask next, on the last answer only, while the app draws 'layout'; left out when there are none. */
   next?: string[];
 }
 

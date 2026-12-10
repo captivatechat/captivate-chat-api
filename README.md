@@ -12,6 +12,12 @@ npm install captivate-chat-api
 
 ## What's New
 
+### Tables, cards and suggested questions (v7.2.0)
+
+Blue mode's answers can carry more than words, for an app that asks for it with the new `draws` option (`[]` by default): `'visuals'` brings the bot's tables, cards, steps, plan cards, places, videos and diagrams as typed models on `onAnswer`'s `visuals`; `'layout'` brings the answer box (`lead`, split with the exported `leadSplit(text)`) and two or three suggested questions (`next`); `'form-kinds'` brings a form's date and time, pick several, stepper and rating fields as their own kinds, where without it they come as plain text boxes. `getTranscript()` and an answer read back after a dropped connection ask for the same `draws`. The send's `accepts` and the read-back's query always list the words as visuals, layout, form-kinds, whatever order `draws` gives them in. See [Tables, cards and suggested questions](#tables-cards-and-suggested-questions).
+
+With `draws` left off, every request, callback and text is 7.1.2's but one: `onStep(label, { stage })` gains a second argument when the step names what the bot is doing (`'start'`, `'search'`, `'read'`, `'files'`, `'page'`, `'check'` or `'fix'`; a newer backend's value passes through). A callback that takes only the label is unchanged. A form's address field still comes as a plain text box. Core's keys are unchanged.
+
 ### Who's signed in at the start (v7.1.2)
 
 `createConversation()` now names the signed-in customer when it starts the conversation, as every message and press already did: the `user_id` and `user_token` in its metadata go as `user: { id, token }` in the start's request. A Sales Pilot key starts a conversation only for a signed-in user and takes that user from the start, so before 7.1.2 its `createConversation()` was refused with a "not signed in" error. Other keys ignore the user at the start. Nothing else changes: `user_id` and `user_token` still stay in memory, are never kept in the conversation's metadata, and in server mode the token is still never sent.
@@ -190,6 +196,10 @@ Two behaviours changed in ways worth knowing about:
 `onMessage`'s types now say what really arrives. The content was always passed on as the gateway sends it, a list of parts (`[{ type: 'text', text }]`) from the bot or a live agent and a string only for an error, but it was typed as `string`. Nothing changed at run time, and a callback typed `(message: string, type: string)` still compiles; see [Send and Receive Messages](#send-and-receive-messages).
 
 If you wrote a workaround for the timeout-on-success bug (watching the raw socket for `conversation_start_success` and adopting the conversation yourself), it is now dead code and can be removed.
+
+### Upgrading to 7.2.0
+
+From 7.1.2, nothing to change: `draws` is off by default ([What's New](#tables-cards-and-suggested-questions-v720)). Add the words for what your app draws when it is ready to draw them. Earlier versions: follow the steps below to 7.1.2; 7.2.0 adds nothing else to them.
 
 ### Upgrading to 7.1.2
 
@@ -397,7 +407,7 @@ The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anythin
 - `getUserConversations(userId | { userId, pagination })` lists the user's conversations, most recently active first, up to 50 a page, with core's `pagination` (`page`, `pageSize`, `total`, `totalPages`, `hasNextPage`, `hasPrevPage`). Each conversation's `metadata.channelMetadata` holds `conversationCreatedAt`, `conversationUpdatedAt`, `lastChatMessage`, `preview` and `custom`, the metadata Blue keeps. Filters and searches aren't available: they are left out, with one console warning. A user with no secret on this device has none.
 - `deleteUserConversations(userId)` deletes all of the user's conversations, and resolves `{ deleted, busy }`: one still answering stays, counted in `busy`. `conversation.delete()` deletes one, refused with "This conversation is still answering. Try again in a moment." while it answers. A delete is a delete: `softDelete` is ignored.
 - `conversation.getMetadata()` gives core's shape, `channelMetadata` where apps on 7.0 read it (`event.event_payload.content.channelMetadata`, `metadata.event.event_payload.content.channelMetadata`, `metadata.channelMetadata` and `channelMetadata`), read from Blue only when the handle doesn't already know it. `conversation.setMetadata(metadata)` changes what Blue keeps a top-level key at a time (a `null` removes one), never sending `user_id` or `user_token`; a call of only those (a sign-in) sends nothing.
-- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped? }`, `sender` and `from` `'user'` or `'bot'`.
+- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped?, visuals?, lead?, next? }`, `sender` and `from` `'user'` or `'bot'`. The last three come only with `draws`, and only when there is something to give (see [Read-back](#tables-cards-and-suggested-questions)).
 - Not in Blue mode: `setPrivateMetadata` sends nothing (one warning: "Blue mode doesn't keep private metadata, so it wasn't sent."); `setTimeToLive(90)` resolves, since files sent in a chat are kept with it for 90 days, and any other number is refused with status `501`; `editMessage` is refused with status `501`, "Editing a message isn't available here."; `CaptivateChatManager` refuses Blue's keys: "Use one CaptivateChatAPI for each app key. CaptivateChatManager is for Captivate's own keys."
 
 ### Who the customer is, forms and quick replies
@@ -476,7 +486,7 @@ conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
 
 **Text-only apps.** Without an `onAnswer` listener, `onMessage` gets the words, then each visual's text form after a blank line, then the sources, so a table still reads as a table. With `onAnswer`, `onMessage` gets the words alone and your app draws `visuals`, so nothing shows twice.
 
-**Read-back.** `getTranscript()` asks for the same `draws`: each answer gains `visuals` and `lead` (when true), and the newest answer `next`. That `next` sits on the last assistant message even when a customer's message follows it, so draw its chips only when that answer is the very last message, as the examples do. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
+**Read-back.** `getTranscript()` asks for the same `draws`: an answer gains `visuals` when it has any, `lead` when true, and the newest answer `next` when it has any. Unlike `onAnswer`'s, these keys are left out rather than empty, so read them as `entry.visuals ?? []` and `entry.next ?? []`. That `next` sits on the last assistant message even when a customer's message follows it, so draw its chips only when that answer is the very last message, as the examples do. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
 
 `examples/chat-blue` draws all of this as plain page elements.
 

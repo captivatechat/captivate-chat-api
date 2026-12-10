@@ -706,7 +706,9 @@ export class BlueAnswers {
   private readAnswer(send: Send, reply: ReadBackMessage): void {
     if (reply.stopped === true) return this.answerStopped(send);
     if (Array.isArray(reply.sources)) send.sources = reply.sources as BlueSource[];
-    // What the stream gave before its cut stands; the read-back fills in the rest.
+    // The stored answer is final: until the answer is delivered, the read-back's visuals and box
+    // replace what the stream gave before its cut (an empty list when it holds none). Chips the
+    // stream already sent stay; the read-back gives them only when the stream didn't.
     if (send.draws.includes('visuals') && !send.delivered) send.visuals = readVisuals(reply.visuals);
     if (send.draws.includes('layout')) {
       if (!send.delivered) send.finalLead = reply.lead === true;
