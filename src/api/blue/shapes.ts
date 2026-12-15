@@ -138,6 +138,8 @@ export interface ReadBackMessage {
   content?: unknown;
   sources?: unknown;
   attachments?: unknown;
+  /** A customer's message sent by voice; only ever `true`. */
+  spoken?: true;
   at?: string;
   stopped?: boolean;
   /** Only for a read-back asked with `accepts=visuals`; without it `content` holds their text forms. */
@@ -185,6 +187,8 @@ export interface TranscriptEntry {
   createdAt: string;
   files?: { filename: string; type: string; size?: number; url?: string }[];
   stopped?: true;
+  /** A customer message sent by voice (speech-to-text); only ever true. */
+  spoken?: true;
   /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'; left out when there are none (as Vienna's). */
   visuals?: BlueVisual[];
   /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */
@@ -259,6 +263,7 @@ function entryOf(message: ReadBackMessage, options: TranscriptOptions, lastAnswe
     createdAt: at,
     ...(files.length ? { files } : {}),
     ...(message.stopped === true ? { stopped: true as const } : {}),
+    ...(!assistant && message.spoken === true ? { spoken: true as const } : {}),
     ...(visuals.length ? { visuals } : {}),
     ...(layout && message.lead === true ? { lead: true as const } : {}),
     ...(next.length ? { next } : {}),
