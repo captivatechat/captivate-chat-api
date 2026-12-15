@@ -232,6 +232,22 @@ test('user-first asks for no greeting and gives none', async () => {
   assert.equal(messages.length, 0);
 });
 
+test('getTranscript carries spoken: true on a customer message only when it was spoken', async () => {
+  const conversation = await created();
+  const at = '2026-01-05T09:00:01.000Z';
+  fake.reply(
+    readBack({
+      messages: [
+        { _id: 'm1', role: 'user', content: 'one', sources: [], spoken: true, at },
+        { _id: 'm2', role: 'user', content: 'two', sources: [], at },
+      ],
+    })
+  );
+  const [spoken, typed] = (await conversation.getTranscript()) as any[];
+  assert.strictEqual(spoken.spoken, true);
+  assert.equal('spoken' in typed, false);
+});
+
 test('getTranscript reads the conversation back in core\'s shape and never writes', async () => {
   const conversation = await created();
   fake.reply(jsonResponse(jsonOf('answer-cited.read-back.json')));

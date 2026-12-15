@@ -131,6 +131,8 @@ interface Send {
   text: string;
   /** The files' places, from conversation.fileManager (§2.9). */
   attachments: { uploadId: string }[];
+  /** Sent by voice (speech-to-text): the body says `spoken: true`; never `false`. */
+  spoken: boolean;
   clientId: string;
   /** onMessage has had the answer's text (or the answer had none): nothing but onAnswer comes after. */
   delivered: boolean;
@@ -238,6 +240,7 @@ export class BlueAnswers {
       const send: Send = {
         text,
         attachments,
+        spoken: typeof content === 'object' && (content as any)?.spoken === true,
         clientId: this.clientId(),
         delivered: false,
         finished: false,
@@ -357,6 +360,7 @@ export class BlueAnswers {
       conversationId: this.host.conversationId,
       message: send.text,
       ...(send.attachments.length ? { attachments: send.attachments } : {}),
+      ...(send.spoken ? { spoken: true as const } : {}),
       clientId: send.clientId,
       user,
       ...(details ? { details } : {}),

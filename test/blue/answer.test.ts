@@ -214,6 +214,20 @@ test('the send: the message, the conversation and a clientId of 22 base64url cha
   assert.notEqual(first.json.clientId, second.json.clientId);
 });
 
+test('spoken: true goes in the body only when set true, never false', async () => {
+  const c = conversation();
+  const done = () => new FakeResponse({ headers: NDJSON, body: CONVERSATION + line({ type: 'text', text: 'Hi.' }) + DONE });
+  fake.reply(done(), done(), done(), done());
+  await c.sendMessage({ type: 'text', text: 'one', spoken: true });
+  await c.sendMessage({ type: 'text', text: 'two', spoken: false });
+  await c.sendMessage({ type: 'text', text: 'three' });
+  await c.sendMessage('four');
+  await flush();
+  const [a, b, d, e] = fake.requests;
+  assert.strictEqual(a.json.spoken, true);
+  for (const r of [b, d, e]) assert.equal('spoken' in r.json, false);
+});
+
 test('a cut read back while answering, then delivered once', async () => {
   const hand = handBody();
   fake.reply(hand.response as any);
