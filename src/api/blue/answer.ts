@@ -146,7 +146,7 @@ interface Send {
   /** Stop answered false before the first event: send it once more then (own choice 77). */
   stopAgain: boolean;
   /** The level asked for with this message: a word, or null to go back to the AI's usual one; none when the app gave none. */
-  level?: BlueLevel | null;
+  level?: BlueLevel | (string & {}) | null;
   /** Its first request has gone out (it isn't waiting behind the one before). */
   sent: boolean;
   /** Held behind a 409 busy. */

@@ -1,8 +1,8 @@
 {"type":"conversation","conversationId":"0000000000000000000000f1"}
-{"type":"model_gone"}
-{"type":"answered_by","displayName":"Gemini 3 Pro","mark":"google"}
-{"type":"level_limited","why":"day"}
 {"type":"step","label":"Looking into it","stage":"start"}
 {"type":"delta","text":"Plus costs $49 a month."}
 {"type":"text","text":"Plus costs $49 a month."}
+{"type":"model_gone"}
+{"type":"answered_by","displayName":"Gemini 3 Pro","mark":"google"}
+{"type":"level_limited","why":"day"}
 {"type":"done"}

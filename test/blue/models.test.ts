@@ -91,8 +91,22 @@ test("getChoices on a server key names no user, and a refusal is in the app user
     fake.reply(jsonResponse(OFFER));
     assert.equal((await server.getChoices()).length, 2);
     assert.ok(!('x-blue-user' in fake.last!.headers));
-    fake.reply(jsonResponse({ error: { code: 'not_found' } }, 404));
-    await assert.rejects(() => server.getChoices(), (e: any) => e.status === 404 && !/conversation/i.test(e.errorDesc));
+    fake.reply(jsonResponse({ error: { code: 'forbidden' } }, 403));
+    await assert.rejects(() => server.getChoices(), (e: any) => e.status === 403 && !/conversation/i.test(e.errorDesc));
+  } finally {
+    server.dispose();
+  }
+});
+
+test('getChoices is [] on an older server: 404, or 400 NO_SERVER_USER to a server key', async () => {
+  fake.reply(jsonResponse({ error: { code: 'not_found' } }, 404));
+  assert.deepEqual(await api.getChoices(), []);
+  const server = await CaptivateChatAPI.create(serverKey(), 'prod', { blueUrl: BASE, stream: 'fetch' });
+  try {
+    fake.reply(jsonResponse({ error: { code: 'invalid_request', message: "A server key's call names its user in X-Blue-User." } }, 400));
+    assert.deepEqual(await server.getChoices(), []);
+    fake.reply(jsonResponse({ error: { code: 'server_error' } }, 500));
+    await assert.rejects(() => server.getChoices(), (e: any) => e.status === 500);
   } finally {
     server.dispose();
   }

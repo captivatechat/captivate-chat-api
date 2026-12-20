@@ -610,8 +610,8 @@ export class Conversation {
   }
 
   /**
-   * Blue mode: which AI answered, `{ displayName, mark }`, when the bot shows real AI names
-   * (before the answer). `mark` is the maker's ('google', 'claude', 'openai' or 'plain'), for a logo.
+   * Blue mode: which AI answered, `{ displayName, mark }`, when Blue's AI answered in place
+   * of the AI picked and the bot shows real AI names (at the end of the answer, before onAnswer). `mark` is the maker's ('google', 'claude', 'openai' or 'plain'), for a logo.
    * Never called for a core key.
    */
   public onAnsweredBy(callback: (by: BlueAnsweredBy) => void): void {
@@ -621,7 +621,8 @@ export class Conversation {
   /**
    * Blue mode: a limit on high levels made the answer use the AI's usual level, `{ why }`:
    * 'chat' (this conversation's limit) or 'day' (the bot's day). Asking for it makes the library
-   * ask for the event ("levels"); an older server never sends it. Never called for a core key.
+   * ask for the event ("levels"); an older server never sends it. It comes at the end of the answer,
+   * after onMessage and before onAnswer. Never called for a core key.
    */
   public onLevelLimited(callback: (limited: BlueLevelLimited) => void): void {
     if (this.blue) this.addListener(BLUE_EVENTS.levelLimited, callback);

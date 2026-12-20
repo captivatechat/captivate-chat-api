@@ -506,7 +506,7 @@ A bot's owner can let people pick which AI answers and how carefully it thinks. 
 const choices = await api.getChoices();
 // [{ key: 'm1', label: 'Quick', displayName?: 'Gemini 3 Flash', mark?: 'google',
 //    levels?: [{ value: 'low', word: 'Quick' }, { value: 'high', word: 'Think harder' }],
-//    defaultLevel?: 'low' }, ...]   -- [] when the bot offers nothing
+//    defaultLevel?: 'low' }, ...]   -- [] when the bot offers nothing (or the server is older than this call)
 
 const conversation = await api.createConversation('user-1');
 conversation.onAnsweredBy(({ displayName, mark }) => showLogo(mark, displayName)); // who answered
@@ -521,7 +521,7 @@ await conversation.sendMessage('And Basic?', { level: null });
 
 - **Show `word`, send `value`.** A level's `word` is plain ("Think harder"); `value` is what you pass as `level`. The values are typed as `BlueLevel` (`'none'`, `'minimal'`, `'low'`, `'medium'`, `'high'`, `'xhigh'`, `'max'`); a customer's pick goes up to `'high'`, and a newer backend's value passes through.
 - **Never an error.** A model or level the bot doesn't offer is dropped by the backend, and the usual AI and level answer. `onModelGone` says a picked AI could not answer; `onLevelLimited` says a limit on high levels made the answer use the AI's usual level (`why` is `'chat'` or `'day'`).
-- **`onAnsweredBy`** gives `{ displayName, mark }` (`mark` is `'google'`, `'claude'`, `'openai'` or `'plain'`) when the bot shows real AI names.
+- **`onAnsweredBy`** gives `{ displayName, mark }` (`mark` is `'google'`, `'claude'`, `'openai'` or `'plain'`) when Blue's AI answered in place of the AI picked and the bot shows real AI names; it is not sent on a normal answer. The three events come at the end of the answer, after `onMessage` and before `onAnswer`.
 - **Asking for the events.** Registering `onModelGone` or `onAnsweredBy` adds `models` to the send's `accepts`, and `onLevelLimited` adds `levels`; with neither, the body is 7.2.0's, and an older server that doesn't know the words sends none of these events.
 - **Reading back.** `getTranscript()` gives `limited` (`'chat'` or `'day'`) on an answer a limit changed. `conversation.getModelChoice()` gives `{ model, levelWord }`: the key the conversation keeps and the plain word of its level now, each only when the customer picked one.
 - **On a server key**, `getChoices()` names no user; the choices are the bot's own.

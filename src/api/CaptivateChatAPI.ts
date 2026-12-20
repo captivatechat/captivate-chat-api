@@ -901,11 +901,19 @@ export class CaptivateChatAPI implements ConversationSocketProvider {
    * Blue mode: what the bot lets people choose (GET /v1/chat/choices, the key's own, no user): each
    * AI by its `key` (send it as sendMessage's `model`), its name, and, where the owner lets people
    * choose how carefully it answers, its `levels` and `defaultLevel`. `[]` when the bot offers
-   * nothing, and for a core key, which has nothing to choose.
+   * nothing, for a core key (nothing to choose), and for a server older than the route (it answers
+   * 404, or 400 for a server key it takes for a conversation without its user).
    */
   public async getChoices(): Promise<BlueModelChoice[]> {
     if (!this.blue) return [];
-    return readChoices(await this.blue.request('GET', '/v1/chat/choices', { call: 'choices', noUser: true }));
+    try {
+      return readChoices(await this.blue.request('GET', '/v1/chat/choices', { call: 'choices', noUser: true }));
+    } catch (e) {
+      // An older server has no such route: its /chat/:conversationId answers 404, or 400 NO_SERVER_USER to a server key.
+      const status = (e as { status?: number }).status;
+      if (status === 404 || status === 400) return [];
+      throw e;
+    }
   }
 
   /**

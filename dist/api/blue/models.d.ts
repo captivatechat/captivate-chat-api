@@ -34,7 +34,7 @@ export interface BlueModelChoice {
  */
 export interface BlueSendOptions {
     model?: string;
-    level?: BlueLevel | null;
+    level?: BlueLevel | (string & {}) | null;
 }
 /** onAnsweredBy's argument: the AI that answered in place of the one picked. */
 export interface BlueAnsweredBy {

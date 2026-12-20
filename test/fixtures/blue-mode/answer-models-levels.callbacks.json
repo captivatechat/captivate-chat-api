@@ -25,27 +25,6 @@
   ],
   "calls": [
     {
-      "listener": "onModelGone",
-      "args": []
-    },
-    {
-      "listener": "onAnsweredBy",
-      "args": [
-        {
-          "displayName": "Gemini 3 Pro",
-          "mark": "google"
-        }
-      ]
-    },
-    {
-      "listener": "onLevelLimited",
-      "args": [
-        {
-          "why": "day"
-        }
-      ]
-    },
-    {
       "listener": "onStep",
       "args": [
         "Looking into it",
@@ -73,6 +52,27 @@
           }
         ],
         "ai_agent"
+      ]
+    },
+    {
+      "listener": "onModelGone",
+      "args": []
+    },
+    {
+      "listener": "onAnsweredBy",
+      "args": [
+        {
+          "displayName": "Gemini 3 Pro",
+          "mark": "google"
+        }
+      ]
+    },
+    {
+      "listener": "onLevelLimited",
+      "args": [
+        {
+          "why": "day"
+        }
       ]
     },
     {
