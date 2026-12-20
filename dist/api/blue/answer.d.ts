@@ -1,5 +1,6 @@
 import { BlueUser } from './identity';
 import { BlueDraw, BlueStage } from './layout';
+import { BlueSendOptions } from './models';
 import { BlueOffer, BlueSource } from './ndjson';
 import { BluePressAnswer } from './offers';
 import { Clock } from './stream';
@@ -14,6 +15,9 @@ export declare const BLUE_EVENTS: {
     readonly delta: "delta";
     readonly answer: "answer";
     readonly step: "step";
+    readonly modelGone: "model_gone";
+    readonly answeredBy: "answered_by";
+    readonly levelLimited: "level_limited";
 };
 export type BlueEventName = (typeof BLUE_EVENTS)[keyof typeof BLUE_EVENTS];
 /** A follow's waits between read-backs, then the last one again: Blue's own window's FOLLOW_WAITS. */
@@ -94,6 +98,8 @@ export declare class BlueAnswers {
     private lastClosed;
     /** The offers seen in this conversation, by id: a press reads its kind and its first field's label. */
     private readonly offers;
+    /** The AI the app picked for this conversation, sent with each message. */
+    private model;
     constructor(host: BlueConversationHost);
     private get transport();
     private get path();
@@ -104,7 +110,7 @@ export declare class BlueAnswers {
      * Sends a message: resolves at the stream's `conversation` event (reading whole, at the
      * response's headers), or at a cut, whose answer comes by the read-back; rejects at a refusal.
      */
-    send(content: unknown): Promise<void>;
+    send(content: unknown, options?: BlueSendOptions): Promise<void>;
     /** 22 base64url characters from 16 random bytes: the message's own id (decision 18 (a)). */
     private clientId;
     private hand;

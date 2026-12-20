@@ -1,0 +1,121 @@
+{
+  "about": "A pick that couldn't answer (model_gone), who answered instead (answered_by), and a limit on high levels (level_limited, 'day'); the three listeners registered beside the seven, so the body asks for 'models' and 'levels'.",
+  "draws": [],
+  "listeners": [
+    "onStep",
+    "onDelta",
+    "onMessage",
+    "onActionReceived",
+    "onAnswer",
+    "onConversationUpdate",
+    "onError",
+    "onModelGone",
+    "onAnsweredBy",
+    "onLevelLimited"
+  ],
+  "covers": [
+    "accepts.levels",
+    "accepts.models",
+    "events.answered_by",
+    "events.answered_by.displayName",
+    "events.answered_by.mark",
+    "events.level_limited",
+    "events.level_limited.why",
+    "events.model_gone"
+  ],
+  "calls": [
+    {
+      "listener": "onStep",
+      "args": [
+        "Looking into it",
+        {
+          "stage": "start"
+        }
+      ]
+    },
+    {
+      "listener": "onDelta",
+      "args": [
+        "Plus costs $49 a month.",
+        {
+          "reset": false
+        }
+      ]
+    },
+    {
+      "listener": "onMessage",
+      "args": [
+        [
+          {
+            "type": "text",
+            "text": "Plus costs $49 a month."
+          }
+        ],
+        "ai_agent"
+      ]
+    },
+    {
+      "listener": "onModelGone",
+      "args": []
+    },
+    {
+      "listener": "onAnsweredBy",
+      "args": [
+        {
+          "displayName": "Gemini 3 Pro",
+          "mark": "google"
+        }
+      ]
+    },
+    {
+      "listener": "onLevelLimited",
+      "args": [
+        {
+          "why": "day"
+        }
+      ]
+    },
+    {
+      "listener": "onAnswer",
+      "args": [
+        {
+          "text": "Plus costs $49 a month.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "message_id": "0000000000000000000001f1",
+      "sender": "user",
+      "from": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "How much is Plus?"
+        }
+      ],
+      "text": "How much is Plus?",
+      "sources": [],
+      "timestamp": 1797760800000,
+      "createdAt": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "message_id": "0000000000000000000002f1",
+      "sender": "bot",
+      "from": "bot",
+      "content": [
+        {
+          "type": "text",
+          "text": "Plus costs $49 a month."
+        }
+      ],
+      "text": "Plus costs $49 a month.",
+      "sources": [],
+      "timestamp": 1797760802000,
+      "createdAt": "2026-12-20T10:00:02.000Z",
+      "limited": "day"
+    }
+  ]
+}

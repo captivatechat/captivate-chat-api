@@ -488,7 +488,9 @@ test("each fixture gives the same callbacks in server mode as app mode's, with t
     assert.equal(fake.last!.headers['x-blue-user'], USER_A, name);
     const sent = fake.requests.filter((r) => r.method === 'POST' && r.url.endsWith('/v1/chat')).pop()!;
     const offers = listeners.includes('onActionReceived') ? ['offers'] : [];
-    assert.deepEqual(sent.json.accepts ?? [], [...offers, ...draws], `${name}: accepts`);
+    const models = listeners.includes('onModelGone') || listeners.includes('onAnsweredBy') ? ['models'] : [];
+    const levels = listeners.includes('onLevelLimited') ? ['levels'] : [];
+    assert.deepEqual(sent.json.accepts ?? [], [...offers, ...draws, ...models, ...levels], `${name}: accepts`);
   }
 });
 

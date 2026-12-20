@@ -1,5 +1,6 @@
 import { BlueOfferField } from './forms';
 import { BlueStage } from './layout';
+import type { BlueLevelLimit, BlueModelMark } from './models';
 import { BlueVisual } from './visuals';
 /** One line's cap, in UTF-8 bytes (gaps G15). */
 export declare const LINE_MAX_BYTES = 1048576;
@@ -53,6 +54,8 @@ export interface BlueOffer {
  * conversation, step, lead/delta/reset, sources, visuals, text, next, offer, choices, done;
  * `stopped` and `error` end an answer too. `lead`, text's `lead` and `next` come only to an app
  * that draws the layout, `visuals` only to one that draws visuals (sdk-parity spec §1).
+ * `model_gone` and `answered_by` come only to an app with an onModelGone or onAnsweredBy listener
+ * (`accepts` "models"), `level_limited` only to one with onLevelLimited ("levels").
  */
 export type BlueStreamEvent = {
     type: 'conversation';
@@ -95,6 +98,15 @@ export type BlueStreamEvent = {
     type: 'error';
     message: string;
     down?: boolean;
+} | {
+    type: 'model_gone';
+} | {
+    type: 'answered_by';
+    displayName: string;
+    mark: BlueModelMark;
+} | {
+    type: 'level_limited';
+    why: BlueLevelLimit;
 };
 /** Why a stream's lines broke it. */
 export type LineProblem = 'line-too-long' | 'not-json';

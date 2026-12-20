@@ -92,7 +92,7 @@ export declare const CONSOLE_WORDS: {
     readonly detailTooLong: "A detail the bot reads was over 200 characters, so it wasn't sent.";
 };
 /** What a call was, since the same status reads differently on a send, a press or an upload. */
-export type BlueCall = 'start' | 'send' | 'press' | 'upload' | 'metadata' | 'conversation' | 'delete';
+export type BlueCall = 'start' | 'send' | 'press' | 'upload' | 'metadata' | 'conversation' | 'delete' | 'choices';
 /** The 4 KB words, which a metadata PATCH's 413 gives too (gaps G10). */
 export declare const METADATA_TOO_BIG = "Blue keeps at most 4 KB of metadata with a conversation. Keep less in it.";
 /**

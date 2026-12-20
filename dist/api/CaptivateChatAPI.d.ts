@@ -1,4 +1,5 @@
 import { Conversation, ConversationSocketProvider } from './Conversation';
+import { BlueModelChoice } from './blue/models';
 import { BlueOptions } from './blue/transport';
 export declare const captivateLogger: {
     log: (...args: any[]) => void;
@@ -183,6 +184,14 @@ export declare class CaptivateChatAPI implements ConversationSocketProvider {
      * private metadata are never sent. A bot-first greeting comes to onMessage on the next tick.
      */
     private createBlueConversation;
+    /**
+     * Blue mode: what the bot lets people choose (GET /v1/chat/choices, the key's own, no user): each
+     * AI by its `key` (send it as sendMessage's `model`), its name, and, where the owner lets people
+     * choose how carefully it answers, its `levels` and `defaultLevel`. `[]` when the bot offers
+     * nothing, for a core key (nothing to choose), and for a server older than the route (it answers
+     * 404, or 400 for a server key it takes for a conversation without its user).
+     */
+    getChoices(): Promise<BlueModelChoice[]>;
     /**
      * Blue's getUserConversations (§2.2; gaps G13): none without the user's secret; else a page of
      * GET /v1/chat/conversations, newest first, each a handle whose metadata.channelMetadata holds

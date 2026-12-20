@@ -1,0 +1,36 @@
+{
+  "_id": "0000000000000000000000f1",
+  "createdAt": "2026-12-20T10:00:00.000Z",
+  "updatedAt": "2026-12-20T10:00:02.000Z",
+  "model": "m2",
+  "levelWord": "Think harder",
+  "messages": [
+    {
+      "_id": "0000000000000000000001f1",
+      "seq": 1,
+      "role": "user",
+      "content": "How much is Plus?",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-20T10:00:00.000Z",
+      "offline": false,
+      "stopped": false,
+      "clientId": "fixture-message-f1"
+    },
+    {
+      "_id": "0000000000000000000002f1",
+      "seq": 2,
+      "role": "assistant",
+      "content": "Plus costs $49 a month.",
+      "sources": [],
+      "attachments": [],
+      "at": "2026-12-20T10:00:02.000Z",
+      "offline": false,
+      "stopped": false,
+      "limited": "day"
+    }
+  ],
+  "answering": false,
+  "metadata": {},
+  "details": []
+}

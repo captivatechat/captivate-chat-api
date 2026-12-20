@@ -216,6 +216,7 @@ test('the fixtures hold every recording the backend makes, each sdk-parity fixtu
     'answer-error',
     'answer-layout',
     'answer-layout-reset',
+    'answer-models-levels',
     'answer-sources-fields',
     'answer-stage',
     'answer-stopped',
