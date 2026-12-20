@@ -123,6 +123,8 @@ export interface BlueRequest {
   timeoutMs?: number;
   /** A send with files, for its 413's words. */
   withFiles?: boolean;
+  /** A call no user is bound to (GET /v1/chat/choices): a server key sends no X-Blue-User with it. */
+  noUser?: boolean;
 }
 
 export type Logger = { log: (...args: any[]) => void; warn: (...args: any[]) => void };
@@ -205,8 +207,8 @@ export class BlueTransport {
    * The only headers Blue's preflight allows: Authorization, Content-Type and X-Blue-Conversation
    * (§2.3); in server mode X-Blue-User, the user's ID, in place of the secret, on every call.
    */
-  headers(secret?: string, json = false): Record<string, string> {
-    if (this.serverMode && secret === undefined) throw new Error(SETUP_WORDS.nameTheUser);
+  headers(secret?: string, json = false, noUser = false): Record<string, string> {
+    if (this.serverMode && secret === undefined && !noUser) throw new Error(SETUP_WORDS.nameTheUser);
     const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}` };
     if (json) headers['Content-Type'] = 'application/json';
     if (secret !== undefined) headers[this.serverMode ? 'X-Blue-User' : 'X-Blue-Conversation'] = secret;
@@ -228,7 +230,7 @@ export class BlueTransport {
     if (this.disposed) throw new Error(DISPOSED);
     const fetchImpl = this.fetchImpl;
     if (!fetchImpl) throw blueError(WORDS.couldntAnswer);
-    const headers = this.headers(request.secret, request.body !== undefined);
+    const headers = this.headers(request.secret, request.body !== undefined, request.noUser);
 
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     let timedOut = false;

@@ -5,6 +5,7 @@
 // breaks the stream, which the caller counts as a cut. Unknown event types are ignored.
 import { BlueOfferField } from './forms';
 import { BlueStage, readNext } from './layout';
+import type { BlueLevelLimit, BlueModelMark } from './models';
 import { BlueVisual, readVisuals } from './visuals';
 
 /** One line's cap, in UTF-8 bytes (gaps G15). */
@@ -63,6 +64,8 @@ export interface BlueOffer {
  * conversation, step, lead/delta/reset, sources, visuals, text, next, offer, choices, done;
  * `stopped` and `error` end an answer too. `lead`, text's `lead` and `next` come only to an app
  * that draws the layout, `visuals` only to one that draws visuals (sdk-parity spec §1).
+ * `model_gone` and `answered_by` come only to an app with an onModelGone or onAnsweredBy listener
+ * (`accepts` "models"), `level_limited` only to one with onLevelLimited ("levels").
  */
 export type BlueStreamEvent =
   | { type: 'conversation'; conversationId: string }
@@ -78,7 +81,10 @@ export type BlueStreamEvent =
   | { type: 'choices'; choices: string[] }
   | { type: 'stopped' }
   | { type: 'done' }
-  | { type: 'error'; message: string; down?: boolean };
+  | { type: 'error'; message: string; down?: boolean }
+  | { type: 'model_gone' }
+  | { type: 'answered_by'; displayName: string; mark: BlueModelMark }
+  | { type: 'level_limited'; why: BlueLevelLimit };
 
 /** Why a stream's lines broke it. */
 export type LineProblem = 'line-too-long' | 'not-json';
@@ -146,6 +152,11 @@ function eventOf(value: unknown): BlueStreamEvent | null {
       return Array.isArray(value.choices) && value.choices.every(isText) ? event : null;
     case 'error':
       return isText(value.message) ? event : null;
+    case 'answered_by':
+      return isText(value.displayName) && isText(value.mark) ? { type: 'answered_by', displayName: value.displayName, mark: value.mark } : null;
+    case 'level_limited':
+      return isText(value.why) ? { type: 'level_limited', why: value.why } : null;
+    case 'model_gone':
     case 'reset':
     case 'lead':
     case 'stopped':

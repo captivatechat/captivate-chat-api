@@ -8,6 +8,17 @@ import { isDateTimeValue } from './api/blue/forms';
 import { tellMoreText, youtubeId } from './api/blue/visual-links';
 import type { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './api/blue/answer';
 import type { BlueDraw, BlueStage } from './api/blue/layout';
+import type {
+  BlueAnsweredBy,
+  BlueLevel,
+  BlueLevelChoice,
+  BlueLevelLimit,
+  BlueLevelLimited,
+  BlueModelChoice,
+  BlueModelMark,
+  BlueSendOptions,
+} from './api/blue/models';
+import type { BlueModelChoiceKept } from './api/blue/shapes';
 import type { BlueOffer, BluePicture, BlueSource } from './api/blue/ndjson';
 import type {
   BlueChoiceField,
@@ -47,6 +58,8 @@ if (typeof window !== 'undefined') {
 
 export type { TtlDays, BlueAnswer, BluePicture, BlueSource, MessageContent, MessagePart, MessageSender };
 export type { BlueDraw, BlueStage, BlueDeltaInfo, BlueStepInfo };
+// Choose the AI and how carefully: getChoices(), sendMessage's options, and the three events.
+export type { BlueLevel, BlueLevelChoice, BlueModelChoice, BlueModelMark, BlueSendOptions, BlueAnsweredBy, BlueLevelLimited, BlueLevelLimit, BlueModelChoiceKept };
 // BlueOptions is the plan cards' model (spec §3.2); Blue mode's own options are CaptivateChatAPIOptions' members.
 export type { BlueVisual, BlueTable, BlueNumbers, BlueSteps, BlueOptions, BluePlace, BlueVideo, BlueDiagram, BlueUnknownVisual };
 // A form's fields (sdk-parity spec D6 (a)): the newer kinds with draws: ['form-kinds'].

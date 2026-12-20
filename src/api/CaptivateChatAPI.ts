@@ -1,6 +1,7 @@
 // Import the Conversation class
 import { BlueHandle, Conversation, ConversationSocketProvider, blueStateOf, takeBlueCopy, takeListedDetails } from './Conversation';
 import { customerOf } from './blue/identity';
+import { BlueModelChoice, readChoices } from './blue/models';
 import { SERVER_USER_FORM, blueKeyKind, hideFromJson, isBlueKey, keyIdOf, serverModeRefused } from './blue/keys';
 import { BlueUsers, base64url, sha256, utf8Bytes } from './blue/secrets';
 import { CorePagination, ListedConversation, copyOfListed, isRecord, keptPart, listQuery, paginationOf, tooBig } from './blue/shapes';
@@ -894,6 +895,17 @@ export class CaptivateChatAPI implements ConversationSocketProvider {
     this.conversations.set(conversationId, conversation);
     await this.blueUsers!.bind([conversationId], userId);
     return conversation;
+  }
+
+  /**
+   * Blue mode: what the bot lets people choose (GET /v1/chat/choices, the key's own, no user): each
+   * AI by its `key` (send it as sendMessage's `model`), its name, and, where the owner lets people
+   * choose how carefully it answers, its `levels` and `defaultLevel`. `[]` when the bot offers
+   * nothing, and for a core key, which has nothing to choose.
+   */
+  public async getChoices(): Promise<BlueModelChoice[]> {
+    if (!this.blue) return [];
+    return readChoices(await this.blue.request('GET', '/v1/chat/choices', { call: 'choices', noUser: true }));
   }
 
   /**

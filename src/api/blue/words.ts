@@ -114,7 +114,7 @@ export const CONSOLE_WORDS = {
 } as const;
 
 /** What a call was, since the same status reads differently on a send, a press or an upload. */
-export type BlueCall = 'start' | 'send' | 'press' | 'upload' | 'metadata' | 'conversation' | 'delete';
+export type BlueCall = 'start' | 'send' | 'press' | 'upload' | 'metadata' | 'conversation' | 'delete' | 'choices';
 
 /** Past this many seconds a 429's Retry-After is a day's cap, as Blue's own window reads it. */
 const DAY_CAP_SECONDS = 600;
@@ -137,7 +137,7 @@ export function refusalWords(refusal: {
 }): string {
   const { status, call, code } = refusal;
   if (status === 401 || status === 403) return WORDS.cantReach;
-  if (status === 404) return WORDS.conversationGone;
+  if (status === 404) return call === 'choices' ? WORDS.couldntAnswer : WORDS.conversationGone;
   if (status === 409) {
     if (code === 'busy') return WORDS.busy;
     if (call === 'press') return code === 'needs_sign_in' ? WORDS.signInAgain : WORDS.notAnyMore;

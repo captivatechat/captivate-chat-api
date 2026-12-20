@@ -14,7 +14,9 @@ export interface Call {
 }
 
 export const LISTENERS = ['onStep', 'onDelta', 'onMessage', 'onActionReceived', 'onAnswer', 'onConversationUpdate', 'onError'] as const;
-export type ListenerName = (typeof LISTENERS)[number];
+/** The three that ask for the AI's and the level's events: left out of the default seven, so each fixture before them sends the body it always did. */
+export const MODEL_LISTENERS = ['onModelGone', 'onAnsweredBy', 'onLevelLimited'] as const;
+export type ListenerName = (typeof LISTENERS)[number] | (typeof MODEL_LISTENERS)[number];
 
 /** A Blue conversation handle, as L4's createConversation will make one. */
 export function blueConversation(api: CaptivateChatAPI, clock: FakeClock, id = '0000000000000000000000c1'): Conversation {

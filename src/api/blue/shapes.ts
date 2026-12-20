@@ -3,6 +3,7 @@
 // conversations where it reads core's. The metadata kept with a conversation is the app's own
 // (decision 6 (b)): at most 4 KB, never its user_id or user_token.
 import { BlueDraw, readNext } from './layout';
+import type { BlueLevelLimit } from './models';
 import { BlueSource, utf8Length } from './ndjson';
 import { BlueVisual, answerText, readVisuals } from './visuals';
 
@@ -145,6 +146,8 @@ export interface ReadBackMessage {
   /** Only for a read-back asked with `accepts=layout`. */
   lead?: unknown;
   next?: unknown;
+  /** A limit on high levels made this answer use the AI's usual level: 'chat' or 'day'. */
+  limited?: unknown;
 }
 
 /** The read-back, the parts read here: Blue's ChatReadBack. */
@@ -155,6 +158,10 @@ export interface ReadBack {
   messages?: ReadBackMessage[];
   metadata?: Record<string, unknown>;
   details?: string[];
+  /** The AI the conversation keeps, by its key, only when the customer picked one. */
+  model?: unknown;
+  /** The level now, in its plain word, never the maker's value. */
+  levelWord?: unknown;
 }
 
 /** A read-back as a handle's copy: the last message as the list gives it (its words, or a files-only one's names). */
@@ -191,6 +198,8 @@ export interface TranscriptEntry {
   lead?: true;
   /** The questions to ask next, on the last answer only, while the app draws 'layout'; left out when there are none. */
   next?: string[];
+  /** On an answer a limit on high levels made use the AI's usual level: why ('chat' or 'day'). Left out otherwise. */
+  limited?: BlueLevelLimit;
 }
 
 /** How the transcript is read: what the app draws, and whether it shows text alone (no onAnswer). */
@@ -262,5 +271,20 @@ function entryOf(message: ReadBackMessage, options: TranscriptOptions, lastAnswe
     ...(visuals.length ? { visuals } : {}),
     ...(layout && message.lead === true ? { lead: true as const } : {}),
     ...(next.length ? { next } : {}),
+    ...(assistant && typeof message.limited === 'string' && message.limited ? { limited: message.limited } : {}),
+  };
+}
+
+/** What a conversation keeps of the customer's choice: its AI's key and the level's plain word, each only when set. */
+export interface BlueModelChoiceKept {
+  model?: string;
+  levelWord?: string;
+}
+
+/** A read-back's model and levelWord, read strictly. */
+export function choiceOfReadBack(back: ReadBack): BlueModelChoiceKept {
+  return {
+    ...(typeof back.model === 'string' && back.model ? { model: back.model } : {}),
+    ...(typeof back.levelWord === 'string' && back.levelWord ? { levelWord: back.levelWord } : {}),
   };
 }

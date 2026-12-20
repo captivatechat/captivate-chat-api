@@ -7,6 +7,7 @@ import { draftText, withFooter } from './citations';
 import { attachmentsOf } from './files';
 import { BlueUser } from './identity';
 import { BlueDraw, BlueStage, readBackQuery, readNext } from './layout';
+import { BlueAnsweredBy, BlueLevel, BlueLevelLimited, BlueSendOptions } from './models';
 import { BlueOffer, BlueSource, BlueStreamEvent } from './ndjson';
 import { BluePressAnswer, OFFER_ID, pressText, pressValues } from './offers';
 import { BlueReadWay, BlueStream, Clock, RUNTIME_CLOCK, StreamEnd, openStream, pickWay } from './stream';
@@ -23,6 +24,9 @@ export const BLUE_EVENTS = {
   delta: 'delta',
   answer: 'answer',
   step: 'step',
+  modelGone: 'model_gone',
+  answeredBy: 'answered_by',
+  levelLimited: 'level_limited',
 } as const;
 export type BlueEventName = (typeof BLUE_EVENTS)[keyof typeof BLUE_EVENTS];
 
@@ -141,6 +145,8 @@ interface Send {
   started: boolean;
   /** Stop answered false before the first event: send it once more then (own choice 77). */
   stopAgain: boolean;
+  /** The level asked for with this message: a word, or null to go back to the AI's usual one; none when the app gave none. */
+  level?: BlueLevel | null;
   /** Its first request has gone out (it isn't waiting behind the one before). */
   sent: boolean;
   /** Held behind a 409 busy. */
@@ -188,6 +194,8 @@ export class BlueAnswers {
   private lastClosed: Promise<void> = Promise.resolve();
   /** The offers seen in this conversation, by id: a press reads its kind and its first field's label. */
   private readonly offers = new Map<string, BlueOffer>();
+  /** The AI the app picked for this conversation, sent with each message. */
+  private model: string | undefined;
 
   constructor(host: BlueConversationHost) {
     this.host = host;
@@ -223,7 +231,7 @@ export class BlueAnswers {
    * Sends a message: resolves at the stream's `conversation` event (reading whole, at the
    * response's headers), or at a cut, whose answer comes by the read-back; rejects at a refusal.
    */
-  send(content: unknown): Promise<void> {
+  send(content: unknown, options?: BlueSendOptions): Promise<void> {
     if (this.transport.isDisposed) return Promise.reject(new Error(DISPOSED));
     const text = typeof content === 'string' ? content : typeof (content as any)?.text === 'string' ? (content as any).text : '';
     let attachments: { uploadId: string }[];
@@ -232,6 +240,9 @@ export class BlueAnswers {
     } catch (error) {
       return Promise.reject(error);
     }
+    // The AI picked is kept for the conversation (the backend reads it on its first message); the level goes with this message.
+    if (typeof options?.model === 'string' && options.model) this.model = options.model;
+    const level = options && 'level' in options && (options.level === null || typeof options.level === 'string') ? options.level : undefined;
     let close!: () => void;
     const closed = new Promise<void>((r) => (close = r));
     const handed = new Promise<void>((resolve, reject) => {
@@ -251,6 +262,7 @@ export class BlueAnswers {
         resumed: false,
         stopFailed: false,
         draws: this.transport.draws,
+        ...(level !== undefined ? { level } : {}),
         raw: '',
         lead: false,
         finalLead: false,
@@ -352,7 +364,13 @@ export class BlueAnswers {
     const { user, details } = this.host.customer();
     send.draws = this.transport.draws;
     // And what it draws (sdk-parity spec §3.1), whether or not it draws forms.
-    const accepts = [...(this.host.has(BLUE_EVENTS.action) ? ['offers'] : []), ...send.draws];
+    const accepts = [
+      ...(this.host.has(BLUE_EVENTS.action) ? ['offers'] : []),
+      ...send.draws,
+      // The events of the AI picked and of its level: only for an app that listens for them.
+      ...(this.host.has(BLUE_EVENTS.modelGone) || this.host.has(BLUE_EVENTS.answeredBy) ? ['models'] : []),
+      ...(this.host.has(BLUE_EVENTS.levelLimited) ? ['levels'] : []),
+    ];
     return {
       conversationId: this.host.conversationId,
       message: send.text,
@@ -361,6 +379,8 @@ export class BlueAnswers {
       user,
       ...(details ? { details } : {}),
       ...(accepts.length ? { accepts } : {}),
+      ...(this.model !== undefined ? { model: this.model } : {}),
+      ...(send.level !== undefined ? { level: send.level } : {}),
     };
   }
 
@@ -498,6 +518,15 @@ export class BlueAnswers {
           break;
         case 'choices':
           send.choices = event.choices;
+          break;
+        case 'model_gone':
+          this.emit(BLUE_EVENTS.modelGone);
+          break;
+        case 'answered_by':
+          this.emit(BLUE_EVENTS.answeredBy, { displayName: event.displayName, mark: event.mark } satisfies BlueAnsweredBy);
+          break;
+        case 'level_limited':
+          this.emit(BLUE_EVENTS.levelLimited, { why: event.why } satisfies BlueLevelLimited);
           break;
         case 'stopped':
           send.stopped = true;

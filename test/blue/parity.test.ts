@@ -161,6 +161,8 @@ function exercised(name: string): Set<string> {
   const { draws, listeners } = setupOf(name);
   for (const word of draws) seen.add(`accepts.${word}`);
   if (listeners.includes('onActionReceived')) seen.add('accepts.offers');
+  if (listeners.includes('onModelGone') || listeners.includes('onAnsweredBy')) seen.add('accepts.models');
+  if (listeners.includes('onLevelLimited')) seen.add('accepts.levels');
   return seen;
 }
 
@@ -169,7 +171,7 @@ test('contract/blue-wire.json: every "apps" item is covered by a fixture, and ev
   const waived = waivedHere(waivers);
   // The sdk-parity fixtures (spec §5 and the three the copy asked for) each cover something.
   const parity = parityNames();
-  assert.equal(parity.length, 25);
+  assert.equal(parity.length, 26);
   for (const name of parity) {
     const file = callbacksOf(name)!;
     assert.ok(file.about && Array.isArray(file.draws) && file.calls.length > 0 && file.covers, name);

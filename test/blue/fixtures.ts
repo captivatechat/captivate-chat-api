@@ -11,7 +11,7 @@
 // since the tests run from build-test/.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { LISTENERS, ListenerName } from './answers';
+import { LISTENERS, ListenerName, MODEL_LISTENERS } from './answers';
 import { BlueDraw, readDraws } from '../../src/api/blue/layout';
 
 export const FIXTURES = join(__dirname, '..', '..', '..', 'test', 'fixtures', 'blue-mode');
@@ -82,6 +82,6 @@ export function callbacksOf(name: string): CallbacksFile | null {
 export function setupOf(name: string): { draws: BlueDraw[]; listeners: readonly ListenerName[] } {
   const file = callbacksOf(name);
   const listeners = file?.listeners ?? LISTENERS;
-  for (const listener of listeners) if (!LISTENERS.includes(listener)) throw new Error(`${name}: no listener ${listener}`);
+  for (const listener of listeners) if (!(LISTENERS as readonly string[]).includes(listener) && !(MODEL_LISTENERS as readonly string[]).includes(listener)) throw new Error(`${name}: no listener ${listener}`);
   return { draws: readDraws(file?.draws ?? []), listeners };
 }

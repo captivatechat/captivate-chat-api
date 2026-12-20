@@ -4,12 +4,15 @@ import { BLUE_EVENTS, BlueAnswer, BlueAnswers, BlueDeltaInfo, BlueStepInfo, empt
 import { blueFileManager } from './blue/files';
 import { hideFromJson } from './blue/keys';
 import { readBackQuery } from './blue/layout';
+import type { BlueAnsweredBy, BlueLevelLimited, BlueSendOptions } from './blue/models';
 import { BlueUser, customerOf, detailsOf } from './blue/identity';
 import {
   BlueCopy,
   BlueGreeting,
+  BlueModelChoiceKept,
   ReadBack,
   channelMetadataOf,
+  choiceOfReadBack,
   copyOfReadBack,
   isRecord,
   keptPart,
@@ -597,6 +600,33 @@ export class Conversation {
     if (this.blue) this.addListener(BLUE_EVENTS.step, callback);
   }
 
+  /**
+   * Blue mode: the AI picked for this conversation couldn't answer, so the bot's usual AI did.
+   * Asking for it makes the library ask for the event ("models"); an older server never sends it.
+   * Never called for a core key.
+   */
+  public onModelGone(callback: () => void): void {
+    if (this.blue) this.addListener(BLUE_EVENTS.modelGone, callback);
+  }
+
+  /**
+   * Blue mode: which AI answered, `{ displayName, mark }`, when the bot shows real AI names
+   * (before the answer). `mark` is the maker's ('google', 'claude', 'openai' or 'plain'), for a logo.
+   * Never called for a core key.
+   */
+  public onAnsweredBy(callback: (by: BlueAnsweredBy) => void): void {
+    if (this.blue) this.addListener(BLUE_EVENTS.answeredBy, callback);
+  }
+
+  /**
+   * Blue mode: a limit on high levels made the answer use the AI's usual level, `{ why }`:
+   * 'chat' (this conversation's limit) or 'day' (the bot's day). Asking for it makes the library
+   * ask for the event ("levels"); an older server never sends it. Never called for a core key.
+   */
+  public onLevelLimited(callback: (limited: BlueLevelLimited) => void): void {
+    if (this.blue) this.addListener(BLUE_EVENTS.levelLimited, callback);
+  }
+
   /** Calls a Blue list's listeners in order; one that throws doesn't stop the others. */
   private emitBlue(name: string, args: unknown[]): void {
     for (const callback of [...(this.listeners.get(name) ?? [])]) {
@@ -638,13 +668,15 @@ export class Conversation {
   /**
    * Sends a message to the conversation.
    * @param content - The message content to send.
+   * @param options - Blue mode only: `model` (a key from getChoices(), kept for the conversation) and
+   *   `level` (how carefully, for this message and the next ones; `null` goes back to the usual).
    * @returns A promise that resolves when the message is sent.
    */
-  public async sendMessage(content: object | string): Promise<void> {
+  public async sendMessage(content: object | string, options?: BlueSendOptions): Promise<void> {
     if (this.blue) {
       const blue = this.blue;
-      if (this.blueState?.secret && this.blueState.details !== null) return blue.send(content);
-      return this.blueSecret().then(() => this.knowDetails()).then(() => blue.send(content));
+      if (this.blueState?.secret && this.blueState.details !== null) return blue.send(content, options);
+      return this.blueSecret().then(() => this.knowDetails()).then(() => blue.send(content, options));
     }
     // Check if content is a string and transform it into a default object
     if (typeof content === 'string') {
@@ -753,6 +785,16 @@ export class Conversation {
 
     // The HTTP response confirms the action was sent successfully
     captivateLogger.log('Action sent confirmed via HTTP response:', response);
+  }
+
+  /**
+   * Blue mode: the AI this conversation keeps (`model`, its key from getChoices()) and the level it
+   * answers at now (`levelWord`, in the plain word), each only when the customer picked one. Reads
+   * the conversation, so it is the server's word, not this handle's. Core keys: `{}`.
+   */
+  public async getModelChoice(): Promise<BlueModelChoiceKept> {
+    if (!this.blueState) return {};
+    return choiceOfReadBack(await this.readBlue());
   }
 
   /**

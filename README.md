@@ -12,6 +12,10 @@ npm install captivate-chat-api
 
 ## What's New
 
+### Choose the AI and how carefully (v7.3.0)
+
+Blue mode apps can offer the choices the website chat has. `api.getChoices()` lists the AIs the bot lets people pick, each with its `levels` (how carefully it answers, as plain words) and `defaultLevel`; it is `[]` when the bot offers nothing. `conversation.sendMessage(text, { model, level })` sends the pick: the model is kept by the library for the conversation, the level goes with each message that gives one. Three new listeners, `onModelGone`, `onAnsweredBy` and `onLevelLimited`, say what the choice did, and `getModelChoice()` reads what the conversation keeps. The words `models` and `levels` are added to a send's `accepts` only while you have registered a listener that needs them, so an app that uses none of this sends and gets exactly 7.2.0's. Core's keys are unchanged. See [Choose the AI and how carefully](#choose-the-ai-and-how-carefully).
+
 ### Tables, cards and suggested questions (v7.2.0)
 
 Blue mode's answers can carry more than words, for an app that asks for it with the new `draws` option (`[]` by default): `'visuals'` brings the bot's tables, cards, steps, plan cards, places, videos and diagrams as typed models on `onAnswer`'s `visuals`; `'layout'` brings the answer box (`lead`, split with the exported `leadSplit(text)`) and two or three suggested questions (`next`); `'form-kinds'` brings a form's date and time, pick several, stepper and rating fields as their own kinds, where without it they come as plain text boxes. `getTranscript()` and an answer read back after a dropped connection ask for the same `draws`. The send's `accepts` and the read-back's query always list the words as visuals, layout, form-kinds, whatever order `draws` gives them in. See [Tables, cards and suggested questions](#tables-cards-and-suggested-questions).
@@ -196,6 +200,10 @@ Two behaviours changed in ways worth knowing about:
 `onMessage`'s types now say what really arrives. The content was always passed on as the gateway sends it, a list of parts (`[{ type: 'text', text }]`) from the bot or a live agent and a string only for an error, but it was typed as `string`. Nothing changed at run time, and a callback typed `(message: string, type: string)` still compiles; see [Send and Receive Messages](#send-and-receive-messages).
 
 If you wrote a workaround for the timeout-on-success bug (watching the raw socket for `conversation_start_success` and adopting the conversation yourself), it is now dead code and can be removed.
+
+### Upgrading to 7.3.0
+
+From 7.2.0, nothing to change: nothing is sent or shown until you call `getChoices()`, pass `model` or `level` to `sendMessage`, or register `onModelGone`, `onAnsweredBy` or `onLevelLimited` ([What's New](#choose-the-ai-and-how-carefully-v730)). Earlier versions: follow the steps below to 7.2.0; 7.3.0 adds nothing else to them.
 
 ### Upgrading to 7.2.0
 
@@ -489,6 +497,34 @@ conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
 **Read-back.** `getTranscript()` asks for the same `draws`: an answer gains `visuals` when it has any, `lead` when true, and the newest answer `next` when it has any. Unlike `onAnswer`'s, these keys are left out rather than empty, so read them as `entry.visuals ?? []` and `entry.next ?? []`. That `next` sits on the last assistant message even when a customer's message follows it, so draw its chips only when that answer is the very last message, as the examples do. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
 
 `examples/chat-blue` draws all of this as plain page elements.
+
+### Choose the AI and how carefully
+
+A bot's owner can let people pick which AI answers and how carefully it thinks. Ask the bot what it offers, then send the pick with a message:
+
+```javascript
+const choices = await api.getChoices();
+// [{ key: 'm1', label: 'Quick', displayName?: 'Gemini 3 Flash', mark?: 'google',
+//    levels?: [{ value: 'low', word: 'Quick' }, { value: 'high', word: 'Think harder' }],
+//    defaultLevel?: 'low' }, ...]   -- [] when the bot offers nothing
+
+const conversation = await api.createConversation('user-1');
+conversation.onAnsweredBy(({ displayName, mark }) => showLogo(mark, displayName)); // who answered
+conversation.onModelGone(() => say('That AI is not available now; the usual one answered.'));
+conversation.onLevelLimited(({ why }) => say(why === 'day' ? "Today's limit on careful answers is used." : 'This chat reached its limit on careful answers.'));
+
+// model: kept for this conversation (the bot reads it on the first message).
+// level: goes with this message and stays for the next ones; null goes back to the usual level.
+await conversation.sendMessage('How much is Plus?', { model: choices[0].key, level: 'high' });
+await conversation.sendMessage('And Basic?', { level: null });
+```
+
+- **Show `word`, send `value`.** A level's `word` is plain ("Think harder"); `value` is what you pass as `level`. The values are typed as `BlueLevel` (`'none'`, `'minimal'`, `'low'`, `'medium'`, `'high'`, `'xhigh'`, `'max'`); a customer's pick goes up to `'high'`, and a newer backend's value passes through.
+- **Never an error.** A model or level the bot doesn't offer is dropped by the backend, and the usual AI and level answer. `onModelGone` says a picked AI could not answer; `onLevelLimited` says a limit on high levels made the answer use the AI's usual level (`why` is `'chat'` or `'day'`).
+- **`onAnsweredBy`** gives `{ displayName, mark }` (`mark` is `'google'`, `'claude'`, `'openai'` or `'plain'`) when the bot shows real AI names.
+- **Asking for the events.** Registering `onModelGone` or `onAnsweredBy` adds `models` to the send's `accepts`, and `onLevelLimited` adds `levels`; with neither, the body is 7.2.0's, and an older server that doesn't know the words sends none of these events.
+- **Reading back.** `getTranscript()` gives `limited` (`'chat'` or `'day'`) on an answer a limit changed. `conversation.getModelChoice()` gives `{ model, levelWord }`: the key the conversation keeps and the plain word of its level now, each only when the customer picked one.
+- **On a server key**, `getChoices()` names no user; the choices are the bot's own.
 
 ### Files
 
