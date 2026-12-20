@@ -80,6 +80,8 @@ export interface BlueRequest {
     timeoutMs?: number;
     /** A send with files, for its 413's words. */
     withFiles?: boolean;
+    /** A call no user is bound to (GET /v1/chat/choices): a server key sends no X-Blue-User with it. */
+    noUser?: boolean;
 }
 export type Logger = {
     log: (...args: any[]) => void;
@@ -114,7 +116,7 @@ export declare class BlueTransport {
      * The only headers Blue's preflight allows: Authorization, Content-Type and X-Blue-Conversation
      * (§2.3); in server mode X-Blue-User, the user's ID, in place of the secret, on every call.
      */
-    headers(secret?: string, json?: boolean): Record<string, string>;
+    headers(secret?: string, json?: boolean, noUser?: boolean): Record<string, string>;
     /** The fetch to call: the option's, else the runtime's. */
     get fetchImpl(): ((input: string, init?: any) => Promise<any>) | undefined;
     /**

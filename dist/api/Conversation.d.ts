@@ -1,6 +1,7 @@
 import { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './blue/answer';
+import type { BlueAnsweredBy, BlueLevelLimited, BlueSendOptions } from './blue/models';
 import { BlueUser } from './blue/identity';
-import { BlueCopy, BlueGreeting } from './blue/shapes';
+import { BlueCopy, BlueGreeting, BlueModelChoiceKept } from './blue/shapes';
 import { Clock } from './blue/stream';
 import { BlueTransport } from './blue/transport';
 interface Action {
@@ -225,6 +226,24 @@ export declare class Conversation {
      * 'check', 'fix', or a newer one). Never called for a core key.
      */
     onStep(callback: (label: string, info?: BlueStepInfo) => void): void;
+    /**
+     * Blue mode: the AI picked for this conversation couldn't answer, so the bot's usual AI did.
+     * Asking for it makes the library ask for the event ("models"); an older server never sends it.
+     * Never called for a core key.
+     */
+    onModelGone(callback: () => void): void;
+    /**
+     * Blue mode: which AI answered, `{ displayName, mark }`, when the bot shows real AI names
+     * (before the answer). `mark` is the maker's ('google', 'claude', 'openai' or 'plain'), for a logo.
+     * Never called for a core key.
+     */
+    onAnsweredBy(callback: (by: BlueAnsweredBy) => void): void;
+    /**
+     * Blue mode: a limit on high levels made the answer use the AI's usual level, `{ why }`:
+     * 'chat' (this conversation's limit) or 'day' (the bot's day). Asking for it makes the library
+     * ask for the event ("levels"); an older server never sends it. Never called for a core key.
+     */
+    onLevelLimited(callback: (limited: BlueLevelLimited) => void): void;
     /** Calls a Blue list's listeners in order; one that throws doesn't stop the others. */
     private emitBlue;
     /**
@@ -240,9 +259,11 @@ export declare class Conversation {
     /**
      * Sends a message to the conversation.
      * @param content - The message content to send.
+     * @param options - Blue mode only: `model` (a key from getChoices(), kept for the conversation) and
+     *   `level` (how carefully, for this message and the next ones; `null` goes back to the usual).
      * @returns A promise that resolves when the message is sent.
      */
-    sendMessage(content: object | string): Promise<void>;
+    sendMessage(content: object | string, options?: BlueSendOptions): Promise<void>;
     /**
      * Blue mode: stops the answer being written. `stopped: false` means nothing was being
      * answered, or the answer had just ended. A core key has nothing to stop.
@@ -274,6 +295,12 @@ export declare class Conversation {
      * @returns A promise that resolves when the action is sent.
      */
     sendAction(actionId: string, data?: object): Promise<void>;
+    /**
+     * Blue mode: the AI this conversation keeps (`model`, its key from getChoices()) and the level it
+     * answers at now (`levelWord`, in the plain word), each only when the customer picked one. Reads
+     * the conversation, so it is the server's word, not this handle's. Core keys: `{}`.
+     */
+    getModelChoice(): Promise<BlueModelChoiceKept>;
     /**
      * Requests the transcript of the conversation with automatic file URL refresh.
      * @returns A promise that resolves to the conversation transcript with refreshed file URLs.
