@@ -810,6 +810,7 @@ export class Conversation {
       return transcriptOf(this.conversationId, back, this.blueState.greeting, {
         draws: this.blueTransport!.draws,
         textOnly: (this.listeners.get(BLUE_EVENTS.answer)?.length ?? 0) === 0,
+        levels: (this.listeners.get(BLUE_EVENTS.levelLimited)?.length ?? 0) > 0,
       });
     }
     if (!this.apiKey) {

@@ -277,8 +277,9 @@ test("getModelChoice reads the conversation's model key and level word, and a re
   assert.deepEqual(await c.getModelChoice(), {});
 });
 
-test('getTranscript gives an answer\'s `limited`, and none where there is none', async () => {
+test('getTranscript gives an answer\'s `limited` only to an app that asked for levels, and none where there is none', async () => {
   const c = blueConversation(api, clock, ID);
+  c.onLevelLimited(() => {});
   fake.reply(
     jsonResponse({
       _id: ID,
@@ -291,4 +292,16 @@ test('getTranscript gives an answer\'s `limited`, and none where there is none',
   );
   const entries = (await c.getTranscript()) as { limited?: string }[];
   assert.deepEqual(entries.map((e) => e.limited), [undefined, 'chat', undefined]);
+});
+
+test('getTranscript leaves `limited` out for an app that did not ask for levels', async () => {
+  const c = blueConversation(api, clock, ID);
+  fake.reply(
+    jsonResponse({
+      _id: ID,
+      messages: [{ _id: 'b', role: 'assistant', content: 'A', sources: [], at: '2026-12-20T10:00:01.000Z', limited: 'chat' }],
+    })
+  );
+  const entries = (await c.getTranscript()) as object[];
+  assert.ok(!('limited' in entries[0]));
 });

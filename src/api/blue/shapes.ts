@@ -207,6 +207,8 @@ export interface TranscriptOptions {
   draws: readonly BlueDraw[];
   /** Each visual's text form goes after the words, as onMessage gives them (sdk-parity spec §2.7). */
   textOnly: boolean;
+  /** Whether the app asked for levels (onLevelLimited): only then an answer's `limited` is read. */
+  levels?: boolean;
 }
 
 /** The bot-first greeting, never stored: first in the transcript until the conversation's first message. */
@@ -271,7 +273,7 @@ function entryOf(message: ReadBackMessage, options: TranscriptOptions, lastAnswe
     ...(visuals.length ? { visuals } : {}),
     ...(layout && message.lead === true ? { lead: true as const } : {}),
     ...(next.length ? { next } : {}),
-    ...(assistant && typeof message.limited === 'string' && message.limited ? { limited: message.limited } : {}),
+    ...(assistant && options.levels === true && typeof message.limited === 'string' && message.limited ? { limited: message.limited } : {}),
   };
 }
 

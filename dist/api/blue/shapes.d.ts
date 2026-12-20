@@ -130,6 +130,8 @@ export interface TranscriptOptions {
     draws: readonly BlueDraw[];
     /** Each visual's text form goes after the words, as onMessage gives them (sdk-parity spec §2.7). */
     textOnly: boolean;
+    /** Whether the app asked for levels (onLevelLimited): only then an answer's `limited` is read. */
+    levels?: boolean;
 }
 /** The bot-first greeting, never stored: first in the transcript until the conversation's first message. */
 export interface BlueGreeting {
