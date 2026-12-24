@@ -26,6 +26,9 @@ import { Clock, RUNTIME_CLOCK } from './blue/stream';
 import { BlueTranscriptFile, BlueTranscriptFormat, BlueTransport } from './blue/transport';
 import { CONSOLE_WORDS, METADATA_TOO_BIG, NOT_HERE, SETUP_WORDS } from './blue/words';
 
+/** How long a chat's file may take: Blue makes a PDF within 55 seconds, after one other at most, else gives text. */
+const DOWNLOAD_MS = 120_000;
+
 const ALLOWED_TTL_DAYS: TtlDays[] = [1, 7, 30, 90];
 
 /** stop() with a core key, warned once (first-channels-library-spec §2.2). */
@@ -830,6 +833,7 @@ export class Conversation {
     return this.blueTransport.download(`${this.bluePath}/transcript?format=${format}`, {
       call: 'conversation',
       secret: await this.blueSecret(),
+      timeoutMs: DOWNLOAD_MS,
     });
   }
 
