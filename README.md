@@ -16,6 +16,10 @@ npm install captivate-chat-api
 
 Blue mode apps can offer the choices the website chat has. `api.getChoices()` lists the AIs the bot lets people pick, each with its `levels` (how carefully it answers, as plain words) and `defaultLevel`; it is `[]` when the bot offers nothing. `conversation.sendMessage(text, { model, level })` sends the pick: the model is kept by the library for the conversation, the level goes with each message that gives one. Three new listeners, `onModelGone`, `onAnsweredBy` and `onLevelLimited`, say what the choice did, and `getModelChoice()` reads what the conversation keeps. The words `models` and `levels` are added to a send's `accepts` only while you have registered a listener that needs them, so an app that uses none of this sends and gets exactly 7.2.0's. Core's keys are unchanged. See [Choose the AI and how carefully](#choose-the-ai-and-how-carefully).
 
+### A chat opened again (v7.3.0)
+
+A Blue mode chat comes back whole when the app opens it again. `getTranscript()`'s messages now also hold the bot's form, button or link as it stands (`offer`), what the customer sent in one (`submission`), what became of it (`offerResult`, a course's card included), and whether a message was spoken (`spoken`) or answered while the bot was switched off (`offline`). `conversation.answering` says whether an answer was still being written. The links of the customer's own files renew themselves while the chat stays open. Each field is there only when there is something to say, so an app that reads none of them needs no change. See [Opening a chat again](#opening-a-chat-again).
+
 ### Tables, cards and suggested questions (v7.2.0)
 
 Blue mode's answers can carry more than words, for an app that asks for it with the new `draws` option (`[]` by default): `'visuals'` brings the bot's tables, cards, steps, plan cards, places, videos and diagrams as typed models on `onAnswer`'s `visuals`; `'layout'` brings the answer box (`lead`, split with the exported `leadSplit(text)`) and two or three suggested questions (`next`); `'form-kinds'` brings a form's date and time, pick several, stepper and rating fields as their own kinds, where without it they come as plain text boxes. `getTranscript()` and an answer read back after a dropped connection ask for the same `draws`. The send's `accepts` and the read-back's query always list the words as visuals, layout, form-kinds, whatever order `draws` gives them in. See [Tables, cards and suggested questions](#tables-cards-and-suggested-questions).
@@ -415,7 +419,7 @@ The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anythin
 - `getUserConversations(userId | { userId, pagination })` lists the user's conversations, most recently active first, up to 50 a page, with core's `pagination` (`page`, `pageSize`, `total`, `totalPages`, `hasNextPage`, `hasPrevPage`). Each conversation's `metadata.channelMetadata` holds `conversationCreatedAt`, `conversationUpdatedAt`, `lastChatMessage`, `preview` and `custom`, the metadata Blue keeps. Filters and searches aren't available: they are left out, with one console warning. A user with no secret on this device has none.
 - `deleteUserConversations(userId)` deletes all of the user's conversations, and resolves `{ deleted, busy }`: one still answering stays, counted in `busy`. `conversation.delete()` deletes one, refused with "This conversation is still answering. Try again in a moment." while it answers. A delete is a delete: `softDelete` is ignored.
 - `conversation.getMetadata()` gives core's shape, `channelMetadata` where apps on 7.0 read it (`event.event_payload.content.channelMetadata`, `metadata.event.event_payload.content.channelMetadata`, `metadata.channelMetadata` and `channelMetadata`), read from Blue only when the handle doesn't already know it. `conversation.setMetadata(metadata)` changes what Blue keeps a top-level key at a time (a `null` removes one), never sending `user_id` or `user_token`; a call of only those (a sign-in) sends nothing.
-- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped?, visuals?, lead?, next? }`, `sender` and `from` `'user'` or `'bot'`. The last three come only with `draws`, and only when there is something to give (see [Read-back](#tables-cards-and-suggested-questions)).
+- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped?, spoken?, offline?, offer?, submission?, offerResult?, visuals?, lead?, next? }`, `sender` and `from` `'user'` or `'bot'`. The last three come only with `draws`, and each field with a `?` only when there is something to give (see [Opening a chat again](#opening-a-chat-again) and [Read-back](#tables-cards-and-suggested-questions)).
 - Not in Blue mode: `setPrivateMetadata` sends nothing (one warning: "Blue mode doesn't keep private metadata, so it wasn't sent."); `setTimeToLive(90)` resolves, since files sent in a chat are kept with it for 90 days, and any other number is refused with status `501`; `editMessage` is refused with status `501`, "Editing a message isn't available here."; `CaptivateChatManager` refuses Blue's keys: "Use one CaptivateChatAPI for each app key. CaptivateChatManager is for Captivate's own keys."
 
 ### Who the customer is, forms and quick replies
@@ -443,6 +447,23 @@ await conversation.setMetadata({ user_id: null });                        // at 
 - An id that isn't one of the bot's offers sends nothing, with one console warning: "That action isn't one of the bot's forms, so nothing was sent."
 
 **Quick replies.** When the bot asks something with set answers ("Yes, send it", "No, cancel"), `onAnswer`'s `choices` holds them: show them as buttons, and send the one pressed as a message, `sendMessage(choice)`. An app without `onAnswer` shows none, and its users type the reply.
+
+### Opening a chat again
+
+```typescript
+const conversation = api.getConversation(id);
+async function show() {
+  const messages = await conversation.getTranscript();
+  drawMessages(messages);
+  if (conversation.answering) setTimeout(show, 3000);   // an answer is still being written
+}
+```
+
+- **A form that is still open.** A bot message's `offer` is the form, button or link under it, in the shape `onActionReceived` gives, with its `status` now: `'open'`, `'sent'`, `'cancelled'`, `'expired'` or `'closed'`. Draw an open one again and send it as always, `sendAction(offer.id, { choice: 'send', values })`. For a look-up of the customer's own records, name the signed-in customer again first (`setMetadata({ user_id, user_token })`), since that is never kept on the device.
+- **A form that was sent.** The customer's message has `submission` (`{ offerId, title, values? }`, `values` a list of `{ label, value }` while Blue keeps the request). The bot's reply to it has `offerResult`: `status` is `'sent'`, `'running'`, `'done'` or `'failed'`, `outcome` how it ended (already part of the message's `text`), `link` a link it gave, `lookup.at` when a look-up found something (what it found isn't kept with the chat).
+- **A course.** When the bot makes a course for the customer, `offerResult.course` holds its card: `state` (`'making'`, `'ready'`, `'refused'` or `'failed'`), `card` (`title`, `description`, `category`, `image`), `progress` (`step` of `of`) and `page`, its address. Draw `withCard` above the card in place of the message's `text` (it is `""` when the card says it all). Read the transcript again every 15 seconds or so while `state` is `'making'`. A customer named by `user_id` finds the course in their own list instead, and gets no card.
+- **`conversation.answering`** is `true` when an answer was still being written at the last `getTranscript()` or `getModelChoice()`: a chat opened again in the middle of an answer. An answer to a message this handle sent itself comes to your listeners as always.
+- **Files.** A link to a customer's file works for about 15 minutes (`expiresAt`). A minute before it runs out the library puts a fresh `url` in its place on the same file object, for as long as the chat stays open on a page or in React Native, and never while the page is hidden. Anywhere else (Node, Electron's main process) it does so once. For a copy your app made, `getTranscript()` gives fresh links. Call `api.releaseConversation(id)` when the chat's screen closes, and it ends. With an app key only pictures have a link.
 
 ### Tables, cards and suggested questions
 

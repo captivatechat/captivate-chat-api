@@ -10,6 +10,7 @@ import { BlueDraw, BlueStage, readBackQuery, readNext } from './layout';
 import { BlueAnsweredBy, BlueLevel, BlueLevelLimited, BlueSendOptions } from './models';
 import { BlueOffer, BlueSource, BlueStreamEvent } from './ndjson';
 import { BluePressAnswer, OFFER_ID, pressText, pressValues } from './offers';
+import { pressable } from './results';
 import { BlueReadWay, BlueStream, Clock, RUNTIME_CLOCK, StreamEnd, openStream, pickWay } from './stream';
 import { BlueError, BlueTransport, DISPOSED, blueError } from './transport';
 import { BlueVisual, answerText, readVisuals } from './visuals';
@@ -120,11 +121,13 @@ interface ReadBackMessage {
   content?: unknown;
   sources?: unknown;
   stopped?: boolean;
-  offer?: BlueOffer;
+  offer?: unknown;
+  offerResult?: unknown;
   clientId?: string;
   visuals?: unknown;
   lead?: unknown;
   next?: unknown;
+  limited?: unknown;
 }
 
 /** Past the hold's 10 minutes, or dropped by Stop: §1.2's busy words, as a 409. */
@@ -176,6 +179,8 @@ interface Send {
   choices?: string[];
   offer?: BlueOffer;
   offerGiven: boolean;
+  /** onLevelLimited was given for this answer. */
+  limitedTold: boolean;
   stopped: boolean;
   stoppedTold: boolean;
   /** sendMessage's promise: settled once. */
@@ -269,6 +274,7 @@ export class BlueAnswers {
         sources: [],
         final: null,
         offerGiven: false,
+        limitedTold: false,
         stopped: false,
         stoppedTold: false,
         handed: false,
@@ -526,7 +532,7 @@ export class BlueAnswers {
           this.emit(BLUE_EVENTS.answeredBy, { displayName: event.displayName, mark: event.mark } satisfies BlueAnsweredBy);
           break;
         case 'level_limited':
-          this.emit(BLUE_EVENTS.levelLimited, { why: event.why } satisfies BlueLevelLimited);
+          this.tellLimited(send, event.why);
           break;
         case 'stopped':
           send.stopped = true;
@@ -588,6 +594,12 @@ export class BlueAnswers {
       ...(send.draws.includes('layout') ? { lead: send.finalLead, next: send.next ?? [] } : {}),
     };
     this.emit(BLUE_EVENTS.answer, answer);
+  }
+
+  private tellLimited(send: Send, why: string): void {
+    if (send.limitedTold) return;
+    send.limitedTold = true;
+    this.emit(BLUE_EVENTS.levelLimited, { why } satisfies BlueLevelLimited);
   }
 
   private tellStopped(send: Send): void {
@@ -711,17 +723,21 @@ export class BlueAnswers {
           }
           return false;
         }
-        // Its answer comes right after it, before any other message of the customer's.
-        let reply: ReadBackMessage | undefined;
+        // Its answer comes right after it, before any other message of the customer's. A look-up asked
+        // in the chat is stored as a message of its own after the answer, where the stream gave one text;
+        // the reply to a form pressed meanwhile stands there too, and went to the app with its press.
+        const forms = new Set(messages.flatMap((m) => (pressable(m?.offer) ? [m.offer.id] : [])));
+        const replies: ReadBackMessage[] = [];
         for (const m of messages.slice(at + 1)) {
           if (m?.role === 'user') break;
-          if (m?.role === 'assistant') {
-            reply = m;
-            break;
-          }
+          if (m?.role === 'assistant' && !forms.has((m.offerResult as { offerId?: string } | undefined)?.offerId ?? '')) replies.push(m);
         }
+        const [reply, ...more] = replies;
         if (!reply) this.couldntAnswer(send);
-        else this.readAnswer(send, reply);
+        else {
+          const words = more.flatMap((m) => (typeof m.content === 'string' && m.content ? [m.content] : []));
+          this.readAnswer(send, words.length ? { ...reply, content: [reply.content, ...words].filter(Boolean).join('\n\n') } : reply);
+        }
         return true;
       },
       () => !send.finished
@@ -744,10 +760,12 @@ export class BlueAnswers {
       if (send.next === undefined) send.next = readNext(reply.next);
     }
     this.deliver(send, typeof reply.content === 'string' ? reply.content : '');
-    if (reply.offer && typeof reply.offer.id === 'string' && !send.offer) {
+    // The read-back holds the forms the bot asks for in the chat too, which no press can send: never given.
+    if (pressable(reply.offer) && !send.offer) {
       send.offer = reply.offer;
       this.giveOffer(send);
     }
+    if (typeof reply.limited === 'string' && reply.limited) this.tellLimited(send, reply.limited);
     this.giveAnswer(send);
   }
 
