@@ -19,6 +19,8 @@ export declare class FileLinks {
     constructor(transport: BlueTransport, clock: Clock, read: () => Promise<ReadBack>);
     /** Watches a transcript's links in place of the one before. */
     watch(entries: readonly TranscriptEntry[]): void;
+    /** The handle is in use again (restartListeners). */
+    open(): void;
     /** The handle was let go: nothing more is watched, also by a read still on its way. */
     close(): void;
     /** `missed`: the read before didn't come, so the links are old and only the least wait counts. */
