@@ -228,6 +228,67 @@ test('a renewal that fails keeps the link, and dispose() or releaseConversation(
   assert.equal(clock.pending, 0);
 });
 
+test('messages an app froze are left alone, and a handle let go in the middle of a read watches nothing', async () => {
+  const c = await created();
+  fake.reply(withFile(1, 15));
+  const [entry] = await read(c);
+  Object.freeze(entry.files![0]);
+  const unhandled: unknown[] = [];
+  const note = (reason: unknown) => unhandled.push(reason);
+  process.on('unhandledRejection', note);
+  try {
+    fake.reply(withFile(2, 29));
+    clock.tick(14 * 60_000);
+    await flush();
+    assert.equal(entry.files![0].url, 'https://files.example/1');
+    assert.equal(clock.pending, 0);
+    assert.deepEqual(unhandled, []);
+  } finally {
+    process.off('unhandledRejection', note);
+  }
+  fake.reply(withFile(3, 45));
+  const reading = c.getTranscript();
+  api.releaseConversation(ID);
+  await reading;
+  assert.equal(clock.pending, 0);
+});
+
+test('a device whose clock is ahead still renews in time; a renewal leaves answering and the metadata as they were', async () => {
+  const c = await created();
+  clock.tick(60 * 60_000);
+  fake.reply(back([{ _id: 'm1', role: 'user', content: '', at: AT, attachments: [file(1, 15)] }], { metadata: { title: 'Orders' } }));
+  const [entry] = await read(c);
+  const before = fake.requests.length;
+  clock.tick(14 * 60_000 - 1);
+  await flush();
+  assert.equal(fake.requests.length, before);
+  fake.reply(back([{ _id: 'm1', role: 'user', content: '', at: AT, attachments: [file(2, 29)] }], { answering: true, metadata: { title: 'Old' } }));
+  clock.tick(1);
+  await flush();
+  assert.equal(entry.files![0].url, 'https://files.example/2');
+  assert.equal(c.answering, false);
+  assert.deepEqual(((await c.getMetadata()) as any).channelMetadata.custom, { title: 'Orders' });
+});
+
+test('an answer read back after a cut leaves out the reply to a form pressed meanwhile', async () => {
+  const c = await created();
+  const answers: any[] = [];
+  c.onAnswer((a) => answers.push(a));
+  fake.reply(new FakeResponse({ headers: { 'content-type': 'application/x-ndjson' }, body: `${JSON.stringify({ type: 'conversation', conversationId: ID })}\n` }));
+  await c.sendMessage('And another thing');
+  const clientId = fake.last!.json.clientId;
+  fake.reply(back([
+    { _id: 'm0', role: 'assistant', content: 'I can check that.', at: AT, offer: offer({ lookUp: true }) },
+    { _id: 'm1', role: 'user', content: 'And another thing', at: AT, clientId },
+    { _id: 'm2', role: 'assistant', content: 'Yes?', at: AT },
+    { _id: 'm3', role: 'assistant', content: "Here's what I found.", at: AT, offerResult: { offerId: OFFER, status: 'done', lookup: { at: AT } } },
+  ]));
+  await flush();
+  clock.tick(3_000);
+  await flush();
+  assert.equal(answers[0].text, 'Yes?');
+});
+
 test('an answer read back after a cut: no form that can\'t be sent, and the level limit told once', async () => {
   const c = await created();
   const answers: any[] = [];

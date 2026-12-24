@@ -27,6 +27,7 @@ export class FileLinks {
   private timer: unknown = null;
   private untrack: (() => void) | null = null;
   private unseen: (() => void) | null = null;
+  private closed = false;
 
   constructor(
     private readonly transport: BlueTransport,
@@ -39,17 +40,26 @@ export class FileLinks {
     this.wait(entries.filter((e) => e.files?.some((f) => f.url && f.expiresAt)), RENEW_MIN_MS);
   }
 
-  private wait(held: readonly TranscriptEntry[], least: number): void {
+  /** The handle was let go: nothing more is watched, also by a read still on its way. */
+  close(): void {
+    this.closed = true;
     this.stop();
-    if (this.transport.serverMode || this.transport.isDisposed) return;
+  }
+
+  /** `missed`: the read before didn't come, so the links are old and only the least wait counts. */
+  private wait(held: readonly TranscriptEntry[], least: number, missed = false): void {
+    this.stop();
+    if (this.closed || this.transport.serverMode || this.transport.isDisposed) return;
     const ends = held.flatMap((e) => e.files!.flatMap((f) => (f.url && f.expiresAt ? [Date.parse(f.expiresAt)] : []))).filter((at) => !Number.isNaN(at));
     if (!ends.length) return;
     const until = Math.min(...ends) - this.clock.now() - RENEW_BEFORE_MS;
+    // Links just given have their time before them: when this device's clock says otherwise, the clock is wrong.
+    const ms = missed ? least : until > 0 ? Math.max(least, Math.min(RENEW_MAX_MS, until)) : RENEW_MAX_MS;
     this.untrack = this.transport.track({ abort: () => this.stop() });
     this.timer = this.clock.setTimeout(() => {
       this.timer = null;
       this.whenSeen(() => void this.renew(held));
-    }, Math.max(least, Math.min(RENEW_MAX_MS, until)));
+    }, ms);
     // Never what keeps a Node process alive.
     (this.timer as { unref?: () => void } | null)?.unref?.();
   }
@@ -88,18 +98,22 @@ export class FileLinks {
     }
     // Stopped meanwhile, or another transcript took its place.
     if (this.untrack !== mine) return;
-    for (const message of Array.isArray(back?.messages) ? back!.messages : []) {
-      const entry = held.find((e) => e.message_id && e.message_id === message?._id);
-      if (!entry?.files) continue;
-      const fresh = filesOf(message);
-      entry.files.forEach((file, i) => {
-        const now = fresh[i];
-        if (!now?.url || now.filename !== file.filename) return;
-        file.url = now.url;
-        if (now.expiresAt) file.expiresAt = now.expiresAt;
-      });
+    try {
+      for (const message of Array.isArray(back?.messages) ? back!.messages : []) {
+        const entry = held.find((e) => e.message_id && e.message_id === message?._id);
+        const fresh = filesOf(message);
+        entry?.files?.forEach((file, i) => {
+          const now = fresh[i];
+          if (!now?.url || now.filename !== file.filename) return;
+          file.url = now.url;
+          if (now.expiresAt) file.expiresAt = now.expiresAt;
+        });
+      }
+    } catch (_) {
+      // The app froze its messages (a store that keeps them unchangeable), so nothing can be put in place.
+      return this.stop();
     }
-    if (staysOpen()) this.wait(held, RENEW_AGAIN_MIN_MS);
+    if (staysOpen()) this.wait(held, RENEW_AGAIN_MIN_MS, back === null);
     else this.stop();
   }
 }
