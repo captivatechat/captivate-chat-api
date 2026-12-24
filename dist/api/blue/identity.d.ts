@@ -4,6 +4,15 @@ export declare const USER_ID_FORM: RegExp;
 export declare const TOKEN_MAX_CHARS = 2048;
 /** A detail's value, at most (the backend's APP_DETAIL_MAX_CHARS); a longer one is dropped (gaps G12). */
 export declare const DETAIL_MAX_CHARS = 200;
+/** A language tag's length at most, as the backend reads one ("de", "de-DE", "pt-BR"). */
+export declare const LANGUAGE_MAX_CHARS = 35;
+/**
+ * The customer's language a server's message carries: the metadata's top-level `language` as this
+ * handle was given it, else as Blue keeps it with the conversation. Blue reads an app key's kept
+ * one by itself, but a server key's only from the message. `null` says none; one that can't be a
+ * tag is left out, as Blue would pass it over.
+ */
+export declare function languageOf(given: Record<string, unknown>, kept: Record<string, unknown> | undefined): string | undefined;
 /** Sent as the body's `user`: `{ id: null }` when no one is signed in. */
 export type BlueUser = {
     id: string;

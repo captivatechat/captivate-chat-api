@@ -9,8 +9,8 @@ import { CaptivateChatAPI } from 'captivate-chat-api';
 
 // Your app's key from Blue's Share page ("Your own app"). This one is a placeholder.
 const APP_KEY = 'vba_000000000000000000000000';
-// 'dev' for Blue's dev backend; options.blueUrl for any other address.
-const MODE = 'dev';
+// 'dev' only for a key made on Blue's dev site; options.blueUrl for any other address.
+const MODE = 'prod';
 // Your app's own ID for the person using it. Blue keeps their conversations under a secret made
 // for this ID and kept in AsyncStorage, never under the ID itself.
 const USER_ID = 'example-user';

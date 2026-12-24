@@ -3,8 +3,10 @@
 // the conversation back and puts the new ones in place, on the entries the app already holds. On a
 // page and in React Native it does so for as long as the chat stays open, never while the page is
 // hidden (it waits until the page is seen again) nor more than once in ten minutes. Anywhere else
-// nothing says whether anyone is looking, so once. A transcript read again starts afresh. Not in
-// server mode, whose handles live for one request.
+// nothing says whether anyone is looking, so once. A transcript read again starts afresh. One chat
+// at a time: the newest transcript of an instance takes the watch from the one before, so an app
+// that never lets a chat go still makes one read at a time. A chat that is gone, or a key that is
+// refused, ends it. Not in server mode, whose handles live for one request.
 import type { ReadBack, TranscriptEntry } from './shapes';
 import { filesOf } from './shapes';
 import { Clock } from './stream';
@@ -23,6 +25,9 @@ const page = (): { visibilityState?: string; addEventListener?: Function; remove
 /** React Native has no page, and pauses its timers while the app is in the background. */
 const staysOpen = () => page() !== undefined || (globalThis as any).navigator?.product === 'ReactNative';
 
+/** The one conversation watched, by its instance's transport. */
+const watched = new WeakMap<BlueTransport, FileLinks>();
+
 export class FileLinks {
   private timer: unknown = null;
   private untrack: (() => void) | null = null;
@@ -37,7 +42,16 @@ export class FileLinks {
 
   /** Watches a transcript's links in place of the one before. */
   watch(entries: readonly TranscriptEntry[]): void {
+    if (this.closed) return;
+    const before = watched.get(this.transport);
+    if (before !== this) before?.stop();
+    watched.set(this.transport, this);
     this.wait(entries.filter((e) => e.files?.some((f) => f.url && f.expiresAt)), RENEW_MIN_MS);
+  }
+
+  /** The handle is in use again (restartListeners). */
+  open(): void {
+    this.closed = false;
   }
 
   /** The handle was let go: nothing more is watched, also by a read still on its way. */
@@ -93,10 +107,12 @@ export class FileLinks {
     let back: ReadBack | null = null;
     try {
       back = await this.read();
-    } catch (_) {
-      // Tried again at the next turn; the app can read the transcript itself at any time.
+    } catch (error) {
+      // Stopped meanwhile, or another transcript took its place.
+      if (this.untrack !== mine) return;
+      // The chat is gone, or the key refused: asking again changes nothing. Anything else is tried again at the next turn.
+      if ([401, 403, 404].includes((error as { status?: number })?.status ?? 0)) return this.stop();
     }
-    // Stopped meanwhile, or another transcript took its place.
     if (this.untrack !== mine) return;
     try {
       for (const message of Array.isArray(back?.messages) ? back!.messages : []) {

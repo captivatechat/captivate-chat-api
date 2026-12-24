@@ -55,17 +55,24 @@ export interface BlueError extends Error {
     code?: string;
     /** A 429's Retry-After, in seconds. */
     retryAfter?: number;
-    /** The names of a refused form's fields, never their words. */
+    /** The names of a refused form's fields. */
     fields?: string[];
+    /** What is wrong with each of them, by its name, in Blue's words for the customer ("Please enter an email address, …"). */
+    fieldWords?: Record<string, string>;
+    /**
+     * On a press that can't go through now (its form closed, look-ups switched off, a limit): Blue's own
+     * sentence for the customer, with the business's advice on what to do instead when it gave some.
+     * Kept apart from `errorDesc`, whose words never change.
+     */
+    customerWords?: string;
 }
+/** What a refusal said beyond its status. */
+type Refusal = Pick<BlueError, 'code' | 'retryAfter' | 'fields' | 'fieldWords' | 'customerWords'>;
 /** An Error in core's buildHttpError shape, with §1.2's words where core puts the body. */
 export declare function blueError(words: string, refusal?: {
     status?: number;
     statusText?: string;
-    code?: string;
-    retryAfter?: number;
-    fields?: string[];
-}): BlueError;
+} & Refusal): BlueError;
 /** Retry-After as seconds: a number, or an HTTP date. */
 export declare function retryAfterOf(value: string | null | undefined, now?: number): number | undefined;
 export declare const DISPOSED = "This CaptivateChatAPI instance has been disposed. Create a new one.";
@@ -82,6 +89,16 @@ export interface BlueRequest {
     withFiles?: boolean;
     /** A call no user is bound to (GET /v1/chat/choices): a server key sends no X-Blue-User with it. */
     noUser?: boolean;
+}
+/** What downloadTranscript asks for. */
+export type BlueTranscriptFormat = 'pdf' | 'md';
+/** A conversation as a file: an ArrayBuffer for a PDF, text for the rest; both fit `new Blob([data], { type })`. */
+export interface BlueTranscriptFile {
+    /** Its name with its extension, as Blue names it. */
+    fileName: string;
+    /** Its media type: "application/pdf", "text/markdown" or "text/plain". */
+    type: string;
+    data: ArrayBuffer | string;
 }
 export type Logger = {
     log: (...args: any[]) => void;
@@ -124,6 +141,10 @@ export declare class BlueTransport {
      * (undefined when empty); rejects with a BlueError in §1.2's words, never sending it again.
      */
     request<T = any>(method: string, path: string, request: BlueRequest): Promise<T>;
+    /** A file of Blue's (GET), named and typed by its answer's headers: a PDF as bytes, anything else as text. */
+    download(path: string, request: BlueRequest): Promise<BlueTranscriptFile>;
+    /** One call and its answer's body, read by `read` within the call's time; a failure to reach Blue in §1.2's words. */
+    private call;
     /** A refusal as a BlueError, with the developer's console line when the key was refused. */
     refused(response: {
         status: number;
@@ -141,3 +162,4 @@ export declare class BlueTransport {
     /** Aborts every call in flight; later calls refuse. */
     dispose(): void;
 }
+export {};

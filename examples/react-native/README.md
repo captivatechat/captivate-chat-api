@@ -6,9 +6,8 @@ It is on Expo 51 (React Native 0.74.5, Hermes), what Captivate's own React Nativ
 
 ## Run it
 
-1. Make an app key on Blue's Share page ("Your own app") and put it in `App.js` in place of the placeholder `APP_KEY`. `MODE` is `'dev'` for Blue's dev backend.
-2. From the library's own folder, build and pack it: `npm run build`, then `npm pack`. That makes `captivate-chat-api-7.1.0.tgz`, which this example installs.
-3. Here: `npm install`, then a release build on a phone: `npm run android` or `npm run ios` (Xcode, and a signing team for an iPhone). Use a release build: a debug build's network inspector can hold an answer back until it ends.
+1. Make an app key on Blue's Share page ("Your own app") and put it in `App.js` in place of the placeholder `APP_KEY`. Change `MODE` to `'dev'` only for a key made on Blue's dev site.
+2. In this folder: `npm install`, then a release build on a phone: `npm run android` or `npm run ios` (Xcode, and a signing team for an iPhone). Use a release build: a debug build's network inspector can hold an answer back until it ends.
 
 To try the newest React Native, move the example to Expo's newest SDK with `npx expo install expo@latest --fix`.
 
