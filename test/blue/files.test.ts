@@ -69,6 +69,8 @@ test('each check comes before anything is sent: the type, 20 MB, 5 at once and s
   assert.equal(noExtension.errorDesc, WORDS.fileType);
   const tooBig = await refusal(() => conversation.fileManager.create({ file: sized(FILE_MAX_BYTES + 1), fileName: 'big.pdf' }));
   assert.equal(tooBig.errorDesc, WORDS.fileOver20MB);
+  const empty = await refusal(() => conversation.fileManager.create({ file: sized(0), fileName: 'empty.pdf' }));
+  assert.equal(empty.errorDesc, 'That file is empty. Choose another one.');
   const six = await refusal(() => conversation.fileManager.createMultiple({ files: [1, 2, 3, 4, 5, 6].map((n) => pdf(`${n}.pdf`)) }));
   assert.equal(six.errorDesc, WORDS.filesPerMessage);
   const byUrl = await refusal(() => conversation.fileManager.create({ file: pdf(), storage: false, url: 'https://example.test/a.pdf' }));
@@ -179,7 +181,7 @@ test('too_many_files reads in its own words, on the place and on the send, with 
   fake.reply(tooMany());
   const onSend = await refusal(() => conversation.sendMessage({ text: 'Hi', files: [{ upload: { uploadId: uploadId(1), expiresAt: '' } }] }));
   assert.equal(onSend.errorDesc, WORDS.tooManyFiles);
-  assert.deepEqual(calls[0].args[0], { conversationId: ID, errorCode: 400, errorDesc: WORDS.tooManyFiles });
+  assert.deepEqual(calls[0].args[0], { conversationId: ID, errorCode: 400, errorDesc: WORDS.tooManyFiles, code: 'too_many_files' });
   assert.ok(!linesAt('warn').some((l) => l.includes(CONSOLE_WORDS.keyRefused)));
   assert.ok(!onPlace.errorDesc.includes('as many files as it can take'), 'the backend\'s own words never pass through');
 });

@@ -14,7 +14,7 @@ const PAGE = 'test/electron/page.html';
 const REPORT_MS = 120000;
 // src/api/blue/words.ts's, exactly.
 const SERVER_KEY_IN_APP =
-  'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Channels page, and if this key was ever in an app or a page, get a new one there.';
+  'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Share page, and if this key was ever in an app or a page, get a new one there.';
 const NO_WEB_ADDRESS =
   "This app's pages aren't on a web address, so the key can't check where they are. Use the library from the app's main process, or register the app's own scheme and list its address on the key.";
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };

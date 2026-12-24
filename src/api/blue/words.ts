@@ -1,6 +1,7 @@
 // The words of Blue mode (first-channels-library-spec §1.2). App users see WORDS, through
-// errorDesc and onMessage's "[Error: …]"; the backend's own words never pass through, so none
-// can say "410" or "gone", which apps on 7.0 read as "send it again". SETUP_WORDS and
+// errorDesc and onMessage's "[Error: …]"; the backend's own words never pass through them, so none
+// can say "410" or "gone", which apps on 7.0 read as "send it again" (what Blue wrote for the
+// customer goes beside them, as an error's fieldWords and customerWords). SETUP_WORDS and
 // CONSOLE_WORDS are the developer's.
 
 /** What an app user may see, fixed. */
@@ -29,6 +30,8 @@ export const WORDS = {
     'I can read pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files.',
   /** A file over 20 MB: the backend's 413 sentence for an upload (gaps G14). */
   fileOver20MB: 'A file can be at most 20 MB.',
+  /** A file with nothing in it, which Blue has no place for. */
+  fileEmpty: 'That file is empty. Choose another one.',
   /** More than 5 files with one message: Blue's window's words (gaps G14). */
   filesPerMessage: 'You can send up to 5 files with one message.',
   /** Core's `storage: false`, a file referenced by its URL (§2.9). */
@@ -53,7 +56,7 @@ export const WORDS = {
   couldntAnswer: "The assistant couldn't answer just now. Please try again.",
 } as const;
 
-const MAKE_A_KEY = 'Make a key for your app on the Channels page.';
+const MAKE_A_KEY = 'Make a key for your app on the Share page.';
 
 /** Thrown at setup, for the developer. */
 export const SETUP_WORDS = {
@@ -61,8 +64,8 @@ export const SETUP_WORDS = {
   notForApps: `This key isn't for apps. ${MAKE_A_KEY}`,
   // first-channels-server-key-spec §3.3.
   serverKeyInApp:
-    'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Channels page, and if this key was ever in an app or a page, get a new one there.',
-  serverKeyNotWhole: "This server key isn't whole. Copy it again from the Channels page.",
+    'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Share page, and if this key was ever in an app or a page, get a new one there.',
+  serverKeyNotWhole: "This server key isn't whole. Copy it again from the Share page.",
   /** A user's ID outside X-Blue-User's form, in server mode. */
   serverUserForm: "On a server, each user's ID must be 1 to 128 visible characters, without spaces.",
   /** A server-mode call naming no user: getConversation(id). */
@@ -101,7 +104,7 @@ export const CONSOLE_WORDS = {
   /** A server key's 403 `server_only`, in place of keyRefused. */
   serverOnly: 'This server key was refused because the request came from a web page. Use it only on your own server.',
   /** Any other 401 or 403 in server mode, in place of keyRefused. */
-  serverKeyRefused: 'The server key was refused. Check it is the newest key from the Channels page and that it is turned on.',
+  serverKeyRefused: 'The server key was refused. Check it is the newest key from the Share page and that it is turned on.',
   // dotnet own choice 85's words, warned once.
   listFilters: "Blue mode lists a user's conversations newest first, without filters or searches, so those were left out.",
   privateMetadata: "Blue mode doesn't keep private metadata, so it wasn't sent.",

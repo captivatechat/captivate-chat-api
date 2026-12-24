@@ -92,7 +92,15 @@ export interface BlueErrorEvent {
   /** The HTTP status; none when Blue couldn't be reached, or the answer failed after its request. */
   errorCode?: number;
   errorDesc: string;
+  /** A 429's wait, in seconds. */
   retryAfter?: number;
+  /** Blue's code for the refusal ("rate_limited", "day_limit", "offer_closed"), when it gave one. */
+  code?: string;
+  /** A refused form's: the names of the fields to look at, and what is wrong with each, in words for the customer. */
+  fields?: string[];
+  fieldWords?: Record<string, string>;
+  /** A press that can't go through now: Blue's sentence for the customer, to show in place of `errorDesc`. */
+  customerWords?: string;
 }
 
 /** What a Conversation gives its answers. */
@@ -229,6 +237,10 @@ export class BlueAnswers {
       ...(error?.status !== undefined ? { errorCode: error.status } : {}),
       errorDesc: words,
       ...(error?.retryAfter !== undefined ? { retryAfter: error.retryAfter } : {}),
+      ...(error?.code !== undefined ? { code: error.code } : {}),
+      ...(error?.fields !== undefined ? { fields: error.fields } : {}),
+      ...(error?.fieldWords !== undefined ? { fieldWords: error.fieldWords } : {}),
+      ...(error?.customerWords !== undefined ? { customerWords: error.customerWords } : {}),
     };
   }
 

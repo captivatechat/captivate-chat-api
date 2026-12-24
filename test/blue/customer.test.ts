@@ -305,13 +305,13 @@ test('a refused press reads by its code: needs_sign_in, another 409, a form\'s f
   assert.equal(often.retryAfter, 120);
   const errors = calls.filter((c) => c.listener === 'onError').map((c) => c.args[0]);
   assert.deepEqual(errors, [
-    { conversationId: ID, errorCode: 409, errorDesc: WORDS.signInAgain },
-    { conversationId: ID, errorCode: 409, errorDesc: WORDS.notAnyMore },
-    { conversationId: ID, errorCode: 409, errorDesc: WORDS.notAnyMore },
-    { conversationId: ID, errorCode: 400, errorDesc: WORDS.formRefused },
-    { conversationId: ID, errorCode: 429, errorDesc: WORDS.sentTooOften, retryAfter: 120 },
+    { conversationId: ID, errorCode: 409, errorDesc: WORDS.signInAgain, code: 'needs_sign_in' },
+    { conversationId: ID, errorCode: 409, errorDesc: WORDS.notAnyMore, code: 'offer_closed', customerWords: 'x' },
+    { conversationId: ID, errorCode: 409, errorDesc: WORDS.notAnyMore, code: 'switched_off', customerWords: 'x' },
+    { conversationId: ID, errorCode: 400, errorDesc: WORDS.formRefused, code: 'invalid', fields: ['number'], fieldWords: { number: 'Use only letters…' } },
+    { conversationId: ID, errorCode: 429, errorDesc: WORDS.sentTooOften, retryAfter: 120, code: 'rate_limited', customerWords: 'x' },
   ]);
-  // The backend's own words never pass through.
+  // The backend's words about a website never pass through.
   assert.ok(!JSON.stringify(calls).includes('Please sign in on this website'));
   assert.ok(!names(calls).includes('onMessage'));
 });

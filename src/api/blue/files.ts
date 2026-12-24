@@ -67,6 +67,7 @@ function checked(inputs: BlueFileInput[]): { input: BlueFileInput; name: string;
     if (!FILE_EXTENSIONS.includes(extensionOf(name))) throw refused(WORDS.fileType);
     const size = (input.file as Blob | undefined)?.size;
     if (typeof size !== 'number' || !Number.isFinite(size)) throw new Error(NOT_A_FILE);
+    if (size === 0) throw refused(WORDS.fileEmpty);
     if (size > FILE_MAX_BYTES) throw refused(WORDS.fileOver20MB);
     return { input, name, type, size };
   });
