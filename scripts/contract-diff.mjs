@@ -4,9 +4,11 @@
 // fixture through each with draws off, and compares what an app gets: every listener call, the
 // requests, the send's body and getTranscript()'s entries. With draws off they must be identical,
 // but for the one intended addition (spec §3.2): onStep's second argument, { stage }, when the step
-// sends one. Also checks that the base's own .callbacks.json files are unchanged here, since they
-// are 7.1.2's expectations: compared as JSON, everything but the `covers` list the parity test
-// reads (spec §6.2), which names wire items and changes no expectation. Exit 1 on any other difference.
+// sends one; and the fields 7.3.0 adds to a transcript's entries (ADDED), which 7.2.0 left out. Also
+// checks that the base's own .callbacks.json files are unchanged here but for those fields, since
+// they are the base's expectations: compared as JSON, everything but the `covers` list the parity
+// test reads (spec §6.2), which names wire items and changes no expectation. Exit 1 on any other
+// difference.
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -52,10 +54,22 @@ function build(name, writeSrc) {
   return JSON.parse(out);
 }
 
-/** A callbacks file without its `covers` list: what the check compares. */
+/** What a transcript's entry gained in 7.3.0, beside a file's `expiresAt`. */
+const ADDED = ['offer', 'submission', 'offerResult', 'spoken', 'offline'];
+
+/** A transcript without the fields 7.3.0 added. */
+function withoutAdded(transcript) {
+  if (!Array.isArray(transcript)) return transcript;
+  return transcript.map((entry) => {
+    const { files, ...rest } = Object.fromEntries(Object.entries(entry).filter(([name]) => !ADDED.includes(name)));
+    return files ? { ...rest, files: files.map(({ expiresAt, ...file }) => file) } : rest;
+  });
+}
+
+/** A callbacks file without its `covers` list and the added fields: what the check compares. */
 function withoutCovers(text) {
   const { covers, ...rest } = JSON.parse(text);
-  return rest;
+  return 'transcript' in rest ? { ...rest, transcript: withoutAdded(rest.transcript) } : rest;
 }
 
 /** onStep's calls with their second argument taken off: the intended addition. */
@@ -95,6 +109,7 @@ try {
     run('tar', ['-xf', archive, '-C', dir]);
   });
   const now = build('head', (dir) => cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true }));
+  for (const runs of [...Object.values(old), ...Object.values(now)]) for (const r of runs) if (r.transcript) r.transcript = withoutAdded(r.transcript);
 
   let same = 0;
   let stagesOnly = 0;

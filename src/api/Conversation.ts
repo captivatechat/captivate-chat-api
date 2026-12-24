@@ -21,6 +21,7 @@ import {
   tooBig,
   transcriptOf,
 } from './blue/shapes';
+import { FileLinks } from './blue/file-links';
 import { Clock, RUNTIME_CLOCK } from './blue/stream';
 import { BlueTransport } from './blue/transport';
 import { CONSOLE_WORDS, METADATA_TOO_BIG, NOT_HERE, SETUP_WORDS } from './blue/words';
@@ -71,6 +72,8 @@ export interface BlueState {
   details: string[] | null;
   /** The customer the metadata last named (§2.7): sent with every send and press, `{ id: null }` for none. */
   user: BlueUser;
+  /** An answer was being written when the conversation was last read back. */
+  answering?: boolean;
 }
 
 /** A Blue handle's state, read past withSocketGuard (which passes fields through as they are); null for core's. */
@@ -195,6 +198,8 @@ export class Conversation {
    */
   private blue: BlueAnswers | null = null;
   private blueState: BlueState | null = null;
+  /** Keeps the links of the last transcript's files working while the chat stays open. */
+  private fileLinks: FileLinks | null = null;
   private blueTransport: BlueTransport | null = null;
   private findBlueSecret: BlueHandle['findSecret'];
   /** The bot-first greeting not yet given: it goes once, on the tick after the first message or answer listener. */
@@ -253,6 +258,7 @@ export class Conversation {
       this.blueTransport = blue.transport;
       this.findBlueSecret = blue.findSecret;
       if (blue.copy) takeBlueCopy(this, blue.copy);
+      this.fileLinks = new FileLinks(blue.transport, blue.clock ?? RUNTIME_CLOCK, () => this.readBlue());
       this.blue = new BlueAnswers({
         transport: blue.transport,
         clock: blue.clock,
@@ -273,7 +279,7 @@ export class Conversation {
       this.greetingClock = blue.clock ?? RUNTIME_CLOCK;
       this.greetingPending = state.greeting;
       // The state holds the user's secret, ID and token, and the transport the key: an app that logs or reports a handle must not send them.
-      hideFromJson(this, 'blue', 'blueState', 'blueTransport', 'findBlueSecret');
+      hideFromJson(this, 'blue', 'blueState', 'blueTransport', 'findBlueSecret', 'fileLinks');
     }
 
     // Attach via addEventListener, never `socket.onmessage = ...`.
@@ -464,6 +470,7 @@ export class Conversation {
    * Detaches this conversation's socket listener. Call when discarding the instance.
    */
   public detachListeners(): void {
+    this.fileLinks?.stop();
     if (!this.attachedSocket) return;
     try {
       this.attachedSocket.removeEventListener('message', this.boundHandleMessage);
@@ -799,6 +806,15 @@ export class Conversation {
   }
 
   /**
+   * Blue mode: whether an answer was still being written when this handle last read the conversation
+   * (getTranscript, getModelChoice). A chat reopened in the middle of an answer reads its transcript
+   * again a few seconds later, until this is false. False before any read, and always with a core key.
+   */
+  public get answering(): boolean {
+    return this.blueState?.answering === true;
+  }
+
+  /**
    * Requests the transcript of the conversation with automatic file URL refresh.
    * @returns A promise that resolves to the conversation transcript with refreshed file URLs.
    */
@@ -807,11 +823,13 @@ export class Conversation {
     if (this.blueState) {
       const back = await this.readBlue();
       // A text-only app (no onAnswer) keeps each visual's text form in the words, as onMessage gives it.
-      return transcriptOf(this.conversationId, back, this.blueState.greeting, {
+      const transcript = transcriptOf(this.conversationId, back, this.blueState.greeting, {
         draws: this.blueTransport!.draws,
         textOnly: (this.listeners.get(BLUE_EVENTS.answer)?.length ?? 0) === 0,
         levels: (this.listeners.get(BLUE_EVENTS.levelLimited)?.length ?? 0) > 0,
       });
+      this.fileLinks!.watch(transcript);
+      return transcript;
     }
     if (!this.apiKey) {
       throw new Error('API key is required to fetch transcript via REST.');
@@ -1174,6 +1192,7 @@ export class Conversation {
     const path = `${this.bluePath}${readBackQuery(this.blueTransport!.draws)}`;
     const back = (await this.blueTransport!.request<ReadBack>('GET', path, { call: 'conversation', secret: await this.blueSecret() })) ?? {};
     takeBlueCopy(this, copyOfReadBack(back));
+    this.blueState!.answering = back.answering === true;
     if (Array.isArray(back.details)) this.blueState!.details = back.details.filter((d) => typeof d === 'string');
     // A press on an offer read back knows its kind and fields.
     for (const message of Array.isArray(back.messages) ? back.messages : []) this.blue?.remember((message as any)?.offer);

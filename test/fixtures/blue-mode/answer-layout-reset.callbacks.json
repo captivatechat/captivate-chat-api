@@ -167,7 +167,33 @@
       "text": "Sure, the team can send you a quote.",
       "sources": [],
       "timestamp": 1796810402000,
-      "createdAt": "2026-12-09T10:00:02.000Z"
+      "createdAt": "2026-12-09T10:00:02.000Z",
+      "offer": {
+        "id": "of-0000000000000000000000de",
+        "actionId": "act_request_a_quote",
+        "version": 1,
+        "kind": "form",
+        "title": "Request a quote",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "kind": "text",
+            "required": true
+          },
+          {
+            "name": "email",
+            "label": "Email",
+            "kind": "email",
+            "required": true
+          }
+        ],
+        "consent": "We'll send these details to Northwind so they can reply to you.",
+        "sendLabel": "Send",
+        "cancelLabel": "Not now",
+        "status": "open",
+        "expiresAt": "2026-12-09T10:00:32.000Z"
+      }
     }
   ]
 }
