@@ -382,7 +382,7 @@ test('a follow (gaps G3): a 429 waits its Retry-After, a 5xx and no network keep
   await tick(clock, FOLLOW_WAITS[3]);
   assert.deepEqual(calls, [
     { listener: 'onMessage', args: [`[Error: ${WORDS.conversationGone}]`, 'error'] },
-    { listener: 'onError', args: [{ conversationId: ID, errorCode: 404, errorDesc: WORDS.conversationGone }] },
+    { listener: 'onError', args: [{ conversationId: ID, errorCode: 404, errorDesc: WORDS.conversationGone, code: 'not_found' }] },
   ]);
   await tick(clock, 60_000);
   assert.equal(fake.requests.length, 5);
@@ -418,8 +418,8 @@ test('refusals reject sendMessage and reach onError: 429 with its Retry-After, 4
   fake.reply(jsonResponse({ error: { code: 'not_found' } }, 404));
   await assert.rejects(c.sendMessage('Hello'), (error: any) => error.errorDesc === WORDS.conversationGone);
   assert.deepEqual(calls, [
-    { listener: 'onError', args: [{ conversationId: ID, errorCode: 429, errorDesc: WORDS.tooMany, retryAfter: 30 }] },
-    { listener: 'onError', args: [{ conversationId: ID, errorCode: 404, errorDesc: WORDS.conversationGone }] },
+    { listener: 'onError', args: [{ conversationId: ID, errorCode: 429, errorDesc: WORDS.tooMany, retryAfter: 30, code: 'rate_limited' }] },
+    { listener: 'onError', args: [{ conversationId: ID, errorCode: 404, errorDesc: WORDS.conversationGone, code: 'not_found' }] },
   ]);
 });
 
@@ -562,7 +562,7 @@ test('a hold past 10 minutes rejects in the busy words', async () => {
   for (let i = 0; i < 60; i++) fake.reply(readBack([], true));
   for (let t = 0; t < FOLLOW_MS; t += 1_000) await tick(clock, 1_000);
   await rejected;
-  assert.deepEqual(calls, [{ listener: 'onError', args: [{ conversationId: ID, errorCode: 409, errorDesc: WORDS.busy }] }]);
+  assert.deepEqual(calls, [{ listener: 'onError', args: [{ conversationId: ID, errorCode: 409, errorDesc: WORDS.busy, code: 'busy' }] }]);
 });
 
 test('resume(): the pending message is read back at once, with no second onMessage', async () => {

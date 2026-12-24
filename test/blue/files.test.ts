@@ -181,7 +181,7 @@ test('too_many_files reads in its own words, on the place and on the send, with 
   fake.reply(tooMany());
   const onSend = await refusal(() => conversation.sendMessage({ text: 'Hi', files: [{ upload: { uploadId: uploadId(1), expiresAt: '' } }] }));
   assert.equal(onSend.errorDesc, WORDS.tooManyFiles);
-  assert.deepEqual(calls[0].args[0], { conversationId: ID, errorCode: 400, errorDesc: WORDS.tooManyFiles });
+  assert.deepEqual(calls[0].args[0], { conversationId: ID, errorCode: 400, errorDesc: WORDS.tooManyFiles, code: 'too_many_files' });
   assert.ok(!linesAt('warn').some((l) => l.includes(CONSOLE_WORDS.keyRefused)));
   assert.ok(!onPlace.errorDesc.includes('as many files as it can take'), 'the backend\'s own words never pass through');
 });
