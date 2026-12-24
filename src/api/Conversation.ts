@@ -467,6 +467,7 @@ export class Conversation {
    * Safe to call any number of times.
    */
   public restartListeners(): void {
+    this.fileLinks?.open();
     this.attachSocketListener();
   }
 

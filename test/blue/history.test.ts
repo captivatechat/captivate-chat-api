@@ -228,6 +228,50 @@ test('a renewal that fails keeps the link, and dispose() or releaseConversation(
   assert.equal(clock.pending, 0);
 });
 
+test('a chat that is gone or a refused key ends the renewal; the newest chat takes the watch; restartListeners opens it again', async () => {
+  const c = await created();
+  const page = fakePage();
+  const other = '0000000000000000000000c2';
+  try {
+    for (const status of [404, 401, 403]) {
+      fake.reply(withFile(1, 15 + clock.now() / 60_000));
+      await c.getTranscript();
+      fake.reply(jsonResponse({ error: { code: 'x', message: 'x' } }, status));
+      clock.tick(14 * 60_000);
+      await flush();
+      assert.equal(clock.pending, 0, String(status));
+    }
+    fake.reply(withFile(1, 15 + clock.now() / 60_000));
+    const [first] = await read(c);
+    fake.reply(withFile(5, 15 + clock.now() / 60_000));
+    const [second] = await read(api.getConversation(other));
+    assert.equal(clock.pending, 1);
+    const before = fake.requests.length;
+    page.set('hidden');
+    clock.tick(60 * 60_000);
+    fake.reply(withFile(6, 15 + clock.now() / 60_000));
+    page.set('visible');
+    await flush();
+    assert.equal(fake.requests.length, before + 1, 'one read, however many chats were opened');
+    assert.ok(fake.last!.url.includes(other));
+    assert.equal(second.files![0].url, 'https://files.example/6');
+    assert.equal(first.files![0].url, 'https://files.example/1');
+
+    c.detachListeners();
+    assert.equal(clock.pending, 1, "the other chat's watch goes on");
+    assert.equal(api.getConversation(ID), c);
+    fake.reply(withFile(7, 15 + clock.now() / 60_000));
+    await c.getTranscript();
+    fake.reply(withFile(8, 29 + clock.now() / 60_000));
+    const last = fake.requests.length;
+    clock.tick(14 * 60_000);
+    await flush();
+    assert.equal(fake.requests.length, last + 1);
+  } finally {
+    page.remove();
+  }
+});
+
 test('messages an app froze are left alone, and a handle let go in the middle of a read watches nothing', async () => {
   const c = await created();
   fake.reply(withFile(1, 15));
