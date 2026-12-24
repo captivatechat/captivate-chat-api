@@ -5,7 +5,7 @@ import { blueFileManager } from './blue/files';
 import { hideFromJson } from './blue/keys';
 import { readBackQuery } from './blue/layout';
 import type { BlueAnsweredBy, BlueLevelLimited, BlueSendOptions } from './blue/models';
-import { BlueUser, customerOf, detailsOf } from './blue/identity';
+import { BlueUser, customerOf, detailsOf, languageOf } from './blue/identity';
 import {
   BlueCopy,
   BlueGreeting,
@@ -23,8 +23,11 @@ import {
 } from './blue/shapes';
 import { FileLinks } from './blue/file-links';
 import { Clock, RUNTIME_CLOCK } from './blue/stream';
-import { BlueTransport } from './blue/transport';
+import { BlueTranscriptFile, BlueTranscriptFormat, BlueTransport } from './blue/transport';
 import { CONSOLE_WORDS, METADATA_TOO_BIG, NOT_HERE, SETUP_WORDS } from './blue/words';
+
+/** How long a chat's file may take: Blue makes a PDF within 55 seconds, after one other at most, else gives text. */
+const DOWNLOAD_MS = 120_000;
 
 const ALLOWED_TTL_DAYS: TtlDays[] = [1, 7, 30, 90];
 
@@ -273,6 +276,7 @@ export class Conversation {
           const details = detailsOf(state.given, state.details, warnOnce);
           return { user: state.user, ...(details ? { details } : {}) };
         },
+        ...(blue.transport.serverMode ? { language: () => languageOf(state.given, state.copy?.kept) } : {}),
       });
       // Held until the first onMessage or onAnswer, then given on the next tick: a timer from here
       // would fire before a slow store (AsyncStorage, a file) lets createConversation resolve (§2.2).
@@ -814,6 +818,23 @@ export class Conversation {
    */
   public get answering(): boolean {
     return this.blueState?.answering === true;
+  }
+
+  /**
+   * Blue mode: the conversation as a file to keep, as the website chat's "Download chat" gives it.
+   * @param format - `'pdf'` (the default) or `'md'` for Markdown.
+   * @returns `{ fileName, type, data }`: `data` is an ArrayBuffer for a PDF and text for the rest. A PDF
+   *   Blue can't make (letters its font lacks, many asked for at once) comes as a text file instead, so
+   *   save it under its own `fileName`.
+   */
+  public async downloadTranscript(format: BlueTranscriptFormat = 'pdf'): Promise<BlueTranscriptFile> {
+    if (!this.blueTransport) throw notHere(NOT_HERE.downloading);
+    if (format !== 'pdf' && format !== 'md') throw new Error(SETUP_WORDS.transcriptFormat);
+    return this.blueTransport.download(`${this.bluePath}/transcript?format=${format}`, {
+      call: 'conversation',
+      secret: await this.blueSecret(),
+      timeoutMs: DOWNLOAD_MS,
+    });
   }
 
   /**

@@ -152,6 +152,24 @@ export interface BlueRequest {
   noUser?: boolean;
 }
 
+/** What downloadTranscript asks for. */
+export type BlueTranscriptFormat = 'pdf' | 'md';
+
+/** A conversation as a file: an ArrayBuffer for a PDF, text for the rest; both fit `new Blob([data], { type })`. */
+export interface BlueTranscriptFile {
+  /** Its name with its extension, as Blue names it. */
+  fileName: string;
+  /** Its media type: "application/pdf", "text/markdown" or "text/plain". */
+  type: string;
+  data: ArrayBuffer | string;
+}
+
+/** The name in a Content-Disposition ('attachment; filename="chat.pdf"'), never a path. */
+function fileNameOf(disposition: string | null | undefined): string | undefined {
+  const name = /filename="?([^";]+)"?/i.exec(disposition ?? '')?.[1]?.split(/[\\/]/).pop()?.trim();
+  return name || undefined;
+}
+
 export type Logger = { log: (...args: any[]) => void; warn: (...args: any[]) => void };
 
 export class BlueTransport {
@@ -252,6 +270,30 @@ export class BlueTransport {
    * (undefined when empty); rejects with a BlueError in §1.2's words, never sending it again.
    */
   async request<T = any>(method: string, path: string, request: BlueRequest): Promise<T> {
+    const { response, body: text } = await this.call(method, path, request, async (r) => (await r.text().catch(() => '')) as string);
+    if (!response.ok) throw this.refused(response, text, request);
+    if (!text) return undefined as T;
+    try {
+      return JSON.parse(text) as T;
+    } catch (_) {
+      throw blueError(WORDS.couldntAnswer, { status: response.status, statusText: response.statusText });
+    }
+  }
+
+  /** A file of Blue's (GET), named and typed by its answer's headers: a PDF as bytes, anything else as text. */
+  async download(path: string, request: BlueRequest): Promise<BlueTranscriptFile> {
+    const typeOf = (r: any) => String(r.headers?.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    const { response, body } = await this.call('GET', path, request, async (r): Promise<ArrayBuffer | string> =>
+      r.ok && typeOf(r) === 'application/pdf' ? r.arrayBuffer() : r.text()
+    );
+    if (!response.ok) throw this.refused(response, typeof body === 'string' ? body : '', request);
+    const type = typeOf(response) || 'text/plain';
+    const extension = type === 'application/pdf' ? 'pdf' : type === 'text/markdown' ? 'md' : 'txt';
+    return { fileName: fileNameOf(response.headers?.get('content-disposition')) ?? `chat.${extension}`, type, data: body };
+  }
+
+  /** One call and its answer's body, read by `read` within the call's time; a failure to reach Blue in §1.2's words. */
+  private async call<T>(method: string, path: string, request: BlueRequest, read: (response: any) => Promise<T>): Promise<{ response: any; body: T }> {
     if (this.disposed) throw new Error(DISPOSED);
     const fetchImpl = this.fetchImpl;
     if (!fetchImpl) throw blueError(WORDS.couldntAnswer);
@@ -271,8 +313,7 @@ export class BlueTransport {
         credentials: 'omit',
         signal: controller?.signal,
       });
-      const text: string = await response.text().catch(() => '');
-      return { response, text };
+      return { response, body: await read(response) };
     })();
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
@@ -282,7 +323,7 @@ export class BlueTransport {
       }, request.timeoutMs ?? CALL_MS);
     });
 
-    let answered: { response: any; text: string };
+    let answered: { response: any; body: T };
     try {
       answered = await Promise.race([call, deadline]);
     } catch (_) {
@@ -295,17 +336,8 @@ export class BlueTransport {
       this.inFlight.delete(handle);
     }
 
-    const { response, text } = answered;
-    this.logger.log(`Blue ${method} ${path}: ${response.status}`);
-    if (response.ok) {
-      if (!text) return undefined as T;
-      try {
-        return JSON.parse(text) as T;
-      } catch (_) {
-        throw blueError(WORDS.couldntAnswer, { status: response.status, statusText: response.statusText });
-      }
-    }
-    throw this.refused(response, text, request);
+    this.logger.log(`Blue ${method} ${path}: ${answered.response.status}`);
+    return answered;
   }
 
   /** A refusal as a BlueError, with the developer's console line when the key was refused. */

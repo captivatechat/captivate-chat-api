@@ -80,6 +80,8 @@ export const SETUP_WORDS = {
   fileManagerKey: 'Use conversation.fileManager with a key for your app.',
   /** sendAction's send on a link offer (gaps G5): a link opens in the browser. */
   linkOffer: "This offer is a link: open its link.url in the browser. There's nothing to send.",
+  /** downloadTranscript with another format. */
+  transcriptFormat: "downloadTranscript takes 'pdf' or 'md'.",
   /** options.draws with a word it doesn't take (sdk-parity spec §3.1). */
   draws: "options.draws takes 'visuals', 'layout' and 'form-kinds'.",
 } as const;
@@ -90,6 +92,8 @@ export const NOT_HERE = {
   // first-channels-dotnet-spec §1.2's words, offered to this library too (dotnet own choice 85).
   longerTimeToLive: "Files sent in a chat are kept with it for 90 days here. A longer time isn't available.",
   editing: "Editing a message isn't available here.",
+  /** With one of Captivate's own keys. */
+  downloading: 'Downloading a chat needs a key from Blue.',
 } as const;
 
 /** Written to the console once, for the developer. */
