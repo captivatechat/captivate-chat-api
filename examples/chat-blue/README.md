@@ -3,25 +3,26 @@
 A one-page web chat that talks to a bot published in Vienna Blue, through this library's Blue mode (a key for your app, `vba_…`). It shows:
 
 - the answer while it's written (a yellow bubble that grows, then turns grey when the answer is done);
-- the answer's sources, numbered as the `[n]` markers in it;
+- the answer's sources, listed under it;
 - quick replies as buttons (the bot's starter questions after its greeting, and set answers when it asks something);
 - with `draws: ['visuals', 'layout']` turned on: the answer's direct answer in a tinted box, 2 or 3 questions to ask next as chips under the newest answer (gone once the next message goes), and the bot's tables, cards, steps, plan cards, places, videos and diagrams, drawn in `visuals.js` as plain page elements;
 - **Stop**, which stops the answer being written;
 - **Test reconnect**, which asks a question, cuts the connection at the answer's first words (as a lost network would) and shows the library reading the answer back from Blue, once, without sending the question again;
-- the user's conversations, newest first, each opening with its messages read back.
+- the user's conversations, newest first, each opening with its messages read back. After a reload they are in the list again.
+
+It draws no forms. The page registers no `onActionReceived`, so the bot asks in the chat or gives its by-hand words instead, and a form still open in a conversation started by another app isn't drawn here. The library's README, "Who the customer is, forms and quick replies", says how to draw one.
 
 The log under the chat says what the library did at each step.
 
 ## Run it
 
-1. **Install Node.js 20.15 or later** (`node --version` to check). The page uses the library's built file in `dist`, and the small server uses Node alone. Until the release that brings `draws`, build the library first from its folder (`npm install`, then `npm run build`); the page says so if `dist` is older.
+1. **Install Node.js 20.15.1 or later** (`node --version` to check) and get this repository: `git clone https://github.com/captivatechat/captivate-chat-api.git`. Nothing else: the page uses the library's built file in `dist`, and the small server uses Node alone. If you change the library, run `npm install`, then `npm run build`.
 
-2. **Get a key for your app** (skip this on Lance's laptop: the dev key for the knowledge base "Serene test 10 Nov SDK" is already in `C:\Users\delva\.claude\secrets\blue-sdk-dev.env`, with `http://localhost:5173` listed on it).
-   1. Sign in to Blue (dev: https://vienna-blue.dev.captivatechat.ai) and open a knowledge base whose bot is published.
-   2. Turn on developer mode: tap the Vienna Blue logo, top left, 7 times. (Until "Your own app" is on for everyone, it shows only in developer mode.)
-   3. Open **Channels** in the sidebar. Under **Your own app**, press **Make a key for my app**.
-   4. Under **Where it can run**, type `http://localhost:5173` and press **Add**.
-   5. Press **Copy the key**.
+2. **Get a key for your app.**
+   1. Sign in to Blue (https://vienna.captivatechat.ai) and open a knowledge base whose bot is published.
+   2. Open **Share** in the sidebar. Under **Your own app**, press **Make a key for my app**.
+   3. Under **Where it can run**, type `http://localhost:5173` and press **Add**.
+   4. Press **Copy the key**.
 
 3. **Put the key in a file.** Make `examples/chat-blue/.env` (copy `.env.example` beside it) holding one line:
 
@@ -29,19 +30,13 @@ The log under the chat says what the library did at each step.
    BLUE_APP_KEY=vba_paste_your_key_here
    ```
 
-   The file is ignored by git. To use a key file kept somewhere else, set `KEY_FILE` instead (step 4).
+   The file is ignored by git. To use a key file kept somewhere else, set the environment variable `KEY_FILE` to its path.
 
 4. **Start it** from the library's folder:
 
-   ```powershell
-   cd C:\Users\delva\captivate\captivate-chat-api-blue-mode
-   node examples\serve.mjs chat-blue
-   ```
-
-   Or, with the key file kept elsewhere (PowerShell):
-
-   ```powershell
-   $env:KEY_FILE = "$HOME\.claude\secrets\blue-sdk-dev.env"; node examples\serve.mjs chat-blue
+   ```bash
+   cd captivate-chat-api
+   node examples/serve.mjs chat-blue
    ```
 
    It prints `chat-blue is running: open http://localhost:5173 (Ctrl+C stops it)`.
@@ -50,8 +45,8 @@ The log under the chat says what the library did at each step.
 
 ## What success looks like
 
-1. The header says **Ready · Blue mode (dev)**.
-2. Press **New conversation**: the bot's greeting appears (for "Serene test 10 Nov SDK", "Hi! How can I help?") with up to three starter questions as buttons.
+1. The header says **Ready · Blue mode (prod)**.
+2. Press **New conversation**: the bot's greeting appears with up to three starter questions as buttons.
 3. Press a starter question: a yellow bubble grows while the answer is written, then turns grey with **Sources** under it.
 4. Ask for something long ("Give me every price and return rule, item by item") and press **Stop**: the answer ends with *Stopped.*
 5. Press **Test reconnect**: the chat says "The connection was cut. The library reads the answer back from Blue…", then "Recovered: the whole answer was read back, once.", and the log says `Test: recovered in … s, the answer came once`.
@@ -73,12 +68,12 @@ Everything the bot writes is set as text (`textContent`), never as HTML; links o
 
 ## Settings
 
-- `MODE=prod` in the `.env` file talks to Blue's production backend; the default, `dev`, talks to `https://vienna-blue-backend.dev.captivat.io`. The key must come from the same deployment.
+- The page talks to the live Blue. Put `MODE=dev` in the `.env` file only for a key made on Blue's dev site: a key works only with the Blue it was made on.
 - The user ID box names whose conversations these are. The page remembers it in this browser, and the library keeps that user's secret here too, so the list is this browser's.
 
 ## If something is wrong
 
-- **"This app can't reach its assistant right now."** Blue refused the key: check the key is turned on in Channels, that `http://localhost:5173` is listed under "Where it can run", and that the page was opened at `http://localhost:5173`.
+- **"This app can't reach its assistant right now."** Blue refused the key: check the key is turned on, on the Share page, that `http://localhost:5173` is listed under "Where it can run", and that the page was opened at `http://localhost:5173`. A key made on Blue's dev site needs `MODE=dev` in the `.env` file.
 - **"No key found."** when starting: the `.env` file is missing or its line isn't `BLUE_APP_KEY=…`.
 - **The page says it needs a key that starts with vba_**: a website key (`vbw_`) or a server key (`vbk_`) was used. Server keys belong on a server, never in a page.
 

@@ -10,11 +10,13 @@ Install the package using npm:
 npm install captivate-chat-api
 ```
 
+On Node.js it needs version 20.15.1 or later. For a page without a bundler, see [With a script tag](#with-a-script-tag).
+
 ## What's New
 
 ### Choose the AI and how carefully (v7.3.0)
 
-Blue mode apps can offer the choices the website chat has. `api.getChoices()` lists the AIs the bot lets people pick, each with its `levels` (how carefully it answers, as plain words) and `defaultLevel`; it is `[]` when the bot offers nothing. `conversation.sendMessage(text, { model, level })` sends the pick: the model is kept by the library for the conversation, the level goes with each message that gives one. Three new listeners, `onModelGone`, `onAnsweredBy` and `onLevelLimited`, say what the choice did, and `getModelChoice()` reads what the conversation keeps. The words `models` and `levels` are added to a send's `accepts` only while you have registered a listener that needs them, so an app that uses none of this sends and gets exactly 7.2.0's. Core's keys are unchanged. See [Choose the AI and how carefully](#choose-the-ai-and-how-carefully).
+Blue mode apps can offer the choices the website chat has. `api.getChoices()` lists the AIs the bot lets people pick, each with its `levels` (how carefully it answers, as plain words) and `defaultLevel`; it is `[]` when the bot offers nothing. `conversation.sendMessage(text, { model, level })` sends the pick: the model is kept by the library for the conversation, the level goes with each message that gives one. Three new listeners, `onModelGone`, `onAnsweredBy` and `onLevelLimited`, say what the choice did, and `getModelChoice()` reads what the conversation keeps. The words `models` and `levels` are added to a send's `accepts` only while you have registered a listener that needs them, so without one of them a send asks for nothing new. Core's keys are unchanged. See [Choose the AI and how carefully](#choose-the-ai-and-how-carefully).
 
 ### A chat opened again (v7.3.0)
 
@@ -45,7 +47,7 @@ With `draws` left off, every request, callback and text is 7.1.2's but one: `onS
 Four more things are put right, each one back as 7.0.0 had it or as this README says:
 
 - **`off()` works on a core key.** `off('bot_message', callback)` removes the callback you gave `onMessage()` (and with it the same call's live chat and error listeners); `off('action', …)`, `off('conversation_update', …)` and `off('general_error', …)` do the same for `onActionReceived()`, `onConversationUpdate()` and `onError()`. Before, it removed nothing.
-- **A reply goes to the conversation it's for.** A reply that carries its conversation's ID goes to that conversation alone. Captivate's gateway doesn't put the ID in its replies yet, so a reply without one goes to the conversation that last sent a message or an action on the instance, or that `createConversation()` just started, so the bot-first greeting reaches the new chat. Listing, opening a conversation and reconnecting don't change which one that is. Apps that show one chat at a time need no change for the bot's replies to what the user sends: they reach the open chat as on 7.0.0, and it no longer goes quiet when the app lists or opens other chats in the background. A live agent's message reaches the chat that last sent, so a chat opened from the list shows its agent's messages once the user writes there. In 7.1.0 every open conversation heard every reply.
+- **A reply goes to the conversation it's for.** A reply that carries its conversation's ID goes to that conversation alone. A reply without one goes to the conversation that last sent a message or an action on the instance, or that `createConversation()` just started, so the bot-first greeting reaches the new chat. Listing, opening a conversation and reconnecting don't change which one that is. Apps that show one chat at a time need no change for the bot's replies to what the user sends: they reach the open chat as on 7.0.0, and it no longer goes quiet when the app lists or opens other chats in the background. A live agent's message without an ID reaches the chat that last sent, so a chat opened from the list shows such messages once the user writes there. In 7.1.0 every open conversation heard every reply.
 - **`deleteUserConversations(userId)` leaves your conversations as they are.** In 7.1.0 it also stopped every conversation of the instance hearing replies, other users' included.
 - **A failed request's message is 7.0.0's again**, for example "Failed to send message via HTTP: HTTP request failed: 500 Internal Server Error", without the server's own words, which an app might show to its users. They are on `error.body`, and the status on `error.status`.
 
@@ -215,7 +217,7 @@ If you wrote a workaround for the timeout-on-success bug (watching the raw socke
 
 ### Upgrading to 7.3.0
 
-From 7.2.0, nothing to change: nothing is sent or shown until you call `getChoices()`, pass `model` or `level` to `sendMessage`, or register `onModelGone`, `onAnsweredBy` or `onLevelLimited` ([What's New](#choose-the-ai-and-how-carefully-v730)). Earlier versions: follow the steps below to 7.2.0; 7.3.0 adds nothing else to them.
+From 7.2.0, nothing to change in your code. Choosing the AI is off until you call `getChoices()`, pass `model` or `level` to `sendMessage`, or register `onModelGone`, `onAnsweredBy` or `onLevelLimited` ([What's New](#choose-the-ai-and-how-carefully-v730)). Two things work by themselves: with a server key, a `language` in a conversation's metadata now reaches the bot, and while a chat stays open the links of the customer's files renew themselves. Earlier versions: follow the steps below to 7.2.0; 7.3.0 adds nothing else to them.
 
 ### Upgrading to 7.2.0
 
@@ -245,7 +247,7 @@ Compared with 7.0.0's published type declarations, 7.1.0's public API only adds.
 | `main` in package.json | the browser file | the Node build, for Node; browsers, React Native and bundlers for them keep the browser file through `browser` |
 | files in the package | the source, `index.html` and test pages as well | `dist`, this README and the licence only: import `captivate-chat-api`, not a path into its source |
 | dependencies | `ws` and `react-native-websocket` (which the library never used) | `ws` |
-| Node | no limit stated | 20.15 and later |
+| Node | 20.15.1 and later | the same |
 
 From 6.x there are two more differences, both made in 7.0.0: the static `CaptivateChatFileManager.setTimeToLive(apiKey, conversationId, days)` is gone (call `conversation.setTimeToLive(days)`), and `Conversation.updateSocket(...)` is gone (the library re-binds conversations itself after a reconnect).
 
@@ -310,7 +312,21 @@ The same library talks to a Vienna Blue bot when it is given a key for your app 
 const api = await CaptivateChatAPI.create('vba_…', 'prod');
 ```
 
+In a browser or React Native app, write the key itself in the code, as here: a key for your app is made to be in a page or an app.
+
 In Blue mode no socket is opened: `connect()` and `reconnect()` resolve at once, `isSocketActive()` is true until `dispose()`, and `getSocket()` and `getSocketId()` return `null`. Each call is one HTTPS request to Blue, which waits at most 30 seconds (an answer being written has its own time).
+
+### With a script tag
+
+Without a bundler, load the built file with a script tag. It puts every export on `window` (`CaptivateChatAPI`, `leadSplit`, `isBlueKey` and the rest), so no `import` is needed. Use them in a module script after the tag:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/captivate-chat-api@7.3.0/dist/captivate-chat-api.js"></script>
+<script type="module">
+  const api = await CaptivateChatAPI.create('vba_…', 'prod');
+  const conversation = await api.createConversation('user-1');
+</script>
+```
 
 ### Keys
 
@@ -345,8 +361,8 @@ An answer comes back while it is written, as one line of JSON an event. How the 
 
 | Runtime | How it reads | The answer while it's written |
 |---|---|---|
-| Browsers, Electron (its windows and its main process, with Node's `fetch` or `options.fetch: net.fetch`), Node 20.15 and later, Deno, Bun; React Native with `expo/fetch` (Expo SDK 52 and later) passed as `options.fetch` | `fetch` and its response's body | Yes |
-| React Native's own `fetch`, Capacitor, older browsers | `XMLHttpRequest` | Yes |
+| Browsers, Electron (its windows and its main process, with Node's `fetch` or `options.fetch: net.fetch`), Capacitor, Node 20.15.1 and later, Deno, Bun; React Native with `expo/fetch` (Expo SDK 52 and later) passed as `options.fetch` | `fetch` and its response's body | Yes |
+| React Native's own `fetch`, older browsers | `XMLHttpRequest` | Yes |
 | Anything else | `fetch`, the response read whole | No: the same events, all at the end |
 
 `options.stream` (`"fetch"`, `"xhr"` or `"whole"`) overrides the pick. Where `TextDecoder` is missing (Hermes), the library decodes the bytes itself. The answer shows while it's written only when the bot's AI writes it that way too: an organization's own AI that doesn't stream gives the whole answer at the end, whichever way it is read.
@@ -370,15 +386,18 @@ The connection counts as cut when its headers don't come within 30 seconds, when
   ```javascript
   import AsyncStorage from '@react-native-async-storage/async-storage';
   import * as Crypto from 'expo-crypto';
+  import { AppState } from 'react-native';
+  import { CaptivateChatAPI } from 'captivate-chat-api';
 
   const api = await CaptivateChatAPI.create('vba_…', 'prod', {
     storage: AsyncStorage,
     randomValues: (bytes) => Crypto.getRandomValues(bytes),
   });
+  const conversation = await api.createConversation('user-1');
   AppState.addEventListener('change', (state) => { if (state === 'active') conversation.resume(); });
   ```
 
-  Phones behind one carrier address share that address's limits (below). `examples/react-native` is a one-screen Expo app that does all of this.
+  Phones behind one carrier address share that address's limits (below). `examples/react-native`, in the package's repository, is a one-screen Expo app that does this.
 - **A server** sending for its users uses a server key: see [On your own server](#on-your-own-server). An app key there would count every user as one address.
 
 ### Answers
@@ -412,7 +431,7 @@ await conversation.sendMessage('Where is my order?');
 ```typescript
 const conversation = await api.createConversation('user-1', {}, { conversation_title: 'Orders' }, 'bot-first');
 const { conversations, pagination } = await api.getUserConversations({ userId: 'user-1', pagination: { page: 1, limit: 20 } });
-api.forgetUser('user-1');                                            // at sign-out
+api.forgetUser('user-1');                                            // at sign-out on a shared device: see below
 ```
 
 **The user's secret.** Blue never ties a user's conversations to their ID (often an email address): each user gets a secret, which every call about their conversations carries. By default it is made on the user's first conversation and kept on the device, per key and user, in `options.storage`, else `localStorage`, else memory (Electron's main process and React Native without a store lose the list when they restart). Its name holds a hash of the user's ID, never the ID. So a user has one list on each device. For one list on every device, give `options.userSecret(userId)`, which asks your own server for the user's secret. A good secret is `base64url(HMAC-SHA256(key, "vba-user:" + userId))`, made with a key your server keeps for this alone, never the app key's signing key, so a new signing key leaves every list as it was. Two rules:
@@ -420,7 +439,9 @@ api.forgetUser('user-1');                                            // at sign-
 - Your server gives a user's secret only to that user, signed in. An endpoint that answers for any ID is the same as trusting whatever ID an app sends.
 - A secret anyone can work out from the ID, such as a plain hash of it, is no secret.
 
-The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anything else is refused: "options.userSecret must give a secret of 43 to 128 letters, digits, - or _ (base64url)." Call `api.forgetUser(userId)` when the user signs out: the secret kept on the device and the user's handles go.
+The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anything else is refused: "options.userSecret must give a secret of 43 to 128 letters, digits, - or _ (base64url)." Call `api.forgetUser(userId)` when the user signs out of a device other people use: the secret kept on the device and the user's handles go. After it the user starts with an empty list on this device, also when they sign in again, because the secret that opened their earlier conversations is gone. With `options.userSecret`, which gives the user's secret from your own server, their list comes back when they sign in.
+
+**How long chats are kept.** Blue keeps a conversation and its messages for 90 days after its last message, and each file for 90 days after it was sent. After that the conversation is no longer in the list, and a call on it is refused with status `404`. Keep your own copy of what you need for longer: `getTranscript()` and `downloadTranscript()` give the messages.
 
 **What each call does:**
 
@@ -429,7 +450,7 @@ The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anythin
 - `getUserConversations(userId | { userId, pagination })` lists the user's conversations, most recently active first, up to 50 a page, with core's `pagination` (`page`, `pageSize`, `total`, `totalPages`, `hasNextPage`, `hasPrevPage`). Each conversation's `metadata.channelMetadata` holds `conversationCreatedAt`, `conversationUpdatedAt`, `lastChatMessage`, `preview` and `custom`, the metadata Blue keeps. Filters and searches aren't available: they are left out, with one console warning. A user with no secret on this device has none.
 - `deleteUserConversations(userId)` deletes all of the user's conversations, and resolves `{ deleted, busy }`: one still answering stays, counted in `busy`. `conversation.delete()` deletes one, refused with "This conversation is still answering. Try again in a moment." while it answers. A delete is a delete: `softDelete` is ignored.
 - `conversation.getMetadata()` gives core's shape, `channelMetadata` where apps on 7.0 read it (`event.event_payload.content.channelMetadata`, `metadata.event.event_payload.content.channelMetadata`, `metadata.channelMetadata` and `channelMetadata`), read from Blue only when the handle doesn't already know it. `conversation.setMetadata(metadata)` changes what Blue keeps a top-level key at a time (a `null` removes one), never sending `user_id` or `user_token`; a call of only those (a sign-in) sends nothing.
-- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped?, spoken?, offline?, offer?, submission?, offerResult?, visuals?, lead?, next? }`, `sender` and `from` `'user'` or `'bot'`. The last three come only with `draws`, and each field with a `?` only when there is something to give (see [Opening a chat again](#opening-a-chat-again) and [Read-back](#tables-cards-and-suggested-questions)).
+- `conversation.getTranscript()` gives the conversation's messages as `{ message_id, sender, from, content, text, sources, timestamp, createdAt, files?, stopped?, spoken?, offline?, offer?, submission?, offerResult?, visuals?, lead?, next?, limited? }`, `sender` and `from` `'user'` or `'bot'`. `visuals`, `lead` and `next` come only with `draws`, `limited` only while you have an `onLevelLimited` listener, and each field with a `?` only when there is something to give (see [Opening a chat again](#opening-a-chat-again) and [Read-back](#tables-cards-and-suggested-questions)).
 - `conversation.downloadTranscript(format)` gives the conversation as a file, `{ fileName, type, data }`: `'pdf'` (the default) or `'md'` for Markdown. `data` is an `ArrayBuffer` for a PDF and text for the rest. A PDF Blue can't make (letters its font lacks, too many asked for at once) comes as a text file instead, never as an error, so save it under its own `fileName`:
 
   ```javascript
@@ -441,14 +462,15 @@ The library checks only its form: 43 to 128 letters, digits, `-` or `_`. Anythin
   ```
 
   On React Native use `'md'`, or a `fetch` whose answers have `arrayBuffer()` (`expo/fetch`) for a PDF.
-- Not in Blue mode: `setPrivateMetadata` sends nothing (one warning: "Blue mode doesn't keep private metadata, so it wasn't sent."); `setTimeToLive(90)` resolves, since files sent in a chat are kept with it for 90 days, and any other number is refused with status `501`; `editMessage` is refused with status `501`, "Editing a message isn't available here."; `CaptivateChatManager` refuses Blue's keys: "Use one CaptivateChatAPI for each app key. CaptivateChatManager is for Captivate's own keys."
+- Not in Blue mode: `setPrivateMetadata` sends nothing (one warning: "Blue mode doesn't keep private metadata, so it wasn't sent."); `setTimeToLive(90)` resolves, since files sent in a chat are kept for 90 days, and any other number is refused with status `501`; `editMessage` is refused with status `501`, "Editing a message isn't available here."; `CaptivateChatManager` refuses Blue's keys: "Use one CaptivateChatAPI for each app key. CaptivateChatManager is for Captivate's own keys."
 
 ### Who the customer is, forms and quick replies
 
 ```typescript
 const conversation = await api.createConversation('user-1', {}, { user_id: 'C-1042', user_token: tokenFromYourServer, order_number: 'A-1001' });
-conversation.onActionReceived(([{ id, data }]) => showForm(id, data));    // the bot's forms, look-ups and links
-await conversation.sendAction(id, { choice: 'send', values: { email: 'sam@example.com' } });
+conversation.onActionReceived(([{ id, data }]) => {                      // the bot's forms, look-ups and links
+  showForm(data, (values) => conversation.sendAction(id, { choice: 'send', values }));   // values: { email: 'sam@example.com' }
+});
 await conversation.setMetadata({ user_id: null });                        // at sign-out
 ```
 
@@ -463,11 +485,30 @@ await conversation.setMetadata({ user_id: null });                        // at 
 
 **Forms.** While an `onActionReceived` listener is registered, the bot may offer a form under an answer: the listener gets `[{ id, data }]`, `data` the offer as Blue sends it (`kind`, `title`, `intro`, `fields`, `consent`, `sendLabel`, `cancelLabel`, `lookUp`, `link`), and `onAnswer`'s `offer` holds it too. Without the listener the bot gives its by-hand words instead, or asks a look-up's details in the chat. Draw the fields, then send them:
 
-- `sendAction(id, { choice: 'send', values })` sends the form (`choice: 'cancel'` closes it). `values` are by field name, as text: numbers go as their digits, `true` and `false` as "yes" and "no"; anything else is refused before sending. The bot's reply comes to `onMessage` as one message, and to `onAnswer` as `{ text, sources: [], offer }`, `offer` the press's own answer.
+- `sendAction(id, { choice: 'send', values })` sends the form (`choice: 'cancel'` closes it). `values` are by field `name`: text, numbers (sent as their digits), `true` and `false` (sent as "yes" and "no") and, with `'form-kinds'` in `draws`, a list of picks for a `multi_choice` field. Anything else is refused before sending, and so is a list without `'form-kinds'`. The bot's reply comes to `onMessage` as one message, and to `onAnswer` as `{ text, sources: [], offer }`, `offer` the press's own answer.
 - A look-up (`lookUp: true`) answers with what it found: its rows come as lines of the same message ("Status: Shipped"), before the bot's words. The rows are Markdown too, with a `\` before a mark in a value ("Order: ORD\_1042"): draw them as Markdown. When it found nothing, or couldn't check, its words for the customer are the message ("I couldn't find that. Check the details and press Check again."), so label its button with the offer's `sendLabel`, which is "Check".
 - A link (`kind: 'link'`) opens in the browser: open `link.url`, its `params` filled from the fields. There's nothing to send, so `sendAction` with `'send'` on it is refused before sending: "This offer is a link: open its link.url in the browser. There's nothing to send."
 - A refused press rejects, and goes to `onError`, in words the user can see: "Sign in again in the app, then try once more." when the look-up needs a signed-in customer; "This can't be done any more. Ask again in the chat." when the form has closed; "That form can't be sent like that. Check it and try again." with the refused fields' names in `error.fields` and what is wrong with each in `error.fieldWords` (`{ email: 'Please enter an email address, like name@example.com.' }`), to show beside its box; "You've sent this a few times already. Please try again later." with `error.retryAfter`. When a form has closed, look-ups are switched off or a limit was reached, `error.customerWords` holds the bot's own sentence, with the business's advice on what to do instead when it gave some: show it in place of `errorDesc`. `onError` gets the same `code`, `fields`, `fieldWords` and `customerWords`.
 - An id that isn't one of the bot's offers sends nothing, with one console warning: "That action isn't one of the bot's forms, so nothing was sent."
+
+**The fields.** Each has a `name`, a `label`, a `kind` and `required`, and sometimes a `value` to start with.
+
+| Field `kind` | What to draw | What to send |
+|---|---|---|
+| `text` | A one-line box | Text, at most 200 characters |
+| `long_text` | A box of several lines | Text, at most 2,000 characters |
+| `email` | An email box | An address, such as `'sam@example.com'` |
+| `phone` | A phone box | The number as typed, 7 to 20 digits |
+| `number` | A number box | `12.5` or `'12.5'` |
+| `date` | A date picker | `'2026-11-14'` |
+| `choice` | One pick from `options` | The option's text, exactly as given |
+| `yes_no` | Yes and No | `true` or `false`, or `'yes'` or `'no'` |
+| `date_time`, with `'form-kinds'` | A date and time picker, such as `<input type="datetime-local">` | `'2026-11-14T10:00'`, the time as the customer picked it. `isDateTimeValue(value)` (exported) checks one |
+| `multi_choice`, with `'form-kinds'` | Several picks from `options`, at most `max` (all of them when it is missing) | A list of the options' texts: `['Folding bike', 'Gravel bike']` |
+| `stepper`, with `'form-kinds'` | A whole number with − and + buttons, from `min` to `max` by `step` (1, 10 and 1 when missing) | `3` or `'3'` |
+| `rating`, with `'form-kinds'` | 1 to 5 stars | `4` or `'4'` |
+
+The last four come only with `'form-kinds'` in `draws`. Without it they come as `text`, `number` or `choice` fields, so an app that draws the first eight kinds can show every form. An address comes as `text`. Leave a field that isn't `required` out of `values`, or send `''`, when the customer left it empty.
 
 **Quick replies.** When the bot asks something with set answers ("Yes, send it", "No, cancel"), `onAnswer`'s `choices` holds them: show them as buttons, and send the one pressed as a message, `sendMessage(choice)`. An app without `onAnswer` shows none, and its users type the reply.
 
@@ -493,14 +534,16 @@ async function show() {
 A Blue bot can show more than words: its direct answer in a box, two or three questions to ask next, and a table, a few cards, steps, plan cards, a place, a video or a diagram under an answer. Your app turns on what it draws; until it does, every request, callback and text is as before.
 
 ```typescript
+import { CaptivateChatAPI, leadSplit } from 'captivate-chat-api';
+
 const api = await CaptivateChatAPI.create('vba_…', 'prod', { draws: ['visuals', 'layout'] });
 api.configure({ draws: ['layout'] });   // later: every conversation of this instance, from its next send
 
 conversation.onDelta((draft, { reset, lead }) => showDraft(draft, lead));
 conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
   showAnswer(lead ? leadSplit(text) : { lead: '', rest: text });
-  showChips(next);                       // [] when there are none
-  for (const visual of visuals) draw(visual);
+  showChips(next ?? []);                 // [] when there are none
+  for (const visual of visuals ?? []) draw(visual);
 });
 ```
 
@@ -540,7 +583,7 @@ conversation.onAnswer(({ text, sources, lead, next, visuals }) => {
 
 **Read-back.** `getTranscript()` asks for the same `draws`: an answer gains `visuals` when it has any, `lead` when true, and the newest answer `next` when it has any. Unlike `onAnswer`'s, these keys are left out rather than empty, so read them as `entry.visuals ?? []` and `entry.next ?? []`. That `next` sits on the last assistant message even when a customer's message follows it, so draw its chips only when that answer is the very last message, as the examples do. Its `text` follows the rule above. An answer read back after a dropped connection or behind another device's answer comes with its `visuals`, `lead` and `next` too. `renumber(text, sources, keep, visuals)` renumbers every `cite` with the sources, for an app that shows only some of them.
 
-`examples/chat-blue` draws all of this as plain page elements.
+`examples/chat-blue`, in the package's repository, draws the box, the questions and every visual as plain page elements. It draws no form.
 
 ### Choose the AI and how carefully
 
@@ -553,21 +596,21 @@ const choices = await api.getChoices();
 //    defaultLevel?: 'low' }, ...]   -- [] when the bot offers nothing (or the server is older than this call)
 
 const conversation = await api.createConversation('user-1');
-conversation.onAnsweredBy(({ displayName, mark }) => showLogo(mark, displayName)); // who answered
+conversation.onAnsweredBy(({ displayName, mark }) => showLogo(mark, displayName)); // who answered in place of the AI picked
 conversation.onModelGone(() => say('That AI is not available now; the usual one answered.'));
 conversation.onLevelLimited(({ why }) => say(why === 'day' ? "Today's limit on careful answers is used." : 'This chat reached its limit on careful answers.'));
 
 // model: kept for this conversation (the bot reads it on the first message).
 // level: goes with this message and stays for the next ones; null goes back to the usual level.
-await conversation.sendMessage('How much is Plus?', { model: choices[0].key, level: 'high' });
+await conversation.sendMessage('How much is Plus?', { model: choices[0]?.key, level: 'high' });
 await conversation.sendMessage('And Basic?', { level: null });
 ```
 
 - **Show `word`, send `value`.** A level's `word` is plain ("Think harder"); `value` is what you pass as `level`. The values are typed as `BlueLevel` (`'none'`, `'minimal'`, `'low'`, `'medium'`, `'high'`, `'xhigh'`, `'max'`); a customer's pick goes up to `'high'`, and a newer backend's value passes through.
 - **Never an error.** A model or level the bot doesn't offer is dropped by the backend, and the usual AI and level answer. `onModelGone` says a picked AI could not answer; `onLevelLimited` says a limit on high levels made the answer use the AI's usual level (`why` is `'chat'` or `'day'`).
 - **`onAnsweredBy`** gives `{ displayName, mark }` (`mark` is `'google'`, `'claude'`, `'openai'` or `'plain'`) when Blue's AI answered in place of the AI picked and the bot shows real AI names; it is not sent on a normal answer. The three events come at the end of the answer, after `onMessage` and before `onAnswer`.
-- **Asking for the events.** Registering `onModelGone` or `onAnsweredBy` adds `models` to the send's `accepts`, and `onLevelLimited` adds `levels`; with neither, the body is 7.2.0's, and an older server that doesn't know the words sends none of these events.
-- **Reading back.** `getTranscript()` gives `limited` (`'chat'` or `'day'`) on an answer a limit changed. `conversation.getModelChoice()` gives `{ model, levelWord }`: the key the conversation keeps and the plain word of its level now, each only when the customer picked one.
+- **Asking for the events.** Registering `onModelGone` or `onAnsweredBy` adds `models` to the send's `accepts`, and `onLevelLimited` adds `levels`. Without them neither word is sent. An older server that doesn't know the words sends none of these events.
+- **Reading back.** While you have an `onLevelLimited` listener, `getTranscript()` gives `limited` (`'chat'` or `'day'`) on an answer a limit changed. Without the listener it leaves `limited` out. `conversation.getModelChoice()` gives `{ model, levelWord }`: the key the conversation keeps and the plain word of its level now, each only when the customer picked one.
 - **On a server key**, `getChoices()` names no user; the choices are the bot's own.
 
 ### Files
@@ -577,7 +620,7 @@ const files = await conversation.fileManager.createMultiple({ files: [photo, inv
 await conversation.sendMessage({ text: 'Here is the invoice', files });
 ```
 
-A key for your app always takes files. `conversation.fileManager.create({ file, fileName, fileType })`, `createFile` and `createMultiple` work as they do with core's keys and return the same types, but the file goes to Blue, which reads it on its server for this conversation alone (never into the bot's knowledge) and keeps it with the conversation for 90 days. Each file asks Blue for a place and is then sent there by the app itself, one file at a time; each file object gets `upload: { uploadId, expiresAt }`, and its `textContent.text` is empty. Pass the result, its `files`, or an array of file objects as `sendMessage`'s `files`, with or without `text`.
+A key for your app always takes files. `conversation.fileManager.create({ file, fileName, fileType })`, `createFile` and `createMultiple` work as they do with core's keys and return the same types, but the file goes to Blue, which reads it on its server for this conversation alone (never into the bot's knowledge) and keeps it with the conversation for 90 days after it was sent. Each file asks Blue for a place and is then sent there by the app itself, one file at a time; each file object gets `upload: { uploadId, expiresAt }`, and its `textContent.text` is empty. Pass the result, its `files`, or an array of file objects as `sendMessage`'s `files`, with or without `text`.
 
 - **What it takes:** pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files, by the file name's extension; 20 MB a file; 5 files with one message; 20 in a conversation. Each is checked before anything is sent, in words the user can see: "That file is empty. Choose another one.", "I can read pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files.", "A file can be at most 20 MB." and "You can send up to 5 files with one message." A conversation with its 20 files gives "This conversation can't take more files. Start a new conversation to send more."
 - **What it doesn't:** `storage: false` (a file Blue would read from your own URL) is refused: "This app can't send files." A file object that didn't come from `conversation.fileManager` is refused when sent: "A file you attached couldn't be found. Attach it again and send your message." `CaptivateChatFileManager.create`, `createFile` and `createMultiple` called with a Blue key are refused: "Use conversation.fileManager with a key for your app."
@@ -607,13 +650,14 @@ A server that talks to the bot for its own users (a web app's server routes, a s
 
 ```typescript
 // Once per server process: the key from the server's settings, never in a page, an app or a log.
-const api = await CaptivateChatAPI.create(process.env.BLUE_SERVER_KEY, 'prod');
+const api = await CaptivateChatAPI.create(process.env.BLUE_SERVER_KEY!, 'prod');
 
 // In each request, for its signed-in user:
 const conversation = conversationId
   ? api.getConversation(conversationId, user.id, { user_id: user.id })             // the user on every call, and who the customer is
   : await api.createConversation(user.id, {}, { user_id: user.id }, 'user-first');
 const answered = new Promise((resolve, reject) => { conversation.onAnswer(resolve); conversation.onError(reject); });
+answered.catch(() => {});                                                          // a refused message is thrown by sendMessage below as well
 conversation.onDelta((draft) => send({ draft }));                                  // the answer so far: replace, never append
 await conversation.sendMessage(text);                                              // resolves once the answer has begun
 send({ answer: await answered }); end();
@@ -627,7 +671,7 @@ send({ answer: await answered }); end();
 
 **The key is a secret.** Keep it in your server's settings, never in a web page, an app or a log, and keep the `Authorization` header out of your request logs and monitoring. The library never logs the key, the `Authorization` header or a user's ID, even with `setDebugMode(true)`: its lines name a key by its id alone. If the key gets out, press "Get a new key" on the Share page: the old key stops at once, and your users' conversations stay with the new one.
 
-**Where it runs.** Node 20.15 and later, Deno, Bun and Cloudflare Workers. The library refuses a server key where it can tell it isn't on a server: a web page, a browser worker, React Native and Electron (an Electron app, even its main process, uses a key for your app). A server passing on a browser's request must not copy the browser's `Origin`: Blue refuses any call with a server key that carries one.
+**Where it runs.** Node 20.15.1 and later, Deno, Bun and Cloudflare Workers. The library refuses a server key where it can tell it isn't on a server: a web page, a browser worker, React Native and Electron (an Electron app, even its main process, uses a key for your app). A server passing on a browser's request must not copy the browser's `Origin`: Blue refuses any call with a server key that carries one.
 
 **One instance, a handle per request.** Make one instance for the server and share it. It keeps nothing between requests, so one user's request never acts as another's and memory doesn't grow with your users:
 
@@ -682,9 +726,9 @@ document.addEventListener('visibilitychange', async () => {
 
 ## Known limits
 
-With a core key (Captivate's gateway, not Blue mode), two things the library can't fix on its own: each needs a change in the gateway or in core, and is with that team.
+With a core key (Captivate's gateway, not Blue mode), two things the library can't fix on its own: each needs a change in the gateway or in core.
 
-- **Messages that arrive without the user sending, and several conversations or users on one instance.** Captivate's gateway doesn't name the conversation in its replies yet, so a message that names none goes to the conversation that last sent a message or an action, or was just started. This covers the bot's replies when two conversations send and then wait at the same time (both replies go to the one that sent last), and messages nobody prompted, such as a live agent's: if the user sends in chat A and then opens chat B from the list, a live agent's message in B shows in A until the user writes in B. A server that serves several users through one instance (a core key) should keep one instance per user, or per conversation, so each reply has only one conversation to go to. Apps that show one chat at a time and whose live agents write only to the chat the user last wrote in aren't affected. Once the gateway names the conversation in its replies, each message goes to its own conversation with no change to your app.
+- **Messages that arrive without the user sending, and several conversations or users on one instance.** A message from Captivate's gateway that names its conversation goes to that conversation. One that names none goes to the conversation that last sent a message or an action, or was just started. For messages that name none, this matters in two cases. When two conversations send and then wait at the same time, both replies go to the one that sent last. And a message nobody prompted, such as a live agent's, goes to the chat that last sent: if the user sends in chat A and then opens chat B from the list, a live agent's message in B shows in A until the user writes in B. A server that serves several users through one instance (a core key) should keep one instance per user, or per conversation, so each reply has only one conversation to go to. Apps that show one chat at a time and whose live agents write only to the chat the user last wrote in aren't affected. Every message that does name its conversation is sorted by the library, with no change to your app.
 - **Deleting one conversation has no visible effect.** `conversation.delete()` (soft or hard) succeeds, but the conversation is still listed by `getUserConversations()` and its transcript can still be read. `deleteUserConversations(userId, { softDelete: false })` does remove a user's conversations.
 
 ## Usage
@@ -852,7 +896,7 @@ If the opener does arrive before your listener is attached, `getTranscript()` wi
 
 `type` is `'ai_agent'` for bot messages, `'human_agent'` for live chat, and `'error'` when the message could not be retrieved.
 
-`message` is passed on as the sender sent it: from the bot or a live agent, a list of parts, `[{ type: 'text', text: 'Hello!' }]`; for an error, a string such as `"[Error: Bot unavailable]"`. Its type is `MessageContent` (`MessagePart[] | string`). On a connection shared by several conversations, a reply that names its conversation goes to that one, and a reply that names none (Captivate's gateway names none yet) goes to the conversation that last sent a message or was just started (7.1.1; see [Known limits](#known-limits)).
+`message` is passed on as the sender sent it: from the bot or a live agent, a list of parts, `[{ type: 'text', text: 'Hello!' }]`; for an error, a string such as `"[Error: Bot unavailable]"`. Its type is `MessageContent` (`MessagePart[] | string`). On a connection shared by several conversations, a reply that names its conversation goes to that one, and a reply that names none goes to the conversation that last sent a message or was just started (7.1.1; see [Known limits](#known-limits)).
 
 ### File Handling with CaptivateChatFileManager
 
@@ -1429,7 +1473,7 @@ const api = new CaptivateChatAPI('YOUR_API_KEY', 'dev');
 
 The API supports the following environments:
 - **Browser**
-- **Node.js** (20.15 and later). Node loads `dist/captivate-chat-api.node.js` (package.json's `main`), which opens core's socket with the `ws` package on Node 20 and with Node's own WebSocket on Node 22 and later. Browsers, React Native and bundlers for them load `dist/captivate-chat-api.js` (`browser`). Requiring `dist/captivate-chat-api.js` by its path on Node 20 gives the browser file, where core mode can't connect. `require('captivate-chat-api')` and `import { CaptivateChatAPI } from 'captivate-chat-api'` (a `.mjs` file or `"type": "module"`) both load the Node build.
+- **Node.js** (20.15.1 and later). Node loads `dist/captivate-chat-api.node.js` (package.json's `main`), which opens core's socket with the `ws` package on Node 20 and with Node's own WebSocket on Node 22 and later. Browsers, React Native and bundlers for them load `dist/captivate-chat-api.js` (`browser`). Requiring `dist/captivate-chat-api.js` by its path on Node 20 gives the browser file, where core mode can't connect. `require('captivate-chat-api')` and `import { CaptivateChatAPI } from 'captivate-chat-api'` (a `.mjs` file or `"type": "module"`) both load the Node build.
 - **React Native**
 - **Electron** (its windows and its main process)
 
@@ -1473,7 +1517,7 @@ File-to-text conversion is handled by the external API endpoint:
   Reconnects and re-binds every cached conversation to the new socket. Respects `maxReconnectAttempts`. Prefer this over `dispose()` + `create()` for recovery.
 
 - **`isSocketActive(): boolean`**
-  Returns true if the socket is open. Synchronous.
+  With a core key, true while the socket is open and has its id. In Blue mode, which has no socket, true until `dispose()`. Synchronous.
 
 - **`getSocket(): WebSocket | null`** / **`getSocketId(): string | null`**
   Accessors for the current connection. Synchronous.
@@ -1490,11 +1534,19 @@ File-to-text conversion is handled by the external API endpoint:
 - **`getUserConversations(userIdOrOptions: string | { userId: string; filter?: object; search?: object; pagination?: { page?: string | number; limit?: string | number }; apiKeys?: string[] }): Promise<{ conversations: Conversation[]; pagination?: PaginationInfo }>`**
   Fetches conversations for a user. Uses the v2 API when `filter`, `search`, `pagination`, or `apiKeys` is provided.
 
-- **`deleteUserConversations(userId: string, options?: { softDelete?: boolean }): Promise<void>`**
-  Deletes all conversations for a user. `softDelete` defaults to `true`.
+- **`deleteUserConversations(userId: string, options?: { softDelete?: boolean }): Promise<void | { deleted: number; busy: number }>`**
+  Deletes all conversations for a user. `softDelete` defaults to `true`. A core key resolves with nothing. A Blue key ignores `softDelete` and resolves with how many were deleted, and how many stayed because they were still answering (`busy`).
 
 - **`dispose(): void`**
   Closes the WebSocket, detaches all conversation listeners, and removes the instance from the registry. Because instances are singletons, this affects the whole application.
+
+#### Blue mode only
+
+- **`getChoices(): Promise<BlueModelChoice[]>`**
+  **(v7.3.0)** The AIs the bot lets people pick, each with its levels. `[]` when it offers none, and with a core key ([Choose the AI and how carefully](#choose-the-ai-and-how-carefully)).
+
+- **`forgetUser(userId: string): void`**
+  Removes the user's secret kept on this device and the user's handles. The user's list on this device then starts empty, unless `options.userSecret` gives their secret ([Conversations by user](#conversations-by-user)). Does nothing with a server key or a core key.
 
 ---
 
@@ -1510,6 +1562,9 @@ File-to-text conversion is handled by the external API endpoint:
   - **Text only**: `{ type: 'text', text: 'Hello' }`
   - **Files only**: `{ type: 'files', files: [...] }`
   - **Combined**: `{ text: 'Hello', files: [...] }` (recommended)
+
+- **`sendMessage(content: string | object, options?: { model?: string; level?: string | null }): Promise<void>`**
+  **(v7.3.0)** In Blue mode, `options` picks the AI and how carefully it answers ([Choose the AI and how carefully](#choose-the-ai-and-how-carefully)). There `content` may also hold `spoken: true` for a message that came from voice input. A core key ignores `options`.
 
 - **`setMetadata(metadata: object): Promise<void>`**
   Updates metadata for the conversation.
@@ -1547,6 +1602,23 @@ File-to-text conversion is handled by the external API endpoint:
 - **`off(eventType: string, callback: Function): void`** / **`removeAllListeners(): void`**
   **(v7.1.0)** Removes registered event callbacks: `off` takes the callback you gave the `on...` method (for `onMessage()`, with `'bot_message'` or `'livechat_message'`), and `removeAllListeners()` every one of the conversation.
 
+#### Methods in Blue mode only
+
+- **`stop(): Promise<{ stopped: boolean }>`**
+  Stops the answer being written. With a core key it stops nothing and resolves `{ stopped: false }`.
+
+- **`resume(): void`**
+  Reads back an answer still pending. Call it when the app comes back to the foreground.
+
+- **`answering: boolean`** (read only)
+  **(v7.3.0)** Whether an answer was still being written when the conversation was last read ([Opening a chat again](#opening-a-chat-again)).
+
+- **`getModelChoice(): Promise<{ model?: string; levelWord?: string }>`**
+  **(v7.3.0)** The AI and the level the conversation keeps, each only when the customer picked one.
+
+- **`downloadTranscript(format?: 'pdf' | 'md'): Promise<{ fileName: string; type: string; data: ArrayBuffer | string }>`**
+  **(v7.3.0)** The chat as a file to keep ([Conversations by user](#conversations-by-user)). Refused with status `501` with a core key.
+
 #### Events
 
 - **`onMessage(callback: (message: MessageContent, type: MessageSender) => void): void`**
@@ -1559,7 +1631,29 @@ File-to-text conversion is handled by the external API endpoint:
   Listens for updates to the conversation.
 
 - **`onActionReceived(callback: (actions: [Action]) => void): void`**
-  Handles custom actions received during the conversation.
+  Handles custom actions received during the conversation. In Blue mode, the bot's forms, look-ups and links ([Who the customer is, forms and quick replies](#who-the-customer-is-forms-and-quick-replies)).
+
+#### Events in Blue mode only
+
+With a core key these are never called.
+
+- **`onDelta(callback: (draft: string, info: { reset: boolean; lead?: boolean }) => void): void`**
+  The answer so far, while it is written. Show it in place of the last draft.
+
+- **`onAnswer(callback: (answer: BlueAnswer) => void): void`**
+  The final answer, once: `{ text, sources, stopped?, choices?, offer?, visuals?, lead?, next? }` ([Answers](#answers)).
+
+- **`onStep(callback: (label: string, info?: { stage: string }) => void): void`**
+  What the bot is doing, for a typing line.
+
+- **`onModelGone(callback: () => void): void`**
+  **(v7.3.0)** The AI picked couldn't answer, so the bot's usual AI did.
+
+- **`onAnsweredBy(callback: (by: { displayName: string; mark: string }) => void): void`**
+  **(v7.3.0)** Which AI answered in place of the one picked, when the bot shows real AI names.
+
+- **`onLevelLimited(callback: (limited: { why: string }) => void): void`**
+  **(v7.3.0)** A limit made the answer use the AI's usual level: `'chat'` or `'day'`.
 
 ---
 
@@ -1656,6 +1750,19 @@ fileInput.length           // ✅ Array length
 - **`getApiInstance(apiKey: string): CaptivateChatAPI | undefined`**
 - **`dispose(apiKey: string): void`** / **`disposeAll(): void`**
 
+---
+
+### Exported helpers
+
+Plain functions, for Blue mode:
+
+- **`isBlueKey(key: unknown): boolean`**: whether a key is shaped like one of Blue's.
+- **`renumber(text, sources, keep, visuals?)`**: renumbers the sources for an app that shows only some of them.
+- **`leadSplit(text: string): { lead: string; rest: string }`**: an answer's first paragraph and what follows it.
+- **`tellMoreText(name: string): string`**: the message a plan card's "Ask about this" button sends.
+- **`youtubeId(url: string): string | null`**: the video's id in a YouTube address, `null` for any other address.
+- **`isDateTimeValue(value: string): boolean`**: whether a `date_time` field's value is one Blue takes.
+
 ## Interfaces
 
 ```typescript
@@ -1669,6 +1776,15 @@ interface CaptivateChatAPIOptions {
   conversationStartTimeoutMs?: number;  // default 20000
   maxReconnectAttempts?: number;        // default 5
   reconnectDelay?: number;              // default 3000
+
+  // Blue mode only: see "Options" under "Blue mode"
+  blueUrl?: string;
+  fetch?: (input: string, init?: any) => Promise<any>;
+  stream?: 'auto' | 'fetch' | 'xhr' | 'whole';                    // default 'auto'
+  storage?: object;                     // { get, set, remove } or { getItem, setItem, removeItem }
+  randomValues?: (bytes: Uint8Array) => Uint8Array;
+  userSecret?: (userId: string) => string | Promise<string>;
+  draws?: ('visuals' | 'layout' | 'form-kinds')[];                // default []
 }
 
 interface PaginationInfo {
@@ -1726,7 +1842,7 @@ The socket was closed by an idle timeout. Poll `isSocketActive()` and call `reco
 
 ## Development
 
-Node 20.15 or later.
+Node 20.15.1 or later.
 
 ```bash
 npm install

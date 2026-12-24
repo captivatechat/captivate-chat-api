@@ -13,9 +13,9 @@ The header shows the socket's state and the last characters of its id all the ti
 
 ## Run it
 
-1. **Install Node.js 20.15 or later** (`node --version` to check). Nothing else: the page uses the library's built file in `dist`, and the small server uses Node alone. There is no `npm install` to run.
+1. **Install Node.js 20.15.1 or later** (`node --version` to check) and get this repository: `git clone https://github.com/captivatechat/captivate-chat-api.git`. Nothing else: the page uses the library's built file in `dist`, and the small server uses Node alone. There is no `npm install` to run.
 
-2. **Have a core API key** for a Captivate bot. On Lance's laptop, the dev gateway's key is already in `C:\Users\delva\.claude\secrets\core-dev.env` (`CORE_DEV_API_KEY`).
+2. **Have a core API key** for a Captivate bot.
 
 3. **Put the key in a file.** Make `examples/chat-core/.env` (copy `.env.example` beside it) holding one line:
 
@@ -23,19 +23,13 @@ The header shows the socket's state and the last characters of its id all the ti
    CAPTIVATE_API_KEY=paste_your_core_key_here
    ```
 
-   The file is ignored by git. `CORE_DEV_API_KEY=` works as the name too, so the secrets file can be used as it is (step 4).
+   The file is ignored by git. To use a key file kept somewhere else, set the environment variable `KEY_FILE` to its path.
 
 4. **Start it** from the library's folder:
 
-   ```powershell
-   cd C:\Users\delva\captivate\captivate-chat-api-blue-mode
-   node examples\serve.mjs chat-core
-   ```
-
-   Or, with the key file kept elsewhere (PowerShell):
-
-   ```powershell
-   $env:KEY_FILE = "$HOME\.claude\secrets\core-dev.env"; node examples\serve.mjs chat-core
+   ```bash
+   cd captivate-chat-api
+   node examples/serve.mjs chat-core
    ```
 
    It prints `chat-core is running: open http://localhost:5174 (Ctrl+C stops it)`.
@@ -44,19 +38,19 @@ The header shows the socket's state and the last characters of its id all the ti
 
 ## What success looks like
 
-1. The header says **Socket open · core (dev) · socket id …**.
-2. Press **New conversation**: typing dots, then the bot's greeting (on the dev key's bot, "Hello! I'm a General Information Chatbot…").
-3. Ask "What can the Acrobat AI Assistant do? Please cite your sources.": typing dots, then the reply with a `[1]` marker and **Sources** under it.
+1. The header says **Socket open · core (prod) · socket id …**.
+2. Press **New conversation**: typing dots, then the bot's greeting.
+3. Ask something from the bot's documents and add "Please cite your sources.": typing dots, then the reply with a `[1]` marker and **Sources** under it.
 4. Press **Stop**: the chat says "Nothing to stop: core's gateway sends each reply whole, and stop() works only with a key from Blue."
 5. Press **Test reconnect**: the header turns to **Socket closed**, then back to **Socket open** with another id; the bot answers "Are you still there?"; the chat says "Recovered: the conversation follows the new socket and its replies arrive."
 6. Press **New conversation** again, then **Refresh the list**, then the older conversation: its messages come back.
 
 ## Settings
 
-- `MODE=prod` in the `.env` file uses Captivate's production gateway; the default is `dev`. The key must be for the same gateway.
+- The page talks to Captivate's live gateway. Put `MODE=dev` in the `.env` file only for a key of the dev gateway.
 - The user ID box names whose conversations these are; the page remembers it in this browser.
 
 ## Good to know
 
-- Every conversation on one socket hears every reply, since the gateway's replies don't say which conversation they belong to (the library's README, "Known limits"). So only the open conversation listens here: switching conversations takes the listeners off the one left.
+- A reply that names its conversation goes to that one, and a reply that names none goes to the conversation that last sent a message or was just started (the library's README, "Known limits"). This page shows one conversation at a time, so only the open one listens: switching conversations takes the listeners off the one left.
 - The key reaches the browser, because the library runs there with it.

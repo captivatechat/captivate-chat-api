@@ -147,6 +147,12 @@
     conversation.onError((error) => {
       if (!mine()) return;
       endTyping();
+      // A refused message, or an answer that couldn't be finished (sendMessage has resolved by then, so its
+      // catch doesn't run): show the words, and take away what was half written.
+      if (draft) { draft.remove(); draft = null; }
+      ui.bubble('bot', error.errorDesc, 'error');
+      setBusy(false);
+      test = null;
       ui.log(`onError: ${error.errorDesc}${error.errorCode ? ` (${error.errorCode})` : ''}`, 'bad');
     });
   }
@@ -174,8 +180,11 @@
       ui.log('Message sent; the answer has started');
     } catch (err) {
       endTyping();
-      setBusy(false);
-      ui.bubble('bot', err.errorDesc || 'The message didn\'t go through. Send it again.', 'error');
+      // Still busy: onError hasn't shown this one.
+      if (answering) {
+        setBusy(false);
+        ui.bubble('bot', err.errorDesc || 'The message didn\'t go through. Send it again.', 'error');
+      }
       ui.log(`sendMessage refused: ${err.errorDesc || err.message}`, 'bad');
     }
   }

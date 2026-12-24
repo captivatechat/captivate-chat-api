@@ -3,14 +3,15 @@
 //   node examples/serve.mjs chat-blue     (http://localhost:5173)
 // The key is read when the server starts, from examples/<example>/.env, or from the file named in KEY_FILE.
 // It is handed to the page in /config.js, since the library runs in the browser with it, and never logged.
+// Both talk to the live service; a MODE=dev line in the same file picks the dev one.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const EXAMPLES = {
-  'chat-core': { port: 5174, keyNames: ['CAPTIVATE_API_KEY', 'CORE_DEV_API_KEY'], mode: 'dev' },
-  'chat-blue': { port: 5173, keyNames: ['BLUE_APP_KEY'], mode: 'dev' },
+  'chat-core': { port: 5174, keyNames: ['CAPTIVATE_API_KEY', 'CORE_DEV_API_KEY'], mode: 'prod' },
+  'chat-blue': { port: 5173, keyNames: ['BLUE_APP_KEY'], mode: 'prod' },
 };
 
 const here = dirname(fileURLToPath(import.meta.url));

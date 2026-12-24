@@ -117,8 +117,8 @@
     conversation.onError((error) => ui.log(`onError: ${error && (error.errorDesc || error.message || JSON.stringify(error))}`, 'bad'));
   }
 
-  // Every conversation on one socket hears every reply (the gateway's replies don't say whose they are), so only
-  // the open conversation listens. See "Known limits" in the library's README.
+  // The page shows one conversation at a time, so only the open one listens. Which conversation a reply goes to is
+  // under "Known limits" in the library's README.
   function quiet(conversation) {
     if (!conversation || !listened.has(conversation)) return;
     conversation.removeAllListeners();
