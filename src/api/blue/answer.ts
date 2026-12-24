@@ -115,6 +115,8 @@ export interface BlueConversationHost {
   has: (name: BlueEventName) => boolean;
   /** Who the customer is and the details the bot reads, as they stand at each send and press (§2.7). */
   customer: () => { user: BlueUser; details?: Record<string, string> };
+  /** The customer's language to send with each message; none where Blue reads it by itself (an app key's). */
+  language?: () => string | undefined;
   /** The runtime's timers by default; a hand-driven clock in tests. */
   clock?: Clock;
 }
@@ -145,6 +147,8 @@ interface Send {
   text: string;
   /** The files' places, from conversation.fileManager (§2.9). */
   attachments: { uploadId: string }[];
+  /** The message came by voice (speech to text). */
+  spoken: boolean;
   clientId: string;
   /** onMessage has had the answer's text (or the answer had none): nothing but onAnswer comes after. */
   delivered: boolean;
@@ -265,6 +269,7 @@ export class BlueAnswers {
       const send: Send = {
         text,
         attachments,
+        spoken: typeof content === 'object' && (content as any)?.spoken === true,
         clientId: this.clientId(),
         delivered: false,
         finished: false,
@@ -379,6 +384,7 @@ export class BlueAnswers {
    */
   private sendBody(send: Send): Record<string, unknown> {
     const { user, details } = this.host.customer();
+    const language = this.host.language?.();
     send.draws = this.transport.draws;
     // And what it draws (sdk-parity spec §3.1), whether or not it draws forms.
     const accepts = [
@@ -392,9 +398,11 @@ export class BlueAnswers {
       conversationId: this.host.conversationId,
       message: send.text,
       ...(send.attachments.length ? { attachments: send.attachments } : {}),
+      ...(send.spoken ? { spoken: true } : {}),
       clientId: send.clientId,
       user,
       ...(details ? { details } : {}),
+      ...(language !== undefined ? { language } : {}),
       ...(accepts.length ? { accepts } : {}),
       ...(this.model !== undefined ? { model: this.model } : {}),
       ...(send.level !== undefined ? { level: send.level } : {}),

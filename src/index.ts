@@ -19,6 +19,7 @@ import type {
   BlueSendOptions,
 } from './api/blue/models';
 import type { BlueModelChoiceKept, TranscriptEntry } from './api/blue/shapes';
+import type { BlueTranscriptFile, BlueTranscriptFormat } from './api/blue/transport';
 import type { BlueCourse, BlueOfferResult, BlueSubmission } from './api/blue/results';
 import type { BlueOffer, BluePicture, BlueSource } from './api/blue/ndjson';
 import type {
@@ -62,7 +63,7 @@ export type { BlueDraw, BlueStage, BlueDeltaInfo, BlueStepInfo };
 // Choose the AI and how carefully: getChoices(), sendMessage's options, and the three events.
 export type { BlueLevel, BlueLevelChoice, BlueModelChoice, BlueModelMark, BlueSendOptions, BlueAnsweredBy, BlueLevelLimited, BlueLevelLimit, BlueModelChoiceKept };
 // A chat opened again: getTranscript()'s entries, and what became of a sent form.
-export type { TranscriptEntry as BlueTranscriptEntry, BlueSubmission, BlueOfferResult, BlueCourse };
+export type { TranscriptEntry as BlueTranscriptEntry, BlueSubmission, BlueOfferResult, BlueCourse, BlueTranscriptFile, BlueTranscriptFormat };
 // BlueOptions is the plan cards' model (spec §3.2); Blue mode's own options are CaptivateChatAPIOptions' members.
 export type { BlueVisual, BlueTable, BlueNumbers, BlueSteps, BlueOptions, BluePlace, BlueVideo, BlueDiagram, BlueUnknownVisual };
 // A form's fields (sdk-parity spec D6 (a)): the newer kinds with draws: ['form-kinds'].

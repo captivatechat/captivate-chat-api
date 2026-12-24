@@ -47,6 +47,7 @@ export class FakeResponse {
   readonly body: ReadableStream<Uint8Array> | null;
   bodyUsed = false;
   private readonly whole: Promise<string>;
+  private readonly bytes: Uint8Array;
 
   constructor(
     options: {
@@ -72,7 +73,8 @@ export class FakeResponse {
     const chunks = (Array.isArray(options.body) ? options.body : [options.body ?? '']).map((c) =>
       typeof c === 'string' ? encoder.encode(c) : c
     );
-    this.whole = Promise.resolve(Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8'));
+    this.bytes = Uint8Array.from(Buffer.concat(chunks.map((c) => Buffer.from(c))));
+    this.whole = Promise.resolve(Buffer.from(this.bytes).toString('utf8'));
     this.body =
       options.stream === false || typeof ReadableStream === 'undefined'
         ? null
@@ -82,6 +84,11 @@ export class FakeResponse {
               controller.close();
             },
           });
+  }
+
+  async arrayBuffer(): Promise<ArrayBuffer> {
+    this.bodyUsed = true;
+    return this.bytes.slice().buffer as ArrayBuffer;
   }
 
   async text(): Promise<string> {
