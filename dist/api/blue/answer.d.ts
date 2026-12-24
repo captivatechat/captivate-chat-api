@@ -70,7 +70,15 @@ export interface BlueErrorEvent {
     /** The HTTP status; none when Blue couldn't be reached, or the answer failed after its request. */
     errorCode?: number;
     errorDesc: string;
+    /** A 429's wait, in seconds. */
     retryAfter?: number;
+    /** Blue's code for the refusal ("rate_limited", "day_limit", "offer_closed"), when it gave one. */
+    code?: string;
+    /** A refused form's: the names of the fields to look at, and what is wrong with each, in words for the customer. */
+    fields?: string[];
+    fieldWords?: Record<string, string>;
+    /** A press that can't go through now: Blue's sentence for the customer, to show in place of `errorDesc`. */
+    customerWords?: string;
 }
 /** What a Conversation gives its answers. */
 export interface BlueConversationHost {
@@ -87,6 +95,8 @@ export interface BlueConversationHost {
         user: BlueUser;
         details?: Record<string, string>;
     };
+    /** The customer's language to send with each message; none where Blue reads it by itself (an app key's). */
+    language?: () => string | undefined;
     /** The runtime's timers by default; a hand-driven clock in tests. */
     clock?: Clock;
 }
@@ -146,6 +156,7 @@ export declare class BlueAnswers {
     private deliver;
     private giveOffer;
     private giveAnswer;
+    private tellLimited;
     private tellStopped;
     /** A stopped answer: no onMessage, onAnswer's "Stopped." (own choice 56). */
     private answerStopped;

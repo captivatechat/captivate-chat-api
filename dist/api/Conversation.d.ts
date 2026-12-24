@@ -3,7 +3,7 @@ import type { BlueAnsweredBy, BlueLevelLimited, BlueSendOptions } from './blue/m
 import { BlueUser } from './blue/identity';
 import { BlueCopy, BlueGreeting, BlueModelChoiceKept } from './blue/shapes';
 import { Clock } from './blue/stream';
-import { BlueTransport } from './blue/transport';
+import { BlueTranscriptFile, BlueTranscriptFormat, BlueTransport } from './blue/transport';
 interface Action {
     id: string;
     data: any;
@@ -45,6 +45,8 @@ export interface BlueState {
     details: string[] | null;
     /** The customer the metadata last named (§2.7): sent with every send and press, `{ id: null }` for none. */
     user: BlueUser;
+    /** An answer was being written when the conversation was last read back. */
+    answering?: boolean;
 }
 /** A Blue handle's state, read past withSocketGuard (which passes fields through as they are); null for core's. */
 export declare function blueStateOf(conversation: Conversation): BlueState | null;
@@ -123,6 +125,8 @@ export declare class Conversation {
      */
     private blue;
     private blueState;
+    /** Keeps the links of the last transcript's files working while the chat stays open. */
+    private fileLinks;
     private blueTransport;
     private findBlueSecret;
     /** The bot-first greeting not yet given: it goes once, on the tick after the first message or answer listener. */
@@ -303,6 +307,20 @@ export declare class Conversation {
      */
     getModelChoice(): Promise<BlueModelChoiceKept>;
     /**
+     * Blue mode: whether an answer was still being written when this handle last read the conversation
+     * (getTranscript, getModelChoice). A chat reopened in the middle of an answer reads its transcript
+     * again a few seconds later, until this is false. False before any read, and always with a core key.
+     */
+    get answering(): boolean;
+    /**
+     * Blue mode: the conversation as a file to keep, as the website chat's "Download chat" gives it.
+     * @param format - `'pdf'` (the default) or `'md'` for Markdown.
+     * @returns `{ fileName, type, data }`: `data` is an ArrayBuffer for a PDF and text for the rest. A PDF
+     *   Blue can't make (letters its font lacks, many asked for at once) comes as a text file instead, so
+     *   save it under its own `fileName`.
+     */
+    downloadTranscript(format?: BlueTranscriptFormat): Promise<BlueTranscriptFile>;
+    /**
      * Requests the transcript of the conversation with automatic file URL refresh.
      * @returns A promise that resolves to the conversation transcript with refreshed file URLs.
      */
@@ -371,7 +389,9 @@ export declare class Conversation {
      * before its first send, press or setMetadata. A read that fails is left to the call itself, and tried again at the next.
      */
     private knowDetails;
-    /** GET /v1/chat/:id, asked with what the app draws: the handle's copy and the details' names come with it. */
+    /** GET /v1/chat/:id, asked with what the app draws; changes nothing here. */
+    private fetchBlue;
+    /** The conversation read back: the handle's copy and the details' names come with it. */
     private readBlue;
     /**
      * Blue's setMetadata (§2.2, §2.7; gaps G10): everything as given kept in memory; all but

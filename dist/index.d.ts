@@ -9,7 +9,9 @@ import { tellMoreText, youtubeId } from './api/blue/visual-links';
 import type { BlueAnswer, BlueDeltaInfo, BlueStepInfo } from './api/blue/answer';
 import type { BlueDraw, BlueStage } from './api/blue/layout';
 import type { BlueAnsweredBy, BlueLevel, BlueLevelChoice, BlueLevelLimit, BlueLevelLimited, BlueModelChoice, BlueModelMark, BlueSendOptions } from './api/blue/models';
-import type { BlueModelChoiceKept } from './api/blue/shapes';
+import type { BlueModelChoiceKept, TranscriptEntry } from './api/blue/shapes';
+import type { BlueTranscriptFile, BlueTranscriptFormat } from './api/blue/transport';
+import type { BlueCourse, BlueOfferResult, BlueSubmission } from './api/blue/results';
 import type { BlueOffer, BluePicture, BlueSource } from './api/blue/ndjson';
 import type { BlueChoiceField, BlueDateTimeField, BlueFieldKind, BlueFormValue, BlueMultiChoiceField, BlueOfferField, BluePlainField, BlueRatingField, BlueStepperField } from './api/blue/forms';
 import type { BlueDiagram, BlueNumbers, BlueOptions, BluePlace, BlueSteps, BlueTable, BlueUnknownVisual, BlueVideo, BlueVisual } from './api/blue/visuals';
@@ -17,6 +19,7 @@ import type { MessageContent, MessagePart, MessageSender } from './api/Conversat
 export type { TtlDays, BlueAnswer, BluePicture, BlueSource, MessageContent, MessagePart, MessageSender };
 export type { BlueDraw, BlueStage, BlueDeltaInfo, BlueStepInfo };
 export type { BlueLevel, BlueLevelChoice, BlueModelChoice, BlueModelMark, BlueSendOptions, BlueAnsweredBy, BlueLevelLimited, BlueLevelLimit, BlueModelChoiceKept };
+export type { TranscriptEntry as BlueTranscriptEntry, BlueSubmission, BlueOfferResult, BlueCourse, BlueTranscriptFile, BlueTranscriptFormat };
 export type { BlueVisual, BlueTable, BlueNumbers, BlueSteps, BlueOptions, BluePlace, BlueVideo, BlueDiagram, BlueUnknownVisual };
 export type { BlueOffer, BlueOfferField, BlueFieldKind, BlueFormValue, BluePlainField, BlueChoiceField, BlueDateTimeField, BlueMultiChoiceField, BlueStepperField, BlueRatingField };
 export { CaptivateChatAPI, CaptivateChatManager, CaptivateChatFileManager, isBlueKey, renumber, tellMoreText, leadSplit, youtubeId, isDateTimeValue };

@@ -1,6 +1,7 @@
 import { BlueDraw } from './layout';
 import type { BlueLevelLimit } from './models';
-import { BlueSource } from './ndjson';
+import { BlueOffer, BlueSource } from './ndjson';
+import { BlueOfferResult, BlueSubmission } from './results';
 import { BlueVisual } from './visuals';
 /** Blue keeps at most this many UTF-8 bytes of a conversation's metadata, as JSON (gaps G10). */
 export declare const METADATA_MAX_BYTES = 4096;
@@ -78,6 +79,16 @@ export interface ReadBackMessage {
     next?: unknown;
     /** A limit on high levels made this answer use the AI's usual level: 'chat' or 'day'. */
     limited?: unknown;
+    /** The customer's message came by voice; only ever `true`. */
+    spoken?: unknown;
+    /** The reply sent while the bot was switched off. */
+    offline?: unknown;
+    /** The bot's form, button or link under this answer, as it stands now. */
+    offer?: unknown;
+    /** On the customer's message that sent a form. */
+    submission?: unknown;
+    /** On the bot's reply to a sent form: what became of it. */
+    offerResult?: unknown;
 }
 /** The read-back, the parts read here: Blue's ChatReadBack. */
 export interface ReadBack {
@@ -94,6 +105,21 @@ export interface ReadBack {
 }
 /** A read-back as a handle's copy: the last message as the list gives it (its words, or a files-only one's names). */
 export declare function copyOfReadBack(back: ReadBack): BlueCopy;
+/**
+ * A file the customer sent. `url` works until `expiresAt` (ISO time, about 15 minutes). Shortly
+ * before, the library puts a fresh one in its place on this same object: for as long as the chat
+ * stays open on a page or in React Native, once anywhere else. For a copy the app made,
+ * getTranscript() gives fresh ones.
+ */
+export interface TranscriptFile {
+    filename: string;
+    type: string;
+    size?: number;
+    url?: string;
+    expiresAt?: string;
+}
+/** A message's files in core's shape. */
+export declare function filesOf(message: ReadBackMessage): TranscriptFile[];
 /** A transcript entry in core's shape, with `from` and `createdAt` beside it, which Engage reads. */
 export interface TranscriptEntry {
     message_id: string;
@@ -109,13 +135,22 @@ export interface TranscriptEntry {
     /** Unix milliseconds. */
     timestamp: number;
     createdAt: string;
-    files?: {
-        filename: string;
-        type: string;
-        size?: number;
-        url?: string;
-    }[];
+    files?: TranscriptFile[];
     stopped?: true;
+    /** The customer's message came by voice. */
+    spoken?: true;
+    /** The reply sent while the bot was switched off. */
+    offline?: true;
+    /**
+     * The bot's form, button or link under this answer, as it stands now (`status`: 'open', 'sent',
+     * 'cancelled', 'expired' or 'closed'), in onActionReceived's `data` shape. Draw an open one again
+     * and send it with sendAction(offer.id, ...).
+     */
+    offer?: BlueOffer;
+    /** On the customer's message that sent a form: which one, and the values sent while Blue keeps them. */
+    submission?: BlueSubmission;
+    /** On the bot's reply to a sent form: whether it is still running, how it ended, a course's card. */
+    offerResult?: BlueOfferResult;
     /** The bot's tables, cards and the rest under the answer, while the app draws 'visuals'; left out when there are none (as Vienna's). */
     visuals?: BlueVisual[];
     /** The answer's first paragraph is its direct answer, while the app draws 'layout'. */

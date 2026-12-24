@@ -22,6 +22,8 @@ export declare const WORDS: {
     readonly fileType: "I can read pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files.";
     /** A file over 20 MB: the backend's 413 sentence for an upload (gaps G14). */
     readonly fileOver20MB: "A file can be at most 20 MB.";
+    /** A file with nothing in it, which Blue has no place for. */
+    readonly fileEmpty: "That file is empty. Choose another one.";
     /** More than 5 files with one message: Blue's window's words (gaps G14). */
     readonly filesPerMessage: "You can send up to 5 files with one message.";
     /** Core's `storage: false`, a file referenced by its URL (§2.9). */
@@ -47,10 +49,10 @@ export declare const WORDS: {
 };
 /** Thrown at setup, for the developer. */
 export declare const SETUP_WORDS: {
-    readonly websiteKey: "Website keys work only in Blue's own chat window. Make a key for your app on the Channels page.";
-    readonly notForApps: "This key isn't for apps. Make a key for your app on the Channels page.";
-    readonly serverKeyInApp: "Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Channels page, and if this key was ever in an app or a page, get a new one there.";
-    readonly serverKeyNotWhole: "This server key isn't whole. Copy it again from the Channels page.";
+    readonly websiteKey: "Website keys work only in Blue's own chat window. Make a key for your app on the Share page.";
+    readonly notForApps: "This key isn't for apps. Make a key for your app on the Share page.";
+    readonly serverKeyInApp: "Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Share page, and if this key was ever in an app or a page, get a new one there.";
+    readonly serverKeyNotWhole: "This server key isn't whole. Copy it again from the Share page.";
     /** A user's ID outside X-Blue-User's form, in server mode. */
     readonly serverUserForm: "On a server, each user's ID must be 1 to 128 visible characters, without spaces.";
     /** A server-mode call naming no user: getConversation(id). */
@@ -65,6 +67,8 @@ export declare const SETUP_WORDS: {
     readonly fileManagerKey: "Use conversation.fileManager with a key for your app.";
     /** sendAction's send on a link offer (gaps G5): a link opens in the browser. */
     readonly linkOffer: "This offer is a link: open its link.url in the browser. There's nothing to send.";
+    /** downloadTranscript with another format. */
+    readonly transcriptFormat: "downloadTranscript takes 'pdf' or 'md'.";
     /** options.draws with a word it doesn't take (sdk-parity spec §3.1). */
     readonly draws: "options.draws takes 'visuals', 'layout' and 'form-kinds'.";
 };
@@ -73,6 +77,8 @@ export declare const NOT_HERE: {
     readonly shorterTimeToLive: "Files sent in a chat are kept with it for 90 days here. A shorter time isn't available.";
     readonly longerTimeToLive: "Files sent in a chat are kept with it for 90 days here. A longer time isn't available.";
     readonly editing: "Editing a message isn't available here.";
+    /** With one of Captivate's own keys. */
+    readonly downloading: "Downloading a chat needs a key from Blue.";
 };
 /** Written to the console once, for the developer. */
 export declare const CONSOLE_WORDS: {
@@ -83,7 +89,7 @@ export declare const CONSOLE_WORDS: {
     /** A server key's 403 `server_only`, in place of keyRefused. */
     readonly serverOnly: "This server key was refused because the request came from a web page. Use it only on your own server.";
     /** Any other 401 or 403 in server mode, in place of keyRefused. */
-    readonly serverKeyRefused: "The server key was refused. Check it is the newest key from the Channels page and that it is turned on.";
+    readonly serverKeyRefused: "The server key was refused. Check it is the newest key from the Share page and that it is turned on.";
     readonly listFilters: "Blue mode lists a user's conversations newest first, without filters or searches, so those were left out.";
     readonly privateMetadata: "Blue mode doesn't keep private metadata, so it wasn't sent.";
     readonly notAnOffer: "That action isn't one of the bot's forms, so nothing was sent.";
