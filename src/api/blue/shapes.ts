@@ -191,8 +191,9 @@ export function copyOfReadBack(back: ReadBack): BlueCopy {
 
 /**
  * A file the customer sent. `url` works until `expiresAt` (ISO time, about 15 minutes). Shortly
- * before, the library puts a fresh one in its place on this same object, once; after that, or on a
- * copy the app made, getTranscript() gives fresh ones.
+ * before, the library puts a fresh one in its place on this same object: for as long as the chat
+ * stays open on a page or in React Native, once anywhere else. For a copy the app made,
+ * getTranscript() gives fresh ones.
  */
 export interface TranscriptFile {
   filename: string;

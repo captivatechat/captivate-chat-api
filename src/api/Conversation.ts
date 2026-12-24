@@ -258,7 +258,7 @@ export class Conversation {
       this.blueTransport = blue.transport;
       this.findBlueSecret = blue.findSecret;
       if (blue.copy) takeBlueCopy(this, blue.copy);
-      this.fileLinks = new FileLinks(blue.transport, blue.clock ?? RUNTIME_CLOCK, () => this.readBlue());
+      this.fileLinks = new FileLinks(blue.transport, blue.clock ?? RUNTIME_CLOCK, () => this.fetchBlue());
       this.blue = new BlueAnswers({
         transport: blue.transport,
         clock: blue.clock,
@@ -471,7 +471,7 @@ export class Conversation {
    * Detaches this conversation's socket listener. Call when discarding the instance.
    */
   public detachListeners(): void {
-    this.fileLinks?.stop();
+    this.fileLinks?.close();
     if (!this.attachedSocket) return;
     try {
       this.attachedSocket.removeEventListener('message', this.boundHandleMessage);
@@ -803,7 +803,9 @@ export class Conversation {
    */
   public async getModelChoice(): Promise<BlueModelChoiceKept> {
     if (!this.blueState) return {};
-    return choiceOfReadBack(await this.readBlue());
+    const back = await this.readBlue();
+    this.blueState.answering = back.answering === true;
+    return choiceOfReadBack(back);
   }
 
   /**
@@ -839,6 +841,7 @@ export class Conversation {
     // Blue's read-back in core's shape; it never writes (core's refresh of file links is core's alone).
     if (this.blueState) {
       const back = await this.readBlue();
+      this.blueState.answering = back.answering === true;
       // A text-only app (no onAnswer) keeps each visual's text form in the words, as onMessage gives it.
       const transcript = transcriptOf(this.conversationId, back, this.blueState.greeting, {
         draws: this.blueTransport!.draws,
@@ -991,6 +994,7 @@ export class Conversation {
     // A delete is a delete in Blue (apps own choice 12).
     if (this.blueTransport) {
       await this.blueTransport.request('DELETE', this.bluePath, { call: 'delete', secret: await this.blueSecret() });
+      this.fileLinks?.close();
       return;
     }
 
@@ -1204,12 +1208,16 @@ export class Conversation {
     return this.detailsLookup;
   }
 
-  /** GET /v1/chat/:id, asked with what the app draws: the handle's copy and the details' names come with it. */
-  private async readBlue(): Promise<ReadBack> {
+  /** GET /v1/chat/:id, asked with what the app draws; changes nothing here. */
+  private async fetchBlue(): Promise<ReadBack> {
     const path = `${this.bluePath}${readBackQuery(this.blueTransport!.draws)}`;
-    const back = (await this.blueTransport!.request<ReadBack>('GET', path, { call: 'conversation', secret: await this.blueSecret() })) ?? {};
+    return (await this.blueTransport!.request<ReadBack>('GET', path, { call: 'conversation', secret: await this.blueSecret() })) ?? {};
+  }
+
+  /** The conversation read back: the handle's copy and the details' names come with it. */
+  private async readBlue(): Promise<ReadBack> {
+    const back = await this.fetchBlue();
     takeBlueCopy(this, copyOfReadBack(back));
-    this.blueState!.answering = back.answering === true;
     if (Array.isArray(back.details)) this.blueState!.details = back.details.filter((d) => typeof d === 'string');
     // A press on an offer read back knows its kind and fields.
     for (const message of Array.isArray(back.messages) ? back.messages : []) this.blue?.remember((message as any)?.offer);

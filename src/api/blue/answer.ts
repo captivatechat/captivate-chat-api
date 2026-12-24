@@ -132,6 +132,7 @@ interface ReadBackMessage {
   sources?: unknown;
   stopped?: boolean;
   offer?: unknown;
+  offerResult?: unknown;
   clientId?: string;
   visuals?: unknown;
   lead?: unknown;
@@ -743,11 +744,13 @@ export class BlueAnswers {
           return false;
         }
         // Its answer comes right after it, before any other message of the customer's. A look-up asked
-        // in the chat is stored as a message of its own after the answer, where the stream gave one text.
+        // in the chat is stored as a message of its own after the answer, where the stream gave one text;
+        // the reply to a form pressed meanwhile stands there too, and went to the app with its press.
+        const forms = new Set(messages.flatMap((m) => (pressable(m?.offer) ? [m.offer.id] : [])));
         const replies: ReadBackMessage[] = [];
         for (const m of messages.slice(at + 1)) {
           if (m?.role === 'user') break;
-          if (m?.role === 'assistant') replies.push(m);
+          if (m?.role === 'assistant' && !forms.has((m.offerResult as { offerId?: string } | undefined)?.offerId ?? '')) replies.push(m);
         }
         const [reply, ...more] = replies;
         if (!reply) this.couldntAnswer(send);
