@@ -136,10 +136,15 @@ test("each refusal gets §1.2's words by its status, its code and the call", asy
   }
 });
 
-test("a refused form names its fields, never their words; a 429 carries Retry-After in seconds", async () => {
+test("a refused form names its fields and gives their words beside its own; a 429 carries Retry-After in seconds", async () => {
   const form = await refusedWith('press', refusal(400, { code: 'invalid', fields: { email: 'Not an address.', phone: 'Too short.' } }));
   assert.deepEqual(form.fields, ['email', 'phone']);
+  assert.deepEqual(form.fieldWords, { email: 'Not an address.', phone: 'Too short.' });
+  assert.equal(form.errorDesc, WORDS.formRefused);
   assert.doesNotMatch(form.message, /Not an address|Too short/);
+  const odd = await refusedWith('press', refusal(400, { code: 'invalid', fields: { email: 3, phone: '' } }));
+  assert.deepEqual(odd.fields, ['email', 'phone']);
+  assert.equal('fieldWords' in odd, false);
 
   const limited = await refusedWith('send', refusal(429, { code: 'rate_limited' }, { 'Retry-After': '42' }));
   assert.equal(limited.retryAfter, 42);
@@ -148,6 +153,19 @@ test("a refused form names its fields, never their words; a 429 carries Retry-Af
   assert.equal(retryAfterOf('2.2'), 3);
   assert.equal(retryAfterOf('soon'), undefined);
   assert.equal(retryAfterOf(null), undefined);
+});
+
+test("a press's refusal gives Blue's sentence for the customer beside its own words, any other call none", async () => {
+  const off = "I can't check that here right now. Call us on 0123 456.";
+  const paused = await refusedWith('press', refusal(409, { code: 'switched_off', message: off }));
+  assert.equal(paused.customerWords, off);
+  assert.equal(paused.errorDesc, WORDS.notAnyMore);
+  assert.ok(!paused.message.includes(off));
+  assert.equal((await refusedWith('press', refusal(429, { code: 'day_limit', message: 'Try tomorrow.' }))).customerWords, 'Try tomorrow.');
+  // A sentence about a website, the developer's 400, another call's: never.
+  assert.equal('customerWords' in (await refusedWith('press', refusal(409, { code: 'needs_sign_in', message: 'Please sign in on this website again.' }))), false);
+  assert.equal('customerWords' in (await refusedWith('press', refusal(400, { code: 'invalid', message: "The request doesn't match: values." }))), false);
+  assert.equal('customerWords' in (await refusedWith('send', refusal(429, { code: 'rate_limited', message: 'Too many messages.' }))), false);
 });
 
 test('a refused key warns the developer once, in its words', async () => {

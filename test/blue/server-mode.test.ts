@@ -157,7 +157,7 @@ test('server mode is refused in a page, a browser worker, React Native and Elect
   }
   assert.equal(
     SETUP_WORDS.serverKeyInApp,
-    'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Channels page, and if this key was ever in an app or a page, get a new one there.'
+    'Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Share page, and if this key was ever in an app or a page, get a new one there.'
   );
   assert.equal(FakeWebSocket.instances.length, 0);
   assert.equal(fake.requests.length, 0);
@@ -408,7 +408,7 @@ test("refusals: server_only and any other 401 or 403 in the developer's words, t
     assert.equal(refused.errorDesc, WORDS.cantReach);
   }
   assert.equal(warned(CONSOLE_WORDS.serverKeyRefused), 1);
-  assert.equal(CONSOLE_WORDS.serverKeyRefused, 'The server key was refused. Check it is the newest key from the Channels page and that it is turned on.');
+  assert.equal(CONSOLE_WORDS.serverKeyRefused, 'The server key was refused. Check it is the newest key from the Share page and that it is turned on.');
   assert.equal(warned(CONSOLE_WORDS.keyRefused), 0, "never the app key's line");
 
   const dayCap = () => jsonResponse({ error: { code: 'day_limit', message: 'x' } }, 429, { 'retry-after': '40000' });

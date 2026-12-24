@@ -53,11 +53,11 @@ test('blueKeyKind tells each shape apart', () => {
 test('a website key, another vb?_ key and a server key cut short are refused in their words, and never registered', () => {
   const id = freshId();
   const cases: [string, string][] = [
-    [`vbw_${id}`, "Website keys work only in Blue's own chat window. Make a key for your app on the Channels page."],
-    [`vbm_${id}`, "This key isn't for apps. Make a key for your app on the Channels page."],
-    [`vbx_${id}`, "This key isn't for apps. Make a key for your app on the Channels page."],
-    [`vba_${id}x`, "This key isn't for apps. Make a key for your app on the Channels page."],
-    [`vbk_${id}`, "This server key isn't whole. Copy it again from the Channels page."],
+    [`vbw_${id}`, "Website keys work only in Blue's own chat window. Make a key for your app on the Share page."],
+    [`vbm_${id}`, "This key isn't for apps. Make a key for your app on the Share page."],
+    [`vbx_${id}`, "This key isn't for apps. Make a key for your app on the Share page."],
+    [`vba_${id}x`, "This key isn't for apps. Make a key for your app on the Share page."],
+    [`vbk_${id}`, "This server key isn't whole. Copy it again from the Share page."],
   ];
   for (const [key, words] of cases) {
     assert.throws(() => new CaptivateChatAPI(key, 'prod'), { message: words }, key);

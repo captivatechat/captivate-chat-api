@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { CaptivateChatAPI } from 'captivate-chat-api';
 
-// Your app's key from Blue's Channels page ("Your own app"). This one is a placeholder.
+// Your app's key from Blue's Share page ("Your own app"). This one is a placeholder.
 const APP_KEY = 'vba_000000000000000000000000';
 // 'dev' for Blue's dev backend; options.blueUrl for any other address.
 const MODE = 'dev';

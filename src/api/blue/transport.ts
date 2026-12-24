@@ -67,14 +67,28 @@ export interface BlueError extends Error {
   code?: string;
   /** A 429's Retry-After, in seconds. */
   retryAfter?: number;
-  /** The names of a refused form's fields, never their words. */
+  /** The names of a refused form's fields. */
   fields?: string[];
+  /** What is wrong with each of them, by its name, in Blue's words for the customer ("Please enter an email address, …"). */
+  fieldWords?: Record<string, string>;
+  /**
+   * On a press that can't go through now (its form closed, look-ups switched off, a limit): Blue's own
+   * sentence for the customer, with the business's advice on what to do instead when it gave some.
+   * Kept apart from `errorDesc`, whose words never change.
+   */
+  customerWords?: string;
 }
+
+/** What a refusal said beyond its status. */
+type Refusal = Pick<BlueError, 'code' | 'retryAfter' | 'fields' | 'fieldWords' | 'customerWords'>;
+
+/** The refusals of a press whose message is written for the customer; every other message is the developer's, or speaks of a website. */
+const FOR_THE_CUSTOMER = ['switched_off', 'offer_closed', 'rate_limited', 'day_limit'];
 
 /** An Error in core's buildHttpError shape, with §1.2's words where core puts the body. */
 export function blueError(
   words: string,
-  refusal: { status?: number; statusText?: string; code?: string; retryAfter?: number; fields?: string[] } = {}
+  refusal: { status?: number; statusText?: string } & Refusal = {}
 ): BlueError {
   const { status, statusText } = refusal;
   const head = status === undefined ? 'HTTP request failed' : `HTTP request failed: ${status}${statusText ? ` ${statusText}` : ''}`;
@@ -84,6 +98,8 @@ export function blueError(
   if (refusal.code !== undefined) error.code = refusal.code;
   if (refusal.retryAfter !== undefined) error.retryAfter = refusal.retryAfter;
   if (refusal.fields !== undefined) error.fields = refusal.fields;
+  if (refusal.fieldWords !== undefined) error.fieldWords = refusal.fieldWords;
+  if (refusal.customerWords !== undefined) error.customerWords = refusal.customerWords;
   return error;
 }
 
@@ -96,15 +112,24 @@ export function retryAfterOf(value: string | null | undefined, now = Date.now())
   return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - now) / 1000));
 }
 
-/** The body's `{ error: { code, fields } }`; never its message, which is the backend's words. */
-function refusalOf(text: string): { code?: string; fields?: string[] } {
+/**
+ * The body's `{ error: { code, fields } }`. A form's fields come with words for the customer, and so do
+ * some refusals of a press; both are given beside the library's own words, never in them.
+ */
+function refusalOf(text: string, call: BlueCall): Refusal {
   try {
     const error = JSON.parse(text)?.error;
     if (!error || typeof error !== 'object') return {};
     const code = typeof error.code === 'string' ? error.code : undefined;
-    const fields =
-      error.fields && typeof error.fields === 'object' && !Array.isArray(error.fields) ? Object.keys(error.fields) : undefined;
-    return { code, fields };
+    const given = error.fields && typeof error.fields === 'object' && !Array.isArray(error.fields) ? (error.fields as Record<string, unknown>) : undefined;
+    const words = Object.entries(given ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== '');
+    const said = call === 'press' && code !== undefined && FOR_THE_CUSTOMER.includes(code) && typeof error.message === 'string' ? error.message.trim() : '';
+    return {
+      code,
+      ...(given ? { fields: Object.keys(given) } : {}),
+      ...(words.length ? { fieldWords: Object.fromEntries(words) } : {}),
+      ...(said ? { customerWords: said } : {}),
+    };
   } catch (_) {
     return {};
   }
@@ -285,7 +310,8 @@ export class BlueTransport {
 
   /** A refusal as a BlueError, with the developer's console line when the key was refused. */
   refused(response: { status: number; statusText?: string; headers?: { get(name: string): string | null } }, text: string, request: BlueRequest): BlueError {
-    const { code, fields } = refusalOf(text);
+    const said = refusalOf(text, request.call);
+    const { code, fields } = said;
     const retryAfter = response.status === 429 ? retryAfterOf(response.headers?.get('retry-after')) : undefined;
     if (response.status === 401 || response.status === 403) {
       if (!this.serverMode) this.warnOnce('keyRefused', CONSOLE_WORDS.keyRefused);
@@ -293,7 +319,7 @@ export class BlueTransport {
       else this.warnOnce('keyRefused', CONSOLE_WORDS.serverKeyRefused);
     }
     const words = refusalWords({ status: response.status, call: request.call, code, fields, retryAfter, withFiles: request.withFiles });
-    return blueError(words, { status: response.status, statusText: response.statusText, code, retryAfter, fields });
+    return blueError(words, { ...said, status: response.status, statusText: response.statusText, retryAfter });
   }
 
   /** A console warning for the developer, once per instance. */

@@ -69,6 +69,8 @@ test('each check comes before anything is sent: the type, 20 MB, 5 at once and s
   assert.equal(noExtension.errorDesc, WORDS.fileType);
   const tooBig = await refusal(() => conversation.fileManager.create({ file: sized(FILE_MAX_BYTES + 1), fileName: 'big.pdf' }));
   assert.equal(tooBig.errorDesc, WORDS.fileOver20MB);
+  const empty = await refusal(() => conversation.fileManager.create({ file: sized(0), fileName: 'empty.pdf' }));
+  assert.equal(empty.errorDesc, 'That file is empty. Choose another one.');
   const six = await refusal(() => conversation.fileManager.createMultiple({ files: [1, 2, 3, 4, 5, 6].map((n) => pdf(`${n}.pdf`)) }));
   assert.equal(six.errorDesc, WORDS.filesPerMessage);
   const byUrl = await refusal(() => conversation.fileManager.create({ file: pdf(), storage: false, url: 'https://example.test/a.pdf' }));

@@ -56,7 +56,7 @@
   try { localStorage.setItem('example-blue-user', userId); } catch (_) { /* storage blocked */ }
 
   if (!isBlueKey(key) || !key.startsWith('vba_')) {
-    ui.status('<b class="bad">This needs a key for your app from Blue\'s Channels page (it starts with vba_).</b>');
+    ui.status('<b class="bad">This needs a key for your app from Blue\'s Share page (it starts with vba_).</b>');
     return;
   }
 

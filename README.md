@@ -20,6 +20,10 @@ Blue mode apps can offer the choices the website chat has. `api.getChoices()` li
 
 A Blue mode chat comes back whole when the app opens it again. `getTranscript()`'s messages now also hold the bot's form, button or link as it stands (`offer`), what the customer sent in one (`submission`), what became of it (`offerResult`, a course's card included), and whether a message was spoken (`spoken`) or answered while the bot was switched off (`offline`). `conversation.answering` says whether an answer was still being written. The links of the customer's own files renew themselves while the chat stays open. Each field is there only when there is something to say, so an app that reads none of them needs no change. See [Opening a chat again](#opening-a-chat-again).
 
+### Why a form was refused (v7.3.0)
+
+When Blue turns a form down, the error now says what to change: `fieldWords` holds the reason for each field, and `customerWords` the bot's own sentence when the form can't be sent any more. `onError` also gets the refusal's `code`. An empty file is refused before it is sent. Every word that was there stays as it is, except that the page where keys are made is called by its name today, the Share page. See [Errors](#errors).
+
 ### Tables, cards and suggested questions (v7.2.0)
 
 Blue mode's answers can carry more than words, for an app that asks for it with the new `draws` option (`[]` by default): `'visuals'` brings the bot's tables, cards, steps, plan cards, places, videos and diagrams as typed models on `onAnswer`'s `visuals`; `'layout'` brings the answer box (`lead`, split with the exported `leadSplit(text)`) and two or three suggested questions (`next`); `'form-kinds'` brings a form's date and time, pick several, stepper and rating fields as their own kinds, where without it they come as plain text boxes. `getTranscript()` and an answer read back after a dropped connection ask for the same `draws`. The send's `accepts` and the read-back's query always list the words as visuals, layout, form-kinds, whatever order `draws` gives them in. See [Tables, cards and suggested questions](#tables-cards-and-suggested-questions).
@@ -43,7 +47,7 @@ Four more things are put right, each one back as 7.0.0 had it or as this README 
 
 ### Blue mode (v7.1.0)
 
-A key for your app from Vienna Blue's Channels page (`vba_…`) makes the same library talk to a Blue bot, with the answer shown while it's written in browsers, React Native and Electron, and a key for your own server (`vbk_…`) talks for each of your server's users. Every other key keeps Captivate's gateway, unchanged. See [Blue mode](#blue-mode).
+A key for your app from Vienna Blue's Share page (`vba_…`) makes the same library talk to a Blue bot, with the answer shown while it's written in browsers, React Native and Electron, and a key for your own server (`vbk_…`) talks for each of your server's users. Every other key keeps Captivate's gateway, unchanged. See [Blue mode](#blue-mode).
 
 ### Connection Reliability (v7.1.0)
 
@@ -296,7 +300,7 @@ const conversation = await api.createConversation(
 
 ## Blue mode
 
-The same library talks to a Vienna Blue bot when it is given a key for your app from Blue's Channels page (`vba_` and 24 letters and digits). The key picks the mode when the instance is made; every other key keeps the path through Captivate's gateway described in the rest of this README, unchanged.
+The same library talks to a Vienna Blue bot when it is given a key for your app from Blue's Share page (`vba_` and 24 letters and digits). The key picks the mode when the instance is made; every other key keeps the path through Captivate's gateway described in the rest of this README, unchanged.
 
 ```typescript
 const api = await CaptivateChatAPI.create('vba_…', 'prod');
@@ -309,10 +313,10 @@ In Blue mode no socket is opened: `connect()` and `reconnect()` resolve at once,
 | Key | What happens |
 |---|---|
 | `vba_…`, a key for your app | Blue mode |
-| `vbw_…`, a website key | Refused: "Website keys work only in Blue's own chat window. Make a key for your app on the Channels page." |
-| `vbk_…`, a whole server key | Server mode, on your own server alone: see [On your own server](#on-your-own-server). In an app, a web page or a browser worker it is refused: "Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Channels page, and if this key was ever in an app or a page, get a new one there." |
-| `vbk_…` cut short | Refused: "This server key isn't whole. Copy it again from the Channels page." |
-| Any other `vb…_` key | Refused: "This key isn't for apps. Make a key for your app on the Channels page." |
+| `vbw_…`, a website key | Refused: "Website keys work only in Blue's own chat window. Make a key for your app on the Share page." |
+| `vbk_…`, a whole server key | Server mode, on your own server alone: see [On your own server](#on-your-own-server). In an app, a web page or a browser worker it is refused: "Server keys work only on your own server, never in an app or a web page. Make a key for your app on the Share page, and if this key was ever in an app or a page, get a new one there." |
+| `vbk_…` cut short | Refused: "This server key isn't whole. Copy it again from the Share page." |
+| Any other `vb…_` key | Refused: "This key isn't for apps. Make a key for your app on the Share page." |
 | Anything else | Captivate's gateway, as before |
 
 `isBlueKey(key)` (exported) tells you whether a key is shaped like one of Blue's.
@@ -443,7 +447,7 @@ await conversation.setMetadata({ user_id: null });                        // at 
 - `sendAction(id, { choice: 'send', values })` sends the form (`choice: 'cancel'` closes it). `values` are by field name, as text: numbers go as their digits, `true` and `false` as "yes" and "no"; anything else is refused before sending. The bot's reply comes to `onMessage` as one message, and to `onAnswer` as `{ text, sources: [], offer }`, `offer` the press's own answer.
 - A look-up (`lookUp: true`) answers with what it found: its rows come as lines of the same message ("Status: Shipped"), before the bot's words. The rows are Markdown too, with a `\` before a mark in a value ("Order: ORD\_1042"): draw them as Markdown. When it found nothing, or couldn't check, its words for the customer are the message ("I couldn't find that. Check the details and press Check again."), so label its button with the offer's `sendLabel`, which is "Check".
 - A link (`kind: 'link'`) opens in the browser: open `link.url`, its `params` filled from the fields. There's nothing to send, so `sendAction` with `'send'` on it is refused before sending: "This offer is a link: open its link.url in the browser. There's nothing to send."
-- A refused press rejects, and goes to `onError`, in words the user can see: "Sign in again in the app, then try once more." when the look-up needs a signed-in customer; "This can't be done any more. Ask again in the chat." when the form has closed; "That form can't be sent like that. Check it and try again." with the refused fields' names in `error.fields`; "You've sent this a few times already. Please try again later." with `error.retryAfter`.
+- A refused press rejects, and goes to `onError`, in words the user can see: "Sign in again in the app, then try once more." when the look-up needs a signed-in customer; "This can't be done any more. Ask again in the chat." when the form has closed; "That form can't be sent like that. Check it and try again." with the refused fields' names in `error.fields` and what is wrong with each in `error.fieldWords` (`{ email: 'Please enter an email address, like name@example.com.' }`), to show beside its box; "You've sent this a few times already. Please try again later." with `error.retryAfter`. When a form has closed, look-ups are switched off or a limit was reached, `error.customerWords` holds the bot's own sentence, with the business's advice on what to do instead when it gave some: show it in place of `errorDesc`. `onError` gets the same `code`, `fields`, `fieldWords` and `customerWords`.
 - An id that isn't one of the bot's offers sends nothing, with one console warning: "That action isn't one of the bot's forms, so nothing was sent."
 
 **Quick replies.** When the bot asks something with set answers ("Yes, send it", "No, cancel"), `onAnswer`'s `choices` holds them: show them as buttons, and send the one pressed as a message, `sendMessage(choice)`. An app without `onAnswer` shows none, and its users type the reply.
@@ -556,7 +560,7 @@ await conversation.sendMessage({ text: 'Here is the invoice', files });
 
 A key for your app always takes files. `conversation.fileManager.create({ file, fileName, fileType })`, `createFile` and `createMultiple` work as they do with core's keys and return the same types, but the file goes to Blue, which reads it on its server for this conversation alone (never into the bot's knowledge) and keeps it with the conversation for 90 days. Each file asks Blue for a place and is then sent there by the app itself, one file at a time; each file object gets `upload: { uploadId, expiresAt }`, and its `textContent.text` is empty. Pass the result, its `files`, or an array of file objects as `sendMessage`'s `files`, with or without `text`.
 
-- **What it takes:** pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files, by the file name's extension; 20 MB a file; 5 files with one message; 20 in a conversation. Each is checked before anything is sent, in words the user can see: "I can read pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files.", "A file can be at most 20 MB." and "You can send up to 5 files with one message." A conversation with its 20 files gives "This conversation can't take more files. Start a new conversation to send more."
+- **What it takes:** pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files, by the file name's extension; 20 MB a file; 5 files with one message; 20 in a conversation. Each is checked before anything is sent, in words the user can see: "That file is empty. Choose another one.", "I can read pictures (PNG, JPG or WebP), PDFs, Word, Excel and PowerPoint files, and text, Markdown and CSV files.", "A file can be at most 20 MB." and "You can send up to 5 files with one message." A conversation with its 20 files gives "This conversation can't take more files. Start a new conversation to send more."
 - **What it doesn't:** `storage: false` (a file Blue would read from your own URL) is refused: "This app can't send files." A file object that didn't come from `conversation.fileManager` is refused when sent: "A file you attached couldn't be found. Attach it again and send your message." `CaptivateChatFileManager.create`, `createFile` and `createMultiple` called with a Blue key are refused: "Use conversation.fileManager with a key for your app."
 - **When it fails:** a file's place lasts 15 minutes, which is as long as sending it may take; one that couldn't be sent gives "The assistant couldn't answer just now. Please try again." Past the key's files for the day: "This chat can't take more files today. You can still type your question." A file too big for the bot's AI to look at, once sent: "That file is too big for the assistant to look at. Send a smaller picture or PDF, or paste the part that matters as text."
 
@@ -572,7 +576,7 @@ Past a minute's limit a call is refused with "Too many messages just now. Try ag
 
 ### Errors
 
-Blue mode's errors carry words your app can show as they are, never the server's own: `error.errorDesc` (and `onError`'s `errorDesc`) holds them, `error.status` the HTTP status (none when Blue couldn't be reached or the call ran out of time), `error.retryAfter` a `429`'s wait in seconds, and `error.fields` the names of a form's refused fields. The message reads like the gateway's: `HTTP request failed: 404 Not Found: This conversation isn't available any more. Start a new one.` None of the words contains "410" or "gone".
+Blue mode's errors carry words your app can show as they are, never the server's own: `error.errorDesc` (and `onError`'s `errorDesc`) holds them, `error.status` the HTTP status (`errorCode` on `onError`; none when Blue couldn't be reached or the call ran out of time), `error.code` Blue's code for the refusal (`'busy'`, `'rate_limited'`, `'day_limit'`, `'too_many_empty'`, `'offer_closed'`, `'needs_sign_in'` and others), `error.retryAfter` a `429`'s wait in seconds, and, for a form, `error.fields`, `error.fieldWords` and `error.customerWords` ([above](#who-the-customer-is-forms-and-quick-replies)). Once an answer has started, a failure comes to `onError` alone, since `sendMessage` has already resolved. The message reads like the gateway's: `HTTP request failed: 404 Not Found: This conversation isn't available any more. Start a new one.` None of the words contains "410" or "gone".
 
 A key Blue refuses (`401` or `403`) shows "This app can't reach its assistant right now." to the user and writes once to the console: "The key was refused. Check it is a key for your app, turned on, and that this address is listed on it."
 
@@ -580,7 +584,7 @@ A page that isn't on a web address (a `file:` page, or an Origin of `null`) gets
 
 ### On your own server
 
-A server that talks to the bot for its own users (a web app's server routes, a support tool, a backend for your mobile app) uses a server key from the Channels page ("On your own server": `vbk_`, its id and a long secret). The whole key picks server mode, where your server names, on every call, which of its users it is talking for, and each user has their own conversations and their own limits.
+A server that talks to the bot for its own users (a web app's server routes, a support tool, a backend for your mobile app) uses a server key from the Share page ("On your own server": `vbk_`, its id and a long secret). The whole key picks server mode, where your server names, on every call, which of its users it is talking for, and each user has their own conversations and their own limits.
 
 ```typescript
 // Once per server process: the key from the server's settings, never in a page, an app or a log.
@@ -602,7 +606,7 @@ send({ answer: await answered }); end();
 - Use an ID nobody can guess: a random ID from your own user records, never an email address or a running number. Anyone holding the key could otherwise read and delete a guessed user's conversations.
 - The ID is 1 to 128 visible characters, without spaces. Anything else is refused before sending: "On a server, each user's ID must be 1 to 128 visible characters, without spaces."
 
-**The key is a secret.** Keep it in your server's settings, never in a web page, an app or a log, and keep the `Authorization` header out of your request logs and monitoring. The library never logs the key, the `Authorization` header or a user's ID, even with `setDebugMode(true)`: its lines name a key by its id alone. If the key gets out, press "Get a new key" on the Channels page: the old key stops at once, and your users' conversations stay with the new one.
+**The key is a secret.** Keep it in your server's settings, never in a web page, an app or a log, and keep the `Authorization` header out of your request logs and monitoring. The library never logs the key, the `Authorization` header or a user's ID, even with `setDebugMode(true)`: its lines name a key by its id alone. If the key gets out, press "Get a new key" on the Share page: the old key stops at once, and your users' conversations stay with the new one.
 
 **Where it runs.** Node 20.15 and later, Deno, Bun and Cloudflare Workers. The library refuses a server key where it can tell it isn't on a server: a web page, a browser worker, React Native and Electron (an Electron app, even its main process, uses a key for your app). A server passing on a browser's request must not copy the browser's `Origin`: Blue refuses any call with a server key that carries one.
 
@@ -619,7 +623,7 @@ send({ answer: await answered }); end();
 
 **Limits.** Each user their own: 10 messages a minute, and as many starts, reads and Stops. The key has 600 a minute across its users, and a day (UTC) of 5,000 answers, 1,000 new conversations and 2 GB of files; past a day's cap, "This chat has answered all it can for today. Please try again tomorrow."
 
-**Refusals.** Your users see the same words as from an app (the table above). The console says why, once: "This server key was refused because the request came from a web page. Use it only on your own server." when a call carried an `Origin`, and "The server key was refused. Check it is the newest key from the Channels page and that it is turned on." for any other refusal of the key.
+**Refusals.** Your users see the same words as from an app (the table above). The console says why, once: "This server key was refused because the request came from a web page. Use it only on your own server." when a call carried an `Origin`, and "The server key was refused. Check it is the newest key from the Share page and that it is turned on." for any other refusal of the key.
 
 **Without the library,** every call to Blue's `/v1/chat` routes carries `Authorization: Bearer vbk_…` and `X-Blue-User: <your server's ID for the user>`, and never an `Origin`. A message needs a conversation first: `POST /v1/chat/conversations`, then `POST /v1/chat` with its `conversationId`.
 
